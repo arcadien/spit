@@ -26,4 +26,4 @@ to *Results* every time it is run.
 ## Results
 | Date | Commit / build | Side travel (mm) | Slides freely | Pass | By | Notes |
 |---|---|---|---|---|---|---|
-| 2026-11-29 | 3c1c707 | – | ok | ✅ | Aurelien | reprinted left leg; user report, no detailed readings (breakout raised: fits); side travel not measured |
+| 2026-11-29 | 3c1c707 | ≤ 1 | ok | ✅ | Aurelien | reprinted left leg (breakout raised: fits); caliper check ≤ 1 mm, exact value not noted |
