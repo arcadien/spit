@@ -27,3 +27,4 @@ Manual test, run at bring-up step **4** ([bring-up.md](bring-up.md)); add a line
 ## Results
 | Date | Commit / build | Plate in pocket | Lever on / off with the pen | Body play | Pass | By | Notes |
 |---|---|---|---|---|---|---|---|
+| 2026-11-29 | 3c1c707 | ok | ok | – | ✅ | Aurelien | reprinted left leg; user report, no detailed readings; glued state not reported |

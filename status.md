@@ -14,6 +14,7 @@ Cell contact plates re-measured (flat 13 × 11, 3 × 7.5 tab) and located withou
 **Open on this branch:** PLAT-POWER-SWITCH-001 stays draft: only its 1 A
 temperature-rise bench check remains.
 
-**Next step:** push (renders, meshes), print the left leg bottom, run
-[tests/bench/PLAT-MECH-SWITCH-001.md](tests/bench/PLAT-MECH-SWITCH-001.md) and
-[tests/bench/PLAT-MECH-CONTACT-001.md](tests/bench/PLAT-MECH-CONTACT-001.md), merge. Remove this file before the merge.
+**Bench 2026-11-29 (left leg reprinted from 3c1c707):** SWITCH, CHARGEPORT, SDSLOT, LIDSTOP pass (user report).
+
+**Next step:** run [tests/bench/PLAT-MECH-CONTACT-001.md](tests/bench/PLAT-MECH-CONTACT-001.md) (contact plates),
+then merge. Remove this file before the merge.
