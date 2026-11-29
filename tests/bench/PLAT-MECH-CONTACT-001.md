@@ -25,3 +25,4 @@ test, run at bring-up step **4** ([bring-up.md](bring-up.md)); add a line to *Re
 ## Results
 | Date | Commit / build | Leg | Plates drop in | Plates in place after shaking | Pass | By | Notes |
 |---|---|---|---|---|---|---|---|
+| 2026-11-29 | 3c1c707 | left | ok | ok | ✅ | Aurelien | user report: with the tab pointing down, the plates stay in place without glue |
