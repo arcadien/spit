@@ -16,4 +16,5 @@ test, due after); open: none.
 
 **Open questions:** none of its own. Blocked before merge by E-M11 (side play measured on the current leg).
 
-**Next step:** push `audit-2026-11-24` and `doc-review-skill`; measure E-M11 with the `pivot_test<i>` trial piece and the printed leg; merge only after E-M11.
+**Next step:** main merged after #27 (2026-12-01; factory R_PROG kept until the in-situ tests). Measure E-M11 with the
+`pivot_test<i>` trial piece (collar glued with the paper shim) and run E-M8; merge only after both.
