@@ -1,3 +1,4 @@
+<!-- @req PLAT-MECH-CONTACT-001 -->
 # Bench test PLAT-MECH-CONTACT-001 — cell contact plates held without glue
 
 Requirement: [PLAT-MECH-CONTACT-001](../../requirements/platform.md#plat-mech-contact-001). The model part (measured

@@ -1,3 +1,4 @@
+<!-- @req PLAT-MECH-SWITCH-001 -->
 # Bench test PLAT-MECH-SWITCH-001 — power switch on its floor pad in the printed left leg
 
 Requirement: [PLAT-MECH-SWITCH-001](../../requirements/platform.md#plat-mech-switch-001). The model part (measured
