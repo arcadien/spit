@@ -23,3 +23,4 @@ lid; add a line to *Results* every time it is run.
 ## Results
 | Date | Commit / build | Column | At the stops | Between supports | Pass | By | Notes |
 |---|---|---|---|---|---|---|---|
+| 2026-11-29 | 3c1c707 | left leg | ok | – | ✅ | Aurelien | reprinted left leg; user report, no detailed readings |
