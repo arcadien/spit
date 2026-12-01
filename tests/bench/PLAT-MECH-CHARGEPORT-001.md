@@ -26,3 +26,4 @@ asserts) is checked by `tests/test_mechanical.py`; this sheet is the print part.
 ## Results
 | Date | Commit / build | Plug cycles | Breakout in place | Pass | By | Notes |
 |---|---|---|---|---|---|---|
+| 2026-11-29 | 3c1c707 | – | ok | ✅ | Aurelien | reprinted left leg; user report, no detailed readings (breakout moved: fits) |
