@@ -257,7 +257,7 @@ derives_from: [TECH-POWER-CELL-001](technical.md#tech-power-cell-001)
 
 ### PLAT-MECH-PIVOT-001
 
-**Title:** Column pivot bores sized from the first printed joint: teardrop bores, glued 8.15 / turning 8.20 for the 7.93 brass tube
+**Title:** Column pivot bores sized from the first printed joint: teardrop bores, glued 8.25 / turning 8.30 for the 7.93 brass tube
 
 **Status:** validated
 
@@ -265,7 +265,7 @@ derives_from: [TECH-POWER-CELL-001](technical.md#tech-power-cell-001)
 
 derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
-**Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.15 (tube held, no play), turning side 8.20 (turning force and side play within [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)). Source: tube_test3 (2026-10-28) gave 8.00 / 8.05; pivot_test1 (2026-12-03, ~25 mm tall, same IBoss PLA Silk silver, 0.20 mm Ender3 profile) printed those bores 7.8 / 7.9 across and the tube did not enter, so the turning bore is drawn larger by its measured shrink (+0.15) and the glued bore by +0.15 for a 0.2 shrink (tight, sanded to fit, one step under the turning side); see [measurements.md](../hardware/measurements.md). Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. The bore clearance alone would let the column tilt ~1° on the tube (~4 mm at the foot); the tilt is taken out by the retaining collar, glued on the tube against the inner face of the turning boss with a 0.1 mm paper shim, removed once cured: the boss is then held between the collar and the bearing ring with ≤ 0.1 mm axial play.
+**Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.25 (tube held, no play), turning side 8.30 (turning force and side play within [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)). Source: tube_test3 (2026-10-28) gave 8.00 / 8.05; in IBoss PLA Silk silver, pivot_test1 (2026-12-03, ~25 mm tall) printed those bores 7.8 / 7.9 across and the full left leg (2026-12-03, CR-10) printed its 8.00 glued bore 7.70 across (9.07 along the teardrop point): the tube did not enter. A full column shrinks the bore most (0.30), so both bores are drawn for it: 8.25 glued (~7.95 printed, tight, sanded to fit) and 8.30 turning (~8.00 printed), one 0.05 step apart; see [measurements.md](../hardware/measurements.md). Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. The bore clearance alone would let the column tilt ~1° on the tube (~4 mm at the foot); the tilt is taken out by the retaining collar, glued on the tube against the inner face of the turning boss with a 0.1 mm paper shim, removed once cured: the boss is then held between the collar and the bearing ring with ≤ 0.1 mm axial play.
 
 ### PLAT-MECH-SDSLOT-001
 
