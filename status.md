@@ -13,13 +13,12 @@ turning; model `tube_glue_clr` 0.22, `tube_run_clr` 0.27; test, measurements.md,
 (folded into the feat commit). The pre-commit hook runs the tests, so a test commit cannot go red before its change.
 
 **Open questions** (to answer at home, with the parts and the caliper):
-- Q1: the 7.8 / 7.9 bores: measured on `pivot_test` (~25 mm, short layers, cools less) or on the printed leg? Short
-  parts shrink their holes more (measurements.md: `tube_test2` −0.2…−0.3 vs ~−0.1 on a 107 mm column). If on
-  `pivot_test`, 8.15 / 8.20 may come out too loose on the real columns.
-- Q2: bore of the printed leg, measured across (left leg = glued side, right leg = turning side): ~7.8 / 7.9 →
-  8.15 / 8.20 stand; larger → redraw from the leg (new draft of PLAT-MECH-PIVOT-001).
+- Q2: glued bore of the printed left leg (col0, the USB charger one: its only bore, drawn 8.00), measured across.
+  The 7.8 / 7.9 came from `pivot_test1` (short part, cools less, may shrink more than a column). ~7.8 → 8.15 / 8.20
+  stand; ~7.9-8.0 → the columns shrink less: redraw from the leg (new draft of PLAT-MECH-PIVOT-001). No printed
+  part yet for the turning side on a full column (right leg): it follows the same correction.
 - Blocked before merge by E-M12.
 
-**Next step:** answer Q1 / Q2. Then print `print_pivot_test1` slowed down (Orca filament *Cooling*: slow down
+**Next step:** answer Q2. Then print `print_pivot_test1` slowed down (Orca filament *Cooling*: slow down
 for layer cooling, layer time >= 8-10 s, or 2-3 copies on the plate), measure both bores across on it **and** on a
 full leg, try the tube; fold the result into measurements.md, remove E-M12, then merge.
