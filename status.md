@@ -12,7 +12,14 @@ turning; model `tube_glue_clr` 0.22, `tube_run_clr` 0.27; test, measurements.md,
 **Findings:** the audit branch's renders and schematic / harness PDFs were stale: `make check` regenerated them
 (folded into the feat commit). The pre-commit hook runs the tests, so a test commit cannot go red before its change.
 
-**Open questions:** none of its own. Blocked before merge by E-M12 (reprint `pivot_test1`, measure both bores).
+**Open questions** (to answer at home, with the parts and the caliper):
+- Q1: the 7.8 / 7.9 bores: measured on `pivot_test` (~25 mm, short layers, cools less) or on the printed leg? Short
+  parts shrink their holes more (measurements.md: `tube_test2` −0.2…−0.3 vs ~−0.1 on a 107 mm column). If on
+  `pivot_test`, 8.15 / 8.20 may come out too loose on the real columns.
+- Q2: bore of the printed leg, measured across (left leg = glued side, right leg = turning side): ~7.8 / 7.9 →
+  8.15 / 8.20 stand; larger → redraw from the leg (new draft of PLAT-MECH-PIVOT-001).
+- Blocked before merge by E-M12.
 
-**Next step:** print `print_pivot_test1` (`tools/build4.sh tests`), measure both bores across, try the tube; fold
-the result into measurements.md, remove E-M12, then merge.
+**Next step:** answer Q1 / Q2. Then print `print_pivot_test1` slowed down (Orca filament *Cooling*: slow down
+for layer cooling, layer time >= 8-10 s, or 2-3 copies on the plate), measure both bores across on it **and** on a
+full leg, try the tube; fold the result into measurements.md, remove E-M12, then merge.
