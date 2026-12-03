@@ -17,8 +17,11 @@ turning; model `tube_glue_clr` 0.22, `tube_run_clr` 0.27; test, measurements.md,
   The 7.8 / 7.9 came from `pivot_test1` (short part, cools less, may shrink more than a column). ~7.8 → 8.15 / 8.20
   stand; ~7.9-8.0 → the columns shrink less: redraw from the leg (new draft of PLAT-MECH-PIVOT-001). No printed
   part yet for the turning side on a full column (right leg): it follows the same correction.
+- Q3: a PLA carbon-fibre trial print seems to hold the drawn bores (unlike PLA Silk): which part, measured values?
+  The clearances are per filament: if the columns move to PLA-CF, 8.15 / 8.20 would be too loose and the bores go
+  back towards 8.00 / 8.05 (PLA Silk kept for now, 2026-12-03).
 - Blocked before merge by E-M12.
 
-**Next step:** answer Q2. Then print `print_pivot_test1` slowed down (Orca filament *Cooling*: slow down
+**Next step:** answer Q2 / Q3. Then print `print_pivot_test1` slowed down (Orca filament *Cooling*: slow down
 for layer cooling, layer time >= 8-10 s, or 2-3 copies on the plate), measure both bores across on it **and** on a
 full leg, try the tube; fold the result into measurements.md, remove E-M12, then merge.
