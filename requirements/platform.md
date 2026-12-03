@@ -259,7 +259,7 @@ derives_from: [TECH-POWER-CELL-001](technical.md#tech-power-cell-001)
 
 **Title:** Column pivot bores sized from the first printed joint: teardrop bores, glued 8.15 / turning 8.20 for the 7.93 brass tube
 
-**Status:** draft
+**Status:** validated
 
 **Dependencies:** none
 
