@@ -135,3 +135,20 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
     # And the model is clean
     _, warnings = model
     assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-HUBRIB-001')
+@pytest.mark.xfail(strict=True, reason='PLAT-MECH-HUBRIB-001 not implemented')
+def test_plat_mech_hubrib_001_ribs_bear_on_end_rows_clear_of_screw_posts(model):
+    # Given the model
+    src = source()
+    # Then the lid carries the ribs, not the gusseted corner tabs
+    assert 'hub_ribs();' in src and 'hub_tabs' not in src
+    body = re.search(r'module hub_ribs\(\) \{(.*?)\n\}', src, re.S).group(1)
+    assert 'lid_gusset' not in body
+    # And the ribs bear on the end rows only (pads 2.2 high), set back 2 mm in between
+    assert re.search(r'^hub_tab = 2\.2;', src, re.M) and re.search(r'^hub_rib_back = 2;', src, re.M)
+    # And the screw post overlap check is there, and the model is clean
+    assert 'WARNING: P1 / P2 lid rib over a lid screw post' in src
+    _, warnings = model
+    assert warnings == []
