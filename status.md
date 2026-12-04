@@ -18,6 +18,15 @@ the teardrop point): a full column shrinks more than `pivot_test1` (0.30 vs 0.2)
   The clearances are per filament: if the columns move to PLA-CF, 8.25 / 8.30 would be too loose.
 - Blocked before merge by E-M12.
 
+**To do on this branch (2026-12-04 handoff):**
+- PLAT-MECH-PIVOT-001 still carries history (tube_test3 2026-10-28, pivot_test1 / left leg trials): move it to
+  `reviews/print-feedback.md` (created by #31 / #32) with a req(PLAT-MECH-PIVOT-001) commit, rule only in the requirement.
+- Orca projects: `mech-hub-ribs` (#31) took this branch's 3MFs (plates, plate names, modifiers) and rebuilt the meshes
+  from its own STLs. Whichever merges second: keep that branch's 3MF settings, then let the pre-push refresh the meshes
+  (`make check-stl` then `make check-meshes`).
+- The `update_orca_project` fix (898dd71) is also on #31.
+- Main merged in (#30 red marker, #33 hooks); new pytests follow req → test (xfail) → feat.
+
 **Next step:** reprint a full column (or a leg) with 8.25 / 8.30, measure both bores across, try the tube; fold the
 result into measurements.md, remove E-M12, then merge. Meanwhile the current left leg, reamed with an 8 mm drill,
 serves E-M11.
