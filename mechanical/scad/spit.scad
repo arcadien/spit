@@ -379,6 +379,8 @@ tube_run_clr = 0.37;          // turning side: 8.30 teardrop, one 0.05 step over
 pivot_boss_d = 14;
 pivot_z = [H - wall - pivot_boss_d / 2 - 1]; // top pivot, as high as the bosses allow (clears the screen)
 pivot_boss_l = 5;             // boss depth inside the column (bearing / glue length)
+pivot_boss_down = 3;          // boss block reaches this far below its round, and up into the column top wall
+pivot_boss_back = 2.5;        // and this far behind its round (towards the lid): the teardrop point gets a thick wall
 pivot_ring_d = 16;            // bearing ring on the turning side, thickness = gap
 collar = [13, 2];             // retaining collar glued on the tube inside the turning column (OD, thickness; 2 leaves room for the motion sensor)
 tube_over = 0.5;              // tube end past the collar
@@ -670,17 +672,21 @@ module test_level(sq = 25, layer = 0.2, reach = 85) {
 // Joint k is between column k (fixed side: tube glued in its right wall) and column k+1 (turning side: left wall,
 // bearing ring with detent bumps). Column k's right outer face carries the detent dimples.
 // Each boss is filled down to the front wall: no overhang under it when the column prints front face down.
-module pivot_boss(x0, z) {
+module pivot_boss(x0, z, top = undef) {
     hull() {
         xcyl(x0, z, pivot_boss_d, pivot_boss_l + eps);
         translate([x0, wall - eps, z - pivot_boss_d / 2]) cube([pivot_boss_l + eps, eps, pivot_boss_d]);
     }
+    // in a column: a solid block from the front wall to the back of the round, from pivot_boss_down under it up into the
+    // top wall, so the bore has thick walls where the tube pushes across the layers (z sides)
+    if (!is_undef(top)) translate([x0, wall - eps, z - pivot_boss_d / 2 - pivot_boss_down])
+        cube([pivot_boss_l + eps, D / 2 + pivot_boss_d / 2 + pivot_boss_back - wall, top + eps - (z - pivot_boss_d / 2 - pivot_boss_down)]);
 }
 
 module pivot_add(i) {
     for (z = pivot_z) {
         if (i > 0) {
-            pivot_boss(wall - eps, z);                                                // turning side boss
+            pivot_boss(wall - eps, z, H - wall);                                      // turning side boss
             xcyl(-gap, z, pivot_ring_d, gap + eps);                                   // bearing ring
             for (a = [0, 180]) translate([-gap, D / 2, z]) rotate([a, 0, 0]) translate([0, 0, detent_r])
                 intersection() {
@@ -688,7 +694,7 @@ module pivot_add(i) {
                     translate([-detent_bump_h, -detent_bump_d, -detent_bump_d]) cube([detent_bump_h + eps, 2 * detent_bump_d, 2 * detent_bump_d]);
                 }
         }
-        if (i < 3) pivot_boss(col_w - wall - pivot_boss_l, z);                        // fixed side boss
+        if (i < 3) pivot_boss(col_w - wall - pivot_boss_l, z, H - wall);              // fixed side boss
     }
 }
 
@@ -1368,7 +1374,8 @@ function flat(what, b, z0, y0, parts, lip) = concat(
 function kos(i) = let(mid = col_mid[i], zs = seam_z[i] - splint_h / 2, ze = seam_z[i] + splint_h / 2, st = splint_t + splint_clr,
                       sz0 = scr_z - scr_pcb[1] / 2, sz1 = scr_z + scr_pcb[1] / 2, ht = hub_z0 + hub_b[1]) concat(
     [for (p = lid_bosses(mid)) ["lid screw", [p[0] - lid_boss_d / 2, wall, p[1] - lid_boss_d / 2], [p[0] + lid_boss_d / 2, lid_y, p[1] + lid_boss_d / 2]]],
-    i < 3 ? [["pivot boss", [col_w - wall - pivot_boss_l, D / 2 - pivot_boss_d / 2, pivot_z[0] - pivot_boss_d / 2], [col_w - wall, D / 2 + pivot_boss_d / 2, pivot_z[0] + pivot_boss_d / 2]]] : [],
+    i < 3 ? [["pivot boss", [col_w - wall - pivot_boss_l, wall, pivot_z[0] - pivot_boss_d / 2 - pivot_boss_down], [col_w - wall, D / 2 + pivot_boss_d / 2 + pivot_boss_back, H - wall]]] : [],
+    i > 0 ? [["pivot boss (turning)", [wall, wall, pivot_z[0] - pivot_boss_d / 2 - pivot_boss_down], [wall + pivot_boss_l, D / 2 + pivot_boss_d / 2 + pivot_boss_back, H - wall]]] : [],
     i > 0 ? [["collar / tube end", [wall, D / 2 - collar[0] / 2, pivot_z[0] - collar[0] / 2], [tube_end_x, D / 2 + collar[0] / 2, pivot_z[0] + collar[0] / 2]]] : [],
     [["splint", [wall, wall, zs], [col_w - wall, wall + st, ze]]], both(["splint", [wall, wall, zs], [wall + st, lid_y - 1, ze]]),
     ties ? [for (t = TIES) if (t[0] == i) tie_box(t)] : [],

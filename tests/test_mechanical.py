@@ -42,7 +42,6 @@ def test_plat_mech_chargeport_001_charge_port_geometry_asserts_hold(model):
 
 
 @pytest.mark.req('PLAT-MECH-PIVOT-001')
-@pytest.mark.xfail(strict=True, reason='PLAT-MECH-PIVOT-001 not implemented')
 def test_plat_mech_pivot_001_teardrop_bores_sized_from_the_first_printed_joint(model):
     # Given the evaluated model
     values, warnings = model
