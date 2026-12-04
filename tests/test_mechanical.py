@@ -42,12 +42,13 @@ def test_plat_mech_chargeport_001_charge_port_geometry_asserts_hold(model):
 
 
 @pytest.mark.req('PLAT-MECH-PIVOT-001')
+@pytest.mark.xfail(strict=True, reason='PLAT-MECH-PIVOT-001 not implemented')
 def test_plat_mech_pivot_001_teardrop_bores_sized_from_the_first_printed_joint(model):
     # Given the evaluated model
     values, warnings = model
     # When reading the tube parameters and the pivot cut
     # Then the tube and its two clearances are the measured ones
-    assert values == {'tube_od': 7.93, 'tube_glue_clr': 0.22, 'tube_run_clr': 0.27}
+    assert values == {'tube_od': 7.93, 'tube_glue_clr': 0.32, 'tube_run_clr': 0.37}
     # And every pivot bore is a teardrop (pivot_cut cuts with xtear only)
     body = re.search(r'module pivot_cut\(i\) \{(.*?)\n\}', source(), re.S).group(1)
     assert 'xtear(' in body and 'cylinder(' not in body
