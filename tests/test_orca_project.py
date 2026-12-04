@@ -1,7 +1,9 @@
-"""update_orca_project.py on a throwaway project: an object holding a modifier is not rewritten when its part is current."""
+"""Orca projects: the mesh refresh (update_orca_project.py) on a throwaway project, and the solid-print modifiers of the
+columns in mechanical/3mf checked against the model's load-bearing zones."""
 import importlib.util
 import os
 import shutil
+import re
 import subprocess
 import sys
 import zipfile
@@ -54,3 +56,96 @@ def test_tech_build_checks_001_mesh_refresh_ignores_modifier_meshes(tmp_path):
     assert out.returncode == 0, out.stderr
     assert 'cr10_leg_left' in out.stdout and 'unchanged' in out.stdout and 'UPDATED' not in out.stdout
     assert 'up to date' in out.stdout and proj.read_bytes() == before
+
+
+ZONE_VALUES = ('H', 'D', 'wall', 'pivot_boss_d', 'pivot_boss_l', 'pivot_boss_down', 'pivot_boss_back', 'shelf_z',
+               'shelf_t', 'bat_top_shelf_z', 'bat_y')
+
+
+def zone_values(tmp_path):
+    probe = tmp_path / 'zones.scad'
+    scad = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad').replace(os.sep, '/')
+    probe.write_text(f'include <{scad}>\necho(pz=pivot_z[0], {", ".join(f"{v}={v}" for v in ZONE_VALUES)});\n')
+    run = subprocess.run([shutil.which('openscad') or 'openscad', '-D', 'part="none"', '-o', str(tmp_path / 'z.echo'),
+                          str(probe)], capture_output=True, text=True, timeout=300)
+    echo = (tmp_path / 'z.echo').read_text() + run.stdout + run.stderr
+    line = next(ln for ln in echo.splitlines() if ln.startswith('ECHO: pz ='))
+    return {k: float(v) for k, v in re.findall(r'(\w+) = ([-\d.]+)', line)}
+
+
+def project_parts(path):
+    """Per object: (name, part bbox, [(infill, modifier bbox)]) in the object frame (3MF transforms)."""
+    def tf(t, p):
+        m = list(map(float, t.split()))
+        return tuple(p[0] * m[c] + p[1] * m[3 + c] + p[2] * m[6 + c] + m[9 + c] for c in range(3))
+
+    def box(ps):
+        return [min(p[i] for p in ps) for i in range(3)], [max(p[i] for p in ps) for i in range(3)]
+    z = zipfile.ZipFile(path)
+    model, cfg = z.read('3D/3dmodel.model').decode(), z.read('Metadata/model_settings.config').decode()
+    meshes = {}
+    for n in z.namelist():
+        if n.startswith('3D/Objects/'):
+            for i, b in re.findall(r'<object id="(\d+)"(.*?)</object>', z.read(n).decode(), re.S):
+                meshes[('/' + n, i)] = [tuple(map(float, t)) for t in
+                                        re.findall(r'<vertex x="(\S+)" y="(\S+)" z="(\S+)"/>', b)]
+    out = []
+    for oid, body in re.findall(r'<object id="(\d+)"[^>]*>\s*<components>(.*?)</components>', model, re.S):
+        comps = re.findall(r'p:path="([^"]+)" objectid="(\d+)"[^>]*transform="([^"]+)"', body)
+        o = re.search(r'<object id="%s"[^>]*>.*?</object>' % oid, cfg, re.S).group(0)
+        parts = re.findall(r'<part id="\d+" subtype="(\w+)">\s*<metadata key="name" value="([^"]*)"(.*?)</part>', o, re.S)
+        name = parts[0][1]
+        mods = [(float((re.search(r'sparse_infill_density" value="([\d.]+)', rest) or [0, 0])[1]),
+                 box([tf(t, p) for p in meshes[(pth, mid)]]))
+                for (pth, mid, t), (sub, _, rest) in zip(comps, parts) if sub == 'modifier_part']
+        part = box([tf(comps[0][2], p) for p in meshes[(comps[0][0], comps[0][1])]])
+        out.append((name, part, mods))
+    return out
+
+
+@pytest.mark.xfail(strict=True, reason='TECH-MECH-PRINT-001 not implemented')
+@pytest.mark.req('TECH-MECH-PRINT-001')
+@pytest.mark.parametrize('project', ['spit.3mf', 'spit_cr10.3mf'])
+def test_tech_mech_print_001_load_bearing_zones_print_solid(project, tmp_path):
+    # Given the model's pivot block and battery support zones, and the Orca project's column parts with their modifiers
+    v = zone_values(tmp_path)
+    pivot = (v['pz'] - v['pivot_boss_d'] / 2 - v['pivot_boss_down'], v['H'] - v['wall'])
+    battery = (v['shelf_z'] - v['shelf_t'], v['bat_top_shelf_z'] + v['shelf_t'])
+    depth_pivot = v['D'] / 2 + v['pivot_boss_d'] / 2 + v['pivot_boss_back']
+    band = v['wall'] + v['pivot_boss_l']
+    cols = project_parts(os.path.join(ROOT, 'mechanical', '3mf', project))
+    names = {re.sub(r'^cr10_|_(top|bottom)$', '', n) for n, _, mods in cols if any(inf >= 100 for inf, _ in mods)}
+    # When each column part is read in its own frame (long axis X or Y, column top at its negative end, front face
+    # on the bed at its lowest z)
+    missing = []
+    for want in ('leg_left', 'mid_left', 'mid_right', 'leg_right'):
+        if want not in names:
+            missing.append(f'{want}: no modifier at all')
+    for name, (lo, hi), mods in cols:
+        if not re.search(r'(leg|mid)_(left|right)', name) or 'lid' in name:
+            continue
+        ax = 0 if hi[0] - lo[0] > hi[1] - lo[1] else 1
+        cx = 1 - ax
+        top, length = lo[ax], hi[ax] - lo[ax]
+        z0 = v['H'] - length if name.endswith('_top') else 0
+
+        def to_axis(z):   # model z -> object long axis (column top at the negative end)
+            return top + (z0 + length - z)
+        solid = [(mlo, mhi) for inf, (mlo, mhi) in mods if inf >= 100]
+
+        def covered(z_a, z_b, x_a, x_b, d_b):
+            a, b = sorted((to_axis(z_a), to_axis(z_b)))
+            return any(mlo[ax] <= a + 0.3 and mhi[ax] >= b - 0.3 and mlo[cx] <= x_a + 0.3 and mhi[cx] >= x_b - 0.3
+                       and mlo[2] <= lo[2] + v['wall'] + 0.5 and mhi[2] >= lo[2] + d_b - 0.3 for mlo, mhi in solid)
+        # Then every pivot block in the part is inside a 100 % modifier (both side bands of a middle column)
+        if pivot[1] > z0 and pivot[0] < z0 + length:
+            sides = [(lo[cx], lo[cx] + band), (hi[cx] - band, hi[cx])]
+            hits = [covered(max(pivot[0], z0), min(pivot[1], z0 + length), a, b, depth_pivot) for a, b in sides]
+            if sum(hits) < (2 if 'mid' in name else 1):
+                missing.append(f'{name}: pivot block z {pivot[0]:.1f}-{pivot[1]:.1f} not fully at 100 %')
+        # And the battery supports of a leg, from the bottom shelf to the top shelf, across the interior
+        if 'leg' in name and battery[1] > z0 and battery[0] < z0 + length:
+            if not covered(max(battery[0], z0), min(battery[1], z0 + length), lo[cx] + v['wall'], hi[cx] - v['wall'],
+                           v['bat_y']):
+                missing.append(f'{name}: battery supports z {battery[0]:.1f}-{battery[1]:.1f} not fully at 100 %')
+    assert missing == []

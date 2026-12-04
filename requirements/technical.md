@@ -202,3 +202,15 @@
 **Dependencies:** none
 
 **Description:** No lid (1.6 mm plate screwed onto the back of a column) has more than 30 mm along the column without a support under it. A support is a screw post, a lid stop standing on the column walls, a lid tab or rib bearing on a board (≤ 0.2 mm play), or a flat board whose back edge sits ≤ 0.3 mm under the lid. The stops take no room needed by a module, a wire or a lid tab, and add no overhang over 45° when the column prints front face down. The 30 mm also holds from a lid end to its first support. A thumb press on a lid between its supports gives no visible flex.
+
+### TECH-MECH-PRINT-001
+
+**Title:** Load-bearing zones printed solid
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
+
+**Description:** On every column, each pivot boss with its solid block, and each battery support (the cradles and contact shelves holding the cells), are printed as fully filled volumes (100 % infill, no sparse infill inside), so the zones that carry the joint's rotation, the tube's load and the cells' weight have no internal voids.
