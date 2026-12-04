@@ -229,7 +229,7 @@ derives_from: [TECH-POWER-SLEEP-001](technical.md#tech-power-sleep-001)
 
 derives_from: [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
-**Description:** The micro-USB breakout stands against the outer side wall of the left foot, its receptacle axis horizontal along y. The receptacle mouth is at most 1 mm inside the back face, and its centre is ≥ 6 mm above the floor, so a plug overmold up to 11.6 × 8 mm clears both the table and the leg edges. The breakout is held so that the plug's insertion force (≤ 35 N, micro-USB spec) does not move it, and the lid can still be removed without unsoldering anything. The floor opening of the former port is closed.
+**Description:** The micro-USB breakout stands against the outer side wall of the left foot, its receptacle axis horizontal along y. The receptacle mouth is at most 1 mm inside the back face, and its centre is ≥ 6 mm above the floor, so a plug overmold up to 11.6 × 8 mm clears both the table and the leg edges. The breakout is held so that the plug's insertion force (≤ 35 N, micro-USB spec) does not move it, and the lid can still be removed without unsoldering anything. The foot floor has no port opening.
 
 ### PLAT-MECH-SWITCH-001
 
@@ -277,7 +277,7 @@ derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
 derives_from: [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001)
 
-**Description:** The grooves of the microSD board stop `sd_side_clr` = 0.5 mm from each side edge of the board (print test 2026-11-21: 4 mm of the former 4.5 mm per side can be filled): the side blocks are solid from the side walls up to there. `flat_slot` takes an optional side clearance: given, the groove bottom sits at the board edge minus it, cut into the walls for a board wider than the interior (buck-boost, `bk_clr`); not given, the grooves still run to the side walls (TP4056 0.9 mm and power-path 0.6 mm total play, both printed and within 1 mm). The board slides in without forcing, with a total side play of 2 × `sd_side_clr` (≤ 1 mm).
+**Description:** The grooves of the microSD board stop `sd_side_clr` = 0.5 mm from each side edge of the board: the side blocks are solid from the side walls up to there. `flat_slot` takes an optional side clearance: given, the groove bottom sits at the board edge minus it, cut into the walls for a board wider than the interior (buck-boost, `bk_clr`); not given, the grooves still run to the side walls (TP4056 0.9 mm and power-path 0.6 mm total play, both printed and within 1 mm). The board slides in without forcing, with a total side play of 2 × `sd_side_clr` (≤ 1 mm).
 
 ### PLAT-MECH-LIDSTOP-001
 
@@ -290,3 +290,15 @@ derives_from: [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001)
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** Stops on the column side walls carry the lid at each entry `[column, z, side, length]` of `lid_stops` (side: both walls unless one is named; length 5 mm unless given): both legs at the thirds of the battery bay (lid screw rows 0–1); the right leg (DS3231 zone, nothing else near its lid) halfway between screw row 1 and the stop just under its splint, then on both sides of the splint; the left leg on the right wall only (a parked connector on the left) between the TP4056 and the splint, 4 mm long (1.5 mm above the TP4056 parts, which can lift by 1 mm); the left middle column on both sides of its splint; the right middle column just under the band of its (unloaded) controller lid tabs and on both sides of its splint. The splint zone (Ender halves, `seam_z ± splint_h / 2`, + 0.5 mm) stays free of stops. Each stop: 2.5 mm out from the side wall, its top face in the lid's inner plane (`lid_y`), its underside at 45° (no support when the column prints front face down); the lid edge rests on ~2.3 mm of it. The cells stay ≥ 4 mm from the stops, and the stops stay clear of the cell cradles.
+
+### PLAT-MECH-FEET-001
+
+**Title:** Flat column floors, no rubber-foot recesses
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: none
+
+**Description:** The underside of every column floor is flat: no recess for stick-on rubber feet and no pad behind one (`feet`, `foot_pad`, `foot_pos` removed from `spit.scad`). Grip comes from liquid silicone applied by hand on the floor corners, not modelled.

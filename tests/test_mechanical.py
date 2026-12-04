@@ -144,3 +144,16 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
     # And the model is clean
     _, warnings = model
     assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-FEET-001')
+def test_plat_mech_feet_001_flat_column_floors(model):
+    # Given the model
+    src = source()
+    # When it is evaluated
+    _, warnings = model
+    # Then no column floor has a rubber-foot recess or a pad behind one
+    for name in ('feet', 'foot_d', 'foot_h', 'foot_inset', 'foot_pos', 'foot_pad'):
+        assert not re.search(rf'\b{name}\b', src), name
+    # And the model is clean
+    assert warnings == []

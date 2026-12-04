@@ -66,7 +66,7 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | Brass tube 8 / 7 mm, cut to ~20 mm | 3 | one per joint |
 | M2.5 × 6 (or × 8) screws, **thin / ultra-low head, black** (head Ø~5, height ≤ 2) | 32 | lids: 7 per middle column, 9 per leg. Threaded **straight into the printed bosses** (Ø2.1 pilot, 9 deep) through the lid (Ø2.9 hole): × 6 engages 4.4 mm, × 8 6.4 mm. Good for ~10–20 openings: turn backwards until the thread clicks, then tighten, snug only. Upgrade: drill the pilots to 3.5 for M2.5 heat-set inserts |
 | M2 × 5 self-tapping screws | (8) | only if the measured screen has usable mounting holes |
-| Rubber feet, stick-on Ø8 (e.g. 3M Bumpon) | 16 | 4 per column |
+| Liquid silicone, a dab on each floor corner (anti-slip) | 16 dabs | 4 per column |
 | Epoxy (splints, tubes, collars), CA (plugs) | | |
 
 ## Filament
