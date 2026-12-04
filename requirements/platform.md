@@ -295,7 +295,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Title:** Flat column floors, no rubber-foot recesses
 
-**Status:** draft
+**Status:** validated
 
 **Dependencies:** none
 
