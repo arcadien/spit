@@ -27,6 +27,9 @@ the teardrop point): a full column shrinks more than `pivot_test1` (0.30 vs 0.2)
 - The `update_orca_project` fix (898dd71) is also on #31.
 - Main merged in (#30 red marker, #33 hooks); new pytests follow req → test (xfail) → feat.
 
-**Next step:** reprint a full column (or a leg) with 8.25 / 8.30, measure both bores across, try the tube; fold the
-result into measurements.md, remove E-M12, then merge. Meanwhile the current left leg, reamed with an 8 mm drill,
-serves E-M11.
+**Merged in (2026-12-04):** main (#32 requirement history out, #34 flat floors) and `mech-hub-ribs` (#31, P1 / P2
+lid ribs, not yet on main), so one print carries the new pivot, the solid bosses, the flat floors and the lid ribs.
+
+**Next step:** print a leg and a middle lid from this branch: E-M12 (both bores across, tube without forcing) and #31's
+lid check (ribs bear on P1 / P2, lid closes flat, no rib over a screw hole). Fold the results, move the history of
+PLAT-MECH-PIVOT-001 to `reviews/print-feedback.md`, remove E-M12, then merge (#31 may go to main first: nothing to redo).
