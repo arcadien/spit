@@ -290,3 +290,15 @@ derives_from: [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001)
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** Stops on the column side walls carry the lid at each entry `[column, z, side, length]` of `lid_stops` (side: both walls unless one is named; length 5 mm unless given): both legs at the thirds of the battery bay (lid screw rows 0–1); the right leg (DS3231 zone, nothing else near its lid) halfway between screw row 1 and the stop just under its splint, then on both sides of the splint; the left leg on the right wall only (a parked connector on the left) between the TP4056 and the splint, 4 mm long (1.5 mm above the TP4056 parts, which can lift by 1 mm); the left middle column on both sides of its splint; the right middle column just under the band of its (unloaded) controller lid tabs and on both sides of its splint. The splint zone (Ender halves, `seam_z ± splint_h / 2`, + 0.5 mm) stays free of stops. Each stop: 2.5 mm out from the side wall, its top face in the lid's inner plane (`lid_y`), its underside at 45° (no support when the column prints front face down); the lid edge rests on ~2.3 mm of it. Acceptance: pytest: model clean, with asserts in `spit.scad` (cell ≥ 4 mm from the stops, stops clear of the cell cradles and of the splint zone, stop under the lid edge) and the lid span check of [TECH-MECH-LID-001](technical.md#tech-mech-lid-001); renders regenerated; print: a thumb press on each lid between its supports gives no visible flex ([bench sheet](../tests/bench/PLAT-MECH-LIDSTOP-001.md)).
+
+### PLAT-MECH-HUBRIB-001
+
+**Title:** Distribution boards P1 / P2 held by two lid ribs, clear of the lid screw posts
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** In each middle column, the lid carries one rib along each side edge of the distribution board (P1 / P2, standing in its mount): from 1 mm above the board's bottom edge to 1 mm below its top edge, from 0.3 mm off the inner face of the side wall to 1.5 mm over the board's side edge (`hub_lip`); these two values are fixed, the rib width (x) follows from the board width (2.8 mm with the 24 mm board). Each rib bears on the board's back (solder side) with 0.15 mm play only on two pads 2.2 mm long (z), one at each end of the rib, over the end rows of holes (rows 1 and 12), and is set back 2 mm from the board's back between them. Rows 1 and 12 of P1 / P2 carry no solder joint, wire, link or jumper at their edge holes (columns A / I; keep-out in `tools/boards.py`), so nothing on the edge hole columns touches a rib. No P1 / P2 rib overlaps the footprint of a lid screw post (Ø7). The ribs stand vertical when the lid prints outer face down (no overhang) and print solid (4 walls in the Orca projects).

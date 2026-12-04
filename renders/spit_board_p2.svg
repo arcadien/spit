@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 1821" width="1020" height="1821" font-family="IBM Plex Sans, Segoe UI, sans-serif">
-<rect width="1020" height="1821" fill="#fbfbf9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 1836" width="1020" height="1836" font-family="IBM Plex Sans, Segoe UI, sans-serif">
+<rect width="1020" height="1836" fill="#fbfbf9"/>
 <text x="160" y="34" font-size="22" font-weight="600" fill="#1d2226" font-family="IBM Plex Sans Condensed, Arial Narrow, sans-serif">P2 · right middle distribution</text>
 <text x="160" y="56" font-size="12.5" fill="#5e676d">stripboard, 24 × 32 mm, 9 × 12 holes, horizontal strips · standing under screen 2, z 139.9–171.9</text>
 <text x="160" y="82" font-size="13" font-weight="600" fill="#1d2226">component side</text>
@@ -711,15 +711,16 @@
 <rect x="544.5" y="1559.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="552" y="1569.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
 <text x="570" y="1570.0" font-size="11.5" fill="#1d2226">X7 AM312 OUT  [X7 br. 2]</text>
 <text x="160" y="1597.0" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">NOTES</text>
-<text x="160" y="1615.0" font-size="11.5" fill="#1d2226">left and right edges: lid tabs and stops (≈ 1.5 mm), no hole used in column A / I on rows 1 and 12</text>
-<text x="160" y="1633.0" font-size="11.5" fill="#1d2226">Cut at C11 (3 mm drill turned by hand on the copper side): R10 is in series in strip 11. R17 bridges strip 2</text>
-<text x="160" y="1648.0" font-size="11.5" fill="#1d2226">(PIR) to strip 4 (PIR_OUT) over the empty strip 3: no cut.</text>
-<text x="160" y="1666.0" font-size="11.5" fill="#1d2226">Insulated jumper I10 → I5 on the copper side (the lid tabs only touch rows 1 and 12): strips 10 and 5 are both</text>
-<text x="160" y="1681.0" font-size="11.5" fill="#1d2226">GND (C12 needs a GND next to PIR_VDD).</text>
-<text x="160" y="1699.0" font-size="11.5" fill="#1d2226">Strips 1, 3 (under R17) and 12 free.</text>
-<text x="160" y="1717.0" font-size="11.5" fill="#1d2226">The S3 wire arrives before the series resistor (A11 AMP_SD_S3, A2 PIR), the module one after it (F11 AMP_SD, F4</text>
-<text x="160" y="1732.0" font-size="11.5" fill="#1d2226">PIR_OUT): don't swap them, otherwise R10 / R17 are shorted.</text>
-<text x="160" y="1750.0" font-size="11.5" fill="#1d2226">Part height ≤ 9 mm on the component side (10.4 mm up to the front wall); columns A and I: wires bent inwards</text>
-<text x="160" y="1765.0" font-size="11.5" fill="#1d2226">right out of the hole (front stops).</text>
-<text x="160" y="1783.0" font-size="11.5" fill="#1d2226">The SPI, CS2, BL_EN and I2S wires of screen 2 / the amplifier don't go through P2: tube → connector directly.</text>
+<text x="160" y="1615.0" font-size="11.5" fill="#1d2226">left and right edges (≈ 1.5 mm): front stops, and the lid ribs bearing on rows 1 and 12 (no hole used in column</text>
+<text x="160" y="1630.0" font-size="11.5" fill="#1d2226">A / I there), 2 mm off the copper side elsewhere</text>
+<text x="160" y="1648.0" font-size="11.5" fill="#1d2226">Cut at C11 (3 mm drill turned by hand on the copper side): R10 is in series in strip 11. R17 bridges strip 2</text>
+<text x="160" y="1663.0" font-size="11.5" fill="#1d2226">(PIR) to strip 4 (PIR_OUT) over the empty strip 3: no cut.</text>
+<text x="160" y="1681.0" font-size="11.5" fill="#1d2226">Insulated jumper I10 → I5 on the copper side (the lid ribs only touch rows 1 and 12, 2 mm off elsewhere): strips</text>
+<text x="160" y="1696.0" font-size="11.5" fill="#1d2226">10 and 5 are both GND (C12 needs a GND next to PIR_VDD).</text>
+<text x="160" y="1714.0" font-size="11.5" fill="#1d2226">Strips 1, 3 (under R17) and 12 free.</text>
+<text x="160" y="1732.0" font-size="11.5" fill="#1d2226">The S3 wire arrives before the series resistor (A11 AMP_SD_S3, A2 PIR), the module one after it (F11 AMP_SD, F4</text>
+<text x="160" y="1747.0" font-size="11.5" fill="#1d2226">PIR_OUT): don't swap them, otherwise R10 / R17 are shorted.</text>
+<text x="160" y="1765.0" font-size="11.5" fill="#1d2226">Part height ≤ 9 mm on the component side (10.4 mm up to the front wall); columns A and I: wires bent inwards</text>
+<text x="160" y="1780.0" font-size="11.5" fill="#1d2226">right out of the hole (front stops).</text>
+<text x="160" y="1798.0" font-size="11.5" fill="#1d2226">The SPI, CS2, BL_EN and I2S wires of screen 2 / the amplifier don't go through P2: tube → connector directly.</text>
 </svg>

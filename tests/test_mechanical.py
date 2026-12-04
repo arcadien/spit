@@ -9,7 +9,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad')
-VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr')
+VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w')
 
 
 @pytest.fixture(scope='session')
@@ -45,8 +45,9 @@ def test_plat_mech_chargeport_001_charge_port_geometry_asserts_hold(model):
 def test_plat_mech_pivot_001_teardrop_bores_sized_from_tube_test3(model):
     # Given the evaluated model
     values, warnings = model
+    # When reading the tube parameters and the pivot cut
     # Then the tube and its two clearances are the measured ones
-    assert values == {'tube_od': 7.93, 'tube_glue_clr': 0.07, 'tube_run_clr': 0.12}
+    assert {k: values[k] for k in VALUES[:3]} == {'tube_od': 7.93, 'tube_glue_clr': 0.07, 'tube_run_clr': 0.12}
     # And every pivot bore is a teardrop (pivot_cut cuts with xtear only)
     body = re.search(r'module pivot_cut\(i\) \{(.*?)\n\}', source(), re.S).group(1)
     assert 'xtear(' in body and 'cylinder(' not in body
@@ -134,4 +135,26 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
     assert 'WARNING: lid stops closer than 4 mm to the cell' in src
     # And the model is clean
     _, warnings = model
+    assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-HUBRIB-001')
+def test_plat_mech_hubrib_001_ribs_bear_on_end_rows_clear_of_screw_posts(model):
+    # Given the model
+    src = source()
+    # When it is evaluated
+    values, warnings = model
+    # Then each rib starts 0.3 mm off the side wall's inner face and reaches 1.5 mm over the board's side edge
+    assert re.search(r'^hub_rib_x0 = 0\.3;', src, re.M) and re.search(r'^hub_lip = 1\.5;', src, re.M)
+    assert re.search(r'^hub_rib_w = col_w / 2 - hub_b\[0\] / 2 \+ hub_lip - wall - hub_rib_x0;', src, re.M)
+    # And its width follows: 2.8 mm with the 24 mm board
+    assert values['hub_rib_w'] == pytest.approx(2.8)
+    # And the lid carries the ribs, placed from the offset, not the gusseted corner tabs
+    assert 'hub_ribs();' in src and 'hub_tabs' not in src
+    body = re.search(r'module hub_ribs\(\) \{(.*?)\n\}', src, re.S).group(1)
+    assert 'lid_gusset' not in body and 'translate([wall + hub_rib_x0, 0, 0])' in body
+    # And the ribs bear on the end rows only (pads 2.2 high), set back 2 mm in between
+    assert re.search(r'^hub_tab = 2\.2;', src, re.M) and re.search(r'^hub_rib_back = 2;', src, re.M)
+    # And the screw post overlap check is there, and the model is clean
+    assert 'WARNING: P1 / P2 lid rib over a lid screw post' in src
     assert warnings == []
