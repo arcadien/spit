@@ -94,6 +94,49 @@ def zones():
     return solid_zones.zones()
 
 
+def placements(model, cfg):   # every number of the component transforms and Orca part matrices
+    return [float(x) for t in re.findall(r'transform="([^"]+)"', model) + re.findall(r'key="matrix" value="([^"]+)"', cfg)
+            for x in t.split()]
+
+
+@pytest.mark.req('TECH-MECH-PRINT-001')
+def test_tech_mech_print_001_solid_zones_refits_a_moved_modifier(zones, tmp_path, capsys):
+    import solid_zones as sz
+    # Given a copy of spit.3mf whose first 100 % modifier is shrunk and moved in its own frame, in both places Orca
+    # stores it (component transform A -> A.P, part matrix K -> K.P)
+    with zipfile.ZipFile(os.path.join(ROOT, 'mechanical', '3mf', 'spit.3mf')) as z:
+        entries = {i: z.read(i.filename) for i in z.infolist()}
+        model, cfg = z.read('3D/3dmodel.model').decode(), z.read('Metadata/model_settings.config').decode()
+    p = [[0.8, 0, 0, 1], [0, 0.8, 0, 2], [0, 0, 0.8, 3], [0, 0, 0, 1]]
+    for mo in re.finditer(r'<object id="(\d+)"[^>]*>\s*<components>(.*?)</components>', model, re.S):
+        o = re.search(r'<object id="%s"[^>]*>.*?</object>' % mo.group(1), cfg, re.S).group(0)
+        parts = re.findall(r'<part id="\d+" subtype="\w+">.*?</part>', o, re.S)
+        k = next((i for i, pt in enumerate(parts) if 'sparse_infill_density" value="100%"' in pt), None)
+        if k is not None and re.search(r'name" value="leg_left', o):
+            break
+    comp = list(re.finditer(r'transform="([^"]+)"', mo.group(2)))[k]
+    start = mo.start(2) + comp.start(1)
+    moved_model = model[:start] + sz.t3mf(sz.mul(sz.m4(comp.group(1)), p)) + model[mo.start(2) + comp.end(1):]
+    mx = re.search(r'key="matrix" value="([^"]+)"', parts[k]).group(1)
+    kk = [list(map(float, mx.split()))[r * 4:r * 4 + 4] for r in range(4)]
+    moved_k = ' '.join(f'{x:.6g}' for row in sz.mul(kk, p) for x in row)
+    moved_cfg = cfg.replace(o, o.replace(parts[k], parts[k].replace(mx, moved_k, 1), 1), 1)   # parts repeat across objects
+    proj = str(tmp_path / 'p.3mf')
+    with zipfile.ZipFile(proj, 'w', zipfile.ZIP_DEFLATED) as z:
+        for info, data in entries.items():
+            z.writestr(info, {'3D/3dmodel.model': moved_model.encode(),
+                              'Metadata/model_settings.config': moved_cfg.encode()}.get(info.filename, data))
+    # When the tool fits the copy
+    assert sz.fit(proj, zones, False) is False
+    # Then it rewrote it, a second pass finds nothing to change, and every placement is back to the original one
+    assert 'written' in capsys.readouterr().out
+    assert sz.fit(proj, zones, True) is False
+    with zipfile.ZipFile(proj) as z:
+        after = placements(z.read('3D/3dmodel.model').decode(), z.read('Metadata/model_settings.config').decode())
+    before = placements(model, cfg)
+    assert len(after) == len(before) and max(abs(a - b) for a, b in zip(after, before)) < 1e-3
+
+
 @pytest.mark.req('TECH-MECH-PRINT-001')
 @pytest.mark.parametrize('project', ['spit.3mf', 'spit_cr10.3mf'])
 def test_tech_mech_print_001_load_bearing_zones_print_solid(project, zones):

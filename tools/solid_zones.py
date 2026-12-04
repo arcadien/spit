@@ -20,8 +20,11 @@ import re
 import shutil
 import subprocess
 import sys
-import time
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python3 -I leaves the script's folder out
+from stl2_3mf import bbox  # noqa: E402
+from update_orca_project import rewrite_3mf  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, "mechanical", "scad", "spit.scad")
@@ -77,10 +80,6 @@ def apply(a, p):
     return [sum(a[i][k] * p[k] for k in range(3)) + a[i][3] for i in range(3)]
 
 
-def box(ps):
-    return [min(p[i] for p in ps) for i in range(3)], [max(p[i] for p in ps) for i in range(3)]
-
-
 def fit(project, v, check):
     zin = zipfile.ZipFile(project)
     model = zin.read("3D/3dmodel.model").decode()
@@ -108,7 +107,7 @@ def fit(project, v, check):
         if len(comps) != len(parts):
             notes.append(f"{name}: {len(comps)} meshes but {len(parts)} parts in the settings, skipped")
             continue
-        plo, phi = box([apply(m4(comps[0].group(3)), p) for p in meshes[(comps[0].group(1), comps[0].group(2))]])
+        plo, phi = bbox([apply(m4(comps[0].group(3)), p) for p in meshes[(comps[0].group(1), comps[0].group(2))]])
         ax = 0 if phi[0] - plo[0] > phi[1] - plo[1] else 1
         cx, length = 1 - ax, phi[ax] - plo[ax]
         z0 = v["H"] - length if name.endswith("_top") else 0
@@ -127,8 +126,8 @@ def fit(project, v, check):
             if any(abs(a[i][j]) > 1e-6 for i in range(3) for j in range(3) if i != j):
                 notes.append(f"{name} / {part.group(2)}: turned modifier, left as is")
                 continue
-            mlo_l, mhi_l = box(meshes[(comp.group(1), comp.group(2))])
-            mlo, mhi = box([apply(a, p) for p in meshes[(comp.group(1), comp.group(2))]])
+            mlo_l, mhi_l = bbox(meshes[(comp.group(1), comp.group(2))])
+            mlo, mhi = bbox([apply(a, p) for p in meshes[(comp.group(1), comp.group(2))]])
             centre = [(mlo[i] + mhi[i]) / 2 for i in range(3)]
             near_top = z0 + length - (centre[ax] - plo[ax]) > pivot[0] - 20   # its centre, in model z
             side = "lo" if centre[cx] < (plo[cx] + phi[cx]) / 2 else "hi"
@@ -187,17 +186,7 @@ def fit(project, v, check):
     if check or not changes:
         print("   up to date" if not changes else "   (check only, not written)")
         return bool(changes) or bool(notes)
-    os.makedirs(os.path.join(ROOT, "backups"), exist_ok=True)
-    shutil.copy2(project, os.path.join(ROOT, "backups", os.path.basename(project) + time.strftime(".bak-%Y%m%d-%H%M%S")))
-    tmp = project + ".tmp"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
-        for info in zin.infolist():
-            data = {"3D/3dmodel.model": new_model.encode(), "Metadata/model_settings.config": new_cfg.encode()}.get(
-                info.filename) or zin.read(info.filename)
-            zout.writestr(info, data)
-    zin.close()
-    os.replace(tmp, project)
-    print("   written")
+    rewrite_3mf(project, zin, {"3D/3dmodel.model": new_model, "Metadata/model_settings.config": new_cfg})
     return bool(notes)
 
 

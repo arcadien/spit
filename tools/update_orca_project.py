@@ -108,8 +108,13 @@ def main():
         if oid in z_of_item and z_of_item[oid] is not None:
             tr[11] = f"{z_of_item[oid]:.6g}"
         return mo.group(0).replace(mo.group(2), " ".join(tr))
-    model = re.sub(r'<item objectid="(\d+)"[^>]*transform="([^"]+)"', fix_item, model)
+    new_files["3D/3dmodel.model"] = re.sub(r'<item objectid="(\d+)"[^>]*transform="([^"]+)"', fix_item, model)
+    rewrite_3mf(proj, zin, new_files)
 
+
+def rewrite_3mf(proj, zin, new_files):
+    """Copy the project to backups/, then rewrite it in place with new_files (entry name -> text); closes zin."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.makedirs(os.path.join(root, "backups"), exist_ok=True)
     bak = os.path.join(root, "backups", os.path.basename(proj) + time.strftime(".bak-%Y%m%d-%H%M%S"))
     shutil.copy2(proj, bak)
@@ -117,13 +122,8 @@ def main():
     tmp = proj + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for info in zin.infolist():
-            if info.filename == "3D/3dmodel.model":
-                data = model.encode()
-            elif info.filename in new_files:
-                data = new_files[info.filename].encode()
-            else:
-                data = zin.read(info.filename)
-            zout.writestr(info, data)
+            text = new_files.get(info.filename)
+            zout.writestr(info, text.encode() if text is not None else zin.read(info.filename))
     zin.close()
     os.replace(tmp, proj)
     print("written:", proj)
