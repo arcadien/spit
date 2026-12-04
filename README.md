@@ -193,10 +193,10 @@ crisp fine lines / braille / text, hides layer lines), **matte black PLA** for t
 
 ## Feet and stability
 
-- **Feet**: 4 recesses Ø8.4 × 0.8 under every column for stick-on rubber feet.
+- **Feet**: flat column floors; a dab of liquid silicone on each floor corner keeps SPIT from sliding.
 - **Stability** (echoed by the model): ~400 g, centre of gravity ~112 mm high → standing straight, SPIT tips over past
   only **~8°** front/back (31 mm deep base). Display it in the **walking pose** (legs swung 10–15°) or keep the
-  detents firm; rubber feet help against sliding, not tipping.
+  detents firm; the silicone corners help against sliding, not tipping.
 
 ## Bring-up
 
