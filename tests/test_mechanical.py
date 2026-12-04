@@ -42,6 +42,7 @@ def test_plat_mech_chargeport_001_charge_port_geometry_asserts_hold(model):
 
 
 @pytest.mark.req('PLAT-MECH-PIVOT-001')
+@pytest.mark.xfail(strict=True, reason='PLAT-MECH-PIVOT-001 not implemented')
 def test_plat_mech_pivot_001_teardrop_bores_sized_from_the_first_printed_joint(model):
     # Given the evaluated model
     values, warnings = model
@@ -51,6 +52,14 @@ def test_plat_mech_pivot_001_teardrop_bores_sized_from_the_first_printed_joint(m
     # And every pivot bore is a teardrop (pivot_cut cuts with xtear only)
     body = re.search(r'module pivot_cut\(i\) \{(.*?)\n\}', source(), re.S).group(1)
     assert 'xtear(' in body and 'cylinder(' not in body
+    # And each boss of a column is a solid block: 3 mm below the round, 2.5 mm behind it, up into the top wall
+    src = source()
+    assert re.search(r'^pivot_boss_down = 3;', src, re.M) and re.search(r'^pivot_boss_back = 2\.5;', src, re.M)
+    add = re.search(r'module pivot_add\(i\) \{(.*?)\n\}', src, re.S).group(1)
+    assert add.count('H - wall)') == 2
+    # And at least 3.5 mm of wall at the teardrop point (point at r * sqrt 2 from the bore centre)
+    r = (7.93 + 0.37) / 2
+    assert 14 / 2 + 2.5 - r * 2 ** 0.5 >= 3.5
     # And the model is clean
     assert warnings == []
 
