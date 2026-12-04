@@ -9,8 +9,11 @@ cd "$(git rev-parse --show-toplevel)"
 # requirements/ (validation is the commit-msg hook's job). Git gives "<local ref> <sha> <remote ref> <sha>" on stdin.
 zero=0000000000000000000000000000000000000000
 bad=()
-while read -r _ lsha _ rsha; do
+head=$(git rev-parse HEAD)
+other=()
+while read -r lref lsha _ rsha; do
     [ "$lsha" = "$zero" ] && continue                       # branch deletion
+    [ "$lsha" = "$head" ] || other+=("$lref")               # the check reads the working tree, i.e. HEAD
     if [ "$rsha" = "$zero" ]; then range=("$lsha" --not --remotes); else range=("$rsha..$lsha"); fi
     while IFS= read -r line; do
         sha=${line%% *}; subj=${line#* }
@@ -26,6 +29,10 @@ if [ ${#bad[@]} -gt 0 ]; then
     printf '   %s\n' "${bad[@]}"
     exit 1
 fi
+if [ ${#other[@]} -gt 0 ]; then
+    echo "pre-push: the check runs on the checked-out commit, not on ${other[*]}: check it out, then push it from there"
+    exit 1
+fi
 # the check reads the working tree: with uncommitted changes in its inputs it would not test what is pushed
 dirty=$(git status --porcelain -- mechanical/scad tools scripts)
 if [ -n "$dirty" ]; then
@@ -37,6 +44,11 @@ fi
 snap() { git ls-files -m | while IFS= read -r f; do echo "$(git hash-object -- "$f" 2>/dev/null || echo deleted) $f"; done | sort; }
 before=$(snap)
 scripts/check.sh stl renders meshes || { echo "pre-push: check failed, push refused"; exit 1; }
+# a checkout or an edit during the check (minutes) means it did not test what is pushed
+if [ "$(git rev-parse HEAD)" != "$head" ] || [ -n "$(git status --porcelain -- mechanical/scad tools scripts)" ]; then
+    echo "pre-push: HEAD or the check's inputs changed while the check ran, push refused: push again"
+    exit 1
+fi
 changed=$(comm -13 <(echo "$before") <(snap) | cut -d" " -f2-)
 if [ -n "$changed" ]; then
     echo "pre-push: the check rewrote these tracked files, commit them and push again:"
