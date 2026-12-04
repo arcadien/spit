@@ -115,7 +115,11 @@ The plates in `mechanical/3mf/spit.3mf` were arranged by hand: **never regenerat
    positions, rotations, plates and settings are kept; a copy of the old file goes to `backups/`. Add `--check` to
    only list what would change.
 3. Same for the CR-10: `python3 -I tools/update_orca_project.py mechanical/3mf/spit_cr10.3mf`.
-4. Reopen the project in Orca, check the plates (a part that grew may now overlap or leave the bed), slice.
+4. When the pivot bosses or the battery supports moved: `python3 -I tools/solid_zones.py mechanical/3mf/spit.3mf
+   mechanical/3mf/spit_cr10.3mf` resizes the 100 % infill modifiers drawn in Orca (one per pivot boss side, one over
+   each leg's cells) to the model's zones (TECH-MECH-PRINT-001); `--check` lists the changes. It never creates one:
+   a missing modifier is reported, draw it in Orca (100 % sparse infill), then run the tool.
+5. Reopen the project in Orca, check the plates (a part that grew may now overlap or leave the bed), slice.
 
 The `pre-push` hook does steps 2 and 3 itself when the STLs changed (`meshes` stage) and refuses the push until the
 rewritten projects are committed: close them in Orca first.

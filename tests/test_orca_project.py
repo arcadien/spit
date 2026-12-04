@@ -103,7 +103,6 @@ def project_parts(path):
     return out
 
 
-@pytest.mark.xfail(strict=True, reason='TECH-MECH-PRINT-001 not implemented')
 @pytest.mark.req('TECH-MECH-PRINT-001')
 @pytest.mark.parametrize('project', ['spit.3mf', 'spit_cr10.3mf'])
 def test_tech_mech_print_001_load_bearing_zones_print_solid(project, tmp_path):
