@@ -32,5 +32,6 @@ order in `tests/bench/bring-up.md`, currents in `hardware/power_budget.md`).
 | E-M9 | Back-leak from the cells into a host's VBUS, host off and cable in (the ≤ 1 mA limit is provisional until then) | TECH-POWER-VBUS-001 |
 | E-M10 | ADC calibration of the battery reading (divider ratio and offset), bring-up step 3.7 | CONF-POWER-ADCCAL-001, PERF-POWER-MONITOR-001 |
 | E-M11 | Side play at the column foot (~230 mm below the pivot) on the first joint with the collar glued against the boss: tightens the provisional ≤ 2 mm bound of FUNC-MECH-JOINT-001 (the current leg can be measured) | FUNC-MECH-JOINT-001, PLAT-MECH-PIVOT-001 |
+| E-M12 | Pivot bores redrawn 8.15 glued / 8.20 turning: reprint `pivot_test1`, measure both bores across; glued holds the tube, turning turns without wobble | PLAT-MECH-PIVOT-001, branch `mech-pivot-bore` (not merged before) |
 | CELL1 | Model and rated capacity of the two 18650 cells (wrapper marking) → `hardware/bom.md`; the charge and runtime limits assume ~2 × 2500 mAh | PERF-POWER-CHARGE-001, PERF-POWER-RUNTIME-001, PLAT-POWER-CHARGE-002 |
 | AU1 | Firmware volume cap: VSYS ≥ 3.0 V at the amplifier with the pack at 3.30 V | PERF-AUDIO-PEAK-001, branch `mech-audio` |
