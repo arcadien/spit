@@ -301,7 +301,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: none
 
-**Description:** The underside of every column floor is flat: no recess for stick-on rubber feet and no pad behind one (`feet`, `foot_pad`, `foot_pos` removed from `spit.scad`). Grip comes from liquid silicone applied by hand on the floor corners, not modelled.
+**Description:** The underside of every column floor is flat: no recess for stick-on rubber feet and no pad behind one. Grip comes from liquid silicone applied by hand on the floor corners, not modelled.
 
 ### PLAT-MECH-HUBRIB-001
 
@@ -313,4 +313,4 @@ derives_from: none
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** In each middle column, the lid carries one rib along each side edge of the distribution board (P1 / P2, standing in its mount): from 1 mm above the board's bottom edge to 1 mm below its top edge, from 0.3 mm off the inner face of the side wall to 1.5 mm over the board's side edge (`hub_lip`); these two values are fixed, the rib width (x) follows from the board width (2.8 mm with the 24 mm board). Each rib bears on the board's back (solder side) with 0.15 mm play only on two pads 2.2 mm long (z), one at each end of the rib, over the end rows of holes (rows 1 and 12), and is set back 2 mm from the board's back between them. Rows 1 and 12 of P1 / P2 carry no solder joint, wire, link or jumper at their edge holes (columns A / I; keep-out in `tools/boards.py`), so nothing on the edge hole columns touches a rib. No P1 / P2 rib overlaps the footprint of a lid screw post (Ø7). The ribs stand vertical when the lid prints outer face down (no overhang) and print solid (4 walls in the Orca projects).
+**Description:** In each middle column, the lid carries one rib along each side edge of the distribution board (P1 / P2, standing in its mount): from 1 mm above the board's bottom edge to 1 mm below its top edge, from 0.3 mm off the inner face of the side wall to 1.5 mm over the board's side edge (`hub_lip`); these two values are fixed, the rib width (x) follows from the board width (2.8 mm with the 24 mm board). Each rib bears on the board's back (solder side) with 0.15 mm play only on two pads 2.2 mm long (z), one at each end of the rib, over the end rows of holes (rows 1 and 12), and is set back 2 mm from the board's back between them. Rows 1 and 12 of P1 / P2 carry no solder joint, wire, link or jumper at their edge holes (columns A / I; keep-out in `tools/boards.py`), so nothing on the edge hole columns touches a rib. No P1 / P2 rib overlaps the footprint of a lid screw post (Ø7). The ribs stand vertical when the lid prints outer face down (no overhang) and print solid.
