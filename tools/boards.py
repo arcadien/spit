@@ -193,8 +193,8 @@ P1 = dict(
     sub='stripboard, 24 × 32 mm, 9 × 12 holes, horizontal strips · standing under screen 1, z 139.9–171.9',
     comp='component side: towards the front, the wires enter through the holes',
     copper='copper side: towards the lid, wires and leads are soldered there',
-    keep=[(x, 'lid tab') for x in ('A1', 'I1', 'A12', 'I12')],
-    keep_note='left and right edges: lid tabs and stops (≈ 1.5 mm), no hole used in column A / I on rows 1 and 12',
+    keep=[(x, 'lid rib pad') for x in ('A1', 'I1', 'A12', 'I12')],
+    keep_note='left and right edges (≈ 1.5 mm): front stops, and the lid ribs bearing on rows 1 and 12 (no hole used in column A / I there), 2 mm off the copper side elsewhere',
     parts=[
         ('R4', 'R', '10 k', {'1': ('E8', 'BL_EN'), '2': ('E11', 'GND')}, 'BL_EN → GND, lying (7.62 pitch)'),
         ('C2', 'C', '10 µF 16 V', {'+': ('G9', '3V3'), '-': ('G10', 'GND')}, '16 V tantalum, + at G9 (3V3); or X5R / X7R ceramic ≥ 6.3 V, 2.54 pitch'),
@@ -232,8 +232,8 @@ P2 = dict(
     sub='stripboard, 24 × 32 mm, 9 × 12 holes, horizontal strips · standing under screen 2, z 139.9–171.9',
     comp='component side: towards the front, the wires enter through the holes',
     copper='copper side: towards the lid, wires and leads are soldered there',
-    keep=[(x, 'lid tab') for x in ('A1', 'I1', 'A12', 'I12')],
-    keep_note='left and right edges: lid tabs and stops (≈ 1.5 mm), no hole used in column A / I on rows 1 and 12',
+    keep=[(x, 'lid rib pad') for x in ('A1', 'I1', 'A12', 'I12')],
+    keep_note='left and right edges (≈ 1.5 mm): front stops, and the lid ribs bearing on rows 1 and 12 (no hole used in column A / I there), 2 mm off the copper side elsewhere',
     parts=[
         ('R10', 'Rv', '1 k', {'1': ('B11', 'AMP_SD_S3'), '2': ('D11', 'AMP_SD')}, 'in series, standing, straddles the C11 cut'),
         ('R18', 'Rv', '10 k', {'1': ('E11', 'AMP_SD'), '2': ('E10', 'GND')}, 'AMP_SD → GND, standing'),
@@ -259,7 +259,7 @@ P2 = dict(
     strip_names={10: 'AMP_SD_S3 | AMP_SD', 9: 'GND', 8: '3V3', 7: 'SDA', 6: 'SCL', 5: 'PIR_VDD', 4: 'GND', 3: 'PIR_OUT', 1: 'PIR'},
     notes=[
         'Cut at C11 (3 mm drill turned by hand on the copper side): R10 is in series in strip 11. R17 bridges strip 2 (PIR) to strip 4 (PIR_OUT) over the empty strip 3: no cut.',
-        'Insulated jumper I10 → I5 on the copper side (the lid tabs only touch rows 1 and 12): strips 10 and 5 are both GND (C12 needs a GND next to PIR_VDD).',
+        'Insulated jumper I10 → I5 on the copper side (the lid ribs only touch rows 1 and 12, 2 mm off elsewhere): strips 10 and 5 are both GND (C12 needs a GND next to PIR_VDD).',
         'Strips 1, 3 (under R17) and 12 free.',
         'The S3 wire arrives before the series resistor (A11 AMP_SD_S3, A2 PIR), the module one after it (F11 AMP_SD, F4 PIR_OUT): don\'t swap them, otherwise R10 / R17 are shorted.',
         'Part height ≤ 9 mm on the component side (10.4 mm up to the front wall); columns A and I: wires bent inwards right out of the hole (front stops).',

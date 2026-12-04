@@ -310,7 +310,9 @@ hub = true;
 hub_b = [24, 32, 1.6];        // board width (x), height (z), thickness: 9 x 12 holes, strips across (renders/spit_board_p1.svg, _p2.svg), MEASURE (keep ~1.5 mm free of holes at the side edges)
 hub_y = 12;                   // front face of the board (depth from the front face): wires in front, solder side and connectors towards the lid
 hub_lip = 1.5;                // front stops / lid tabs reach over the board's side edges
-hub_tab = 3;                  // lid tab height (z)
+hub_rib_x0 = 0.3;             // P1 / P2 lid ribs: gap to the side wall's inner face (the rib width follows, to hub_lip over the board)
+hub_tab = 2.2;                // height (z) of each rib's bearing pad: hole row 1 / 12 only (2.03 from the board edge), clear of row 2 / 11
+hub_rib_back = 2;             // rib set back from the board's back between its pads: solder joints, wires and links of columns A / I
 
 /* [microSD reader (power leg)] */
 // 3.3 V-only microSD breakout (no regulator, no level shifter) lying flat in the power leg, above the top cell shelf,
@@ -981,7 +983,7 @@ module lid(mid = false, sd_slot_on = false, spk = true) {
     difference() {
         union() {
             translate([wall + clr, lid_y, wall + clr]) cube([col_w - 2 * wall - 2 * clr, wall, H - 2 * wall - 2 * clr]);
-            if (mid) { d1_lug(); d1_back_tabs(); scr_ribs(); if (sound && spk) spk_tabs(); if (hub) hub_tabs(); }
+            if (mid) { d1_lug(); d1_back_tabs(); scr_ribs(); if (sound && spk) spk_tabs(); if (hub) hub_ribs(); }
             if (sd_slot_on) { if (battery) hold_tab(charger, charger_z0); if (buck) hold_tab(bk, bk_z0); }
         }
         for (p = lid_bosses(mid)) translate([p[0], lid_y - eps, p[1]]) rotate([-90, 0, 0]) cylinder(d = screw_clear, h = wall + 2 * eps);
@@ -1040,16 +1042,22 @@ module standing_mount(b, y, z0, lip) {
 }
 module hub_mount() { standing_mount(hub_b, hub_y, hub_z0, hub_lip); } // distribution boards P1 / P2
 
-// lid tabs behind the distribution board's corners, with a 45 deg gusset on the side away from the board
-module hub_tabs() {
+// one rib on the lid along each side edge of the distribution board (PLAT-MECH-HUBRIB-001), set back from the board's
+// solder side except its two bearing pads on the solder-free end rows (vertical when the lid prints: no overhang)
+hub_rib_w = col_w / 2 - hub_b[0] / 2 + hub_lip - wall - hub_rib_x0;
+hub_rib_z = [hub_z0 + 1, hub_z0 + hub_b[1] - 1];
+module hub_ribs() {
     yb = hub_y + hub_b[2] + 0.15;                        // back face of the board + play
-    w = col_w / 2 - hub_b[0] / 2 + hub_lip - wall - clr - 0.1;
-    for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0]) {
-        for (z = [hub_z0 + 1, hub_z0 + hub_b[1] - 1 - hub_tab]) translate([wall + clr + 0.1, yb, z]) cube([w, lid_y - yb + eps, hub_tab]);
-        lid_gusset(wall + clr + 0.1, w, hub_z0 + hub_b[1] - 1, 1, 4);
-        lid_gusset(wall + clr + 0.1, w, hub_z0 + 1, -1, 4);
+    for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0]) translate([wall + hub_rib_x0, 0, 0]) {
+        translate([0, yb + hub_rib_back, hub_rib_z[0]]) cube([hub_rib_w, lid_y - yb - hub_rib_back + eps, hub_rib_z[1] - hub_rib_z[0]]);
+        for (z = [hub_rib_z[0], hub_rib_z[1] - hub_tab]) translate([0, yb, z]) cube([hub_rib_w, hub_rib_back + eps, hub_tab]);
     }
 }
+// no lid rib over a lid screw post: the lid could not close flat
+for (p = lid_bosses(true)) let(xr = [wall + hub_rib_x0, wall + hub_rib_x0 + hub_rib_w])
+    if (hub && p[1] + lid_boss_d / 2 > hub_rib_z[0] && p[1] - lid_boss_d / 2 < hub_rib_z[1]
+        && (p[0] + lid_boss_d / 2 > xr[0] && p[0] - lid_boss_d / 2 < xr[1] || p[0] + lid_boss_d / 2 > col_w - xr[1] && p[0] - lid_boss_d / 2 < col_w - xr[0]))
+        echo("WARNING: P1 / P2 lid rib over a lid screw post");
 
 // one rib on the lid along each side wall behind the screen's side edges (outside its header): keeps the screen from
 // tipping back out of its frame; the wires come down between the two ribs, nothing to pinch them against the wall
@@ -1361,8 +1369,7 @@ function kos(i) = let(mid = col_mid[i], zs = seam_z[i] - splint_h / 2, ze = seam
         [["screen", [scr_x - scr_pcb[0] / 2, wall, sz0], [scr_x + scr_pcb[0] / 2, wall + scr_t, sz1]]],
         both(["screen rib", [wall, wall + scr_t + 0.2, sz0 + 1], [wall + clr + 0.1 + scr_rib, lid_y, sz1 - 1]]),
         hub ? concat([["P1 / P2", [col_w / 2 - hub_b[0] / 2, hub_y - 1.6, hub_z0], [col_w / 2 + hub_b[0] / 2, hub_y + hub_b[2], ht]]],
-            both(["P1 / P2 tab", [wall, hub_y + hub_b[2], hub_z0 + 1 - 4], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, hub_z0 + 1 + hub_tab]]),
-            both(["P1 / P2 tab", [wall, hub_y + hub_b[2], ht - 1 - hub_tab], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, ht - 1 + 4]])) : [],
+            both(["P1 / P2 rib", [wall, hub_y + hub_b[2], hub_rib_z[0]], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, hub_rib_z[1]]])) : [],
         [["lid lug (S3)", [d1_x - 4, d1_lug_y, d1_z0 + d1[1] + 0.3], [d1_x + 4, lid_y, d1_z0 + d1[1] + 9.3]]],
         [for (z = d1_holds) each both(["lid tab (S3)", [wall, d1_hold_y, z], [d1_x - d1[0] / 2 + d1_rib + d1_notch[0], lid_y, z + d1_end]])],
         sound ? [for (z = [d1_z0 + d1[1] + 4, spk_z0 + spk[2] - 9]) ["speaker tab", [col_w / 2 - 5, spk_front_y + spk[1] + 0.3, z - 3], [col_w / 2 + 5, lid_y, z + 8]]] : [],
