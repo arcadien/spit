@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # git commit-msg hook (installed by `make hook`): every commit that touches mechanical/ or hardware/ must name the
-# validated requirement it implements, as `<type>(<ID>): <subject>` with type feat, tech, perf, ui, conf or fix
+# validated requirement it implements, as `<type>(<ID>): <subject>` with type feat (FUNC), tech (TECH), perf (PERF), ui (UI), conf (CONF), plat (PLAT) or fix
 # (RBD). The ID must exist in requirements/*.md with **Status:** validated. Merge commits are not checked, nor a
 # commit that only records measurements (hardware/measurements.md: a measurement is a fact, not a design change).
 set -uo pipefail
@@ -13,11 +13,11 @@ if [ -n "$gate" ]; then bash "$gate" "$1" || exit 1; fi
 files=$(git diff --cached --name-only | grep -E '^(mechanical|hardware)/' | grep -v -x 'hardware/measurements.md' || true)
 [ -z "$files" ] && exit 0
 subject=$(grep -v '^#' "$1" | head -1)
-id=$(printf '%s' "$subject" | sed -nE 's/^(feat|tech|perf|ui|conf|fix)\(([A-Z]+-[A-Z0-9-]+-[0-9]{3})\): .+/\2/p')
+id=$(printf '%s' "$subject" | sed -nE 's/^(feat|tech|perf|ui|conf|plat|fix)\(([A-Z]+-[A-Z0-9-]+-[0-9]{3})\): .+/\2/p')
 if [ -z "$id" ]; then
     echo "commit-msg: this commit changes mechanical/ or hardware/:"
     echo "$files" | head -5 | sed 's/^/   /'
-    echo "  its subject must be '<feat|tech|perf|ui|conf|fix>(<REQ-ID>): ...' naming a validated requirement (RBD)"
+    echo "  its subject must be '<feat|tech|perf|ui|conf|plat|fix>(<REQ-ID>): ...' naming a validated requirement (RBD)"
     exit 1
 fi
 status=$(awk -v id="### $id" '$0 == id { f = 1; next } f && /^### / { exit } f && /^\*\*Status:\*\*/ { print $2; exit }' requirements/*.md)
