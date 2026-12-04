@@ -5,13 +5,12 @@ usage: solid_zones.py project.3mf [project.3mf ...] [--check]
 Each column object (legs, middle columns, one-piece or halves) keeps its own modifier parts at 100 % infill, drawn by
 hand in Orca: one per pivot boss side ("pivot") and, in a leg, one over the cells ("battery support"). This tool only
 resizes them, from the zones echoed by mechanical/scad/spit.scad:
-  - pivot block: from 3 mm (pivot_boss_down) under the Ø14 boss up into the top wall, a wall + boss deep band on its
-    side wall, from the front wall to 2.5 mm (pivot_boss_back) behind the boss;
-  - battery supports: from the bottom contact shelf to the top one, across the interior, from the front wall to the
-    cell axis.
+  - pivot block: from 3 mm (pivot_boss_down) under the Ø14 boss to the column top, a wall + boss wide band on its
+    side wall;
+  - battery supports: from the bottom contact shelf to the top one, across the interior;
+  - every one in depth from one 0.2 layer above the front wall (the face keeps its finish) to past the back.
 A modifier is classed by where it sits: near the column top, on one side band = pivot; else battery support. Its
-front start (one layer above the front wall) and its other settings are kept; plates, objects and meshes are not
-touched. Orca stores a part's placement twice (the component transform in 3D/3dmodel.model and the part `matrix` in
+other settings are kept; plates, objects and meshes are not touched. Orca stores a part's placement twice (the component transform in 3D/3dmodel.model and the part `matrix` in
 Metadata/model_settings.config, which can sit in another frame for a turned object): the ratio between the two is
 kept. A missing modifier is reported, never created (draw it in Orca, this tool then sizes it).
 --check reports the changes without writing. The original file is copied to backups/ first.
@@ -128,7 +127,8 @@ def fit(project, v, check):
             centre = [(mlo[i] + mhi[i]) / 2 for i in range(3)]
             near_top = z0 + length - (centre[ax] - plo[ax]) > pivot[0] - 20   # its centre, in model z
             side = "lo" if centre[cx] < (plo[cx] + phi[cx]) / 2 else "hi"
-            lo_t, hi_t = list(mlo), list(mhi)
+            # depth: one 0.2 layer above the front wall (its face keeps its finish) to past the back, for every modifier
+            lo_t, hi_t = [0, 0, plo[2] + v["wall"] + 0.2], [0, 0, phi[2] + MARGIN]
             if has_pivot and near_top and abs(mhi[cx] - mlo[cx]) < (phi[cx] - plo[cx]) / 2:
                 lo_t[ax], hi_t[ax] = along(min(pivot[1], z0 + length), max(pivot[0], z0))
                 ring = 1.5   # the part edge may be the bearing ring or a detent bump, out of the wall
@@ -136,12 +136,10 @@ def fit(project, v, check):
                     lo_t[cx], hi_t[cx] = plo[cx] - 0.3, plo[cx] + band + ring
                 else:
                     lo_t[cx], hi_t[cx] = phi[cx] - band - ring, phi[cx] + 0.3
-                hi_t[2] = max(mhi[2], plo[2] + v["D"] / 2 + v["pivot_boss_d"] / 2 + v["pivot_boss_back"] + MARGIN)
                 seen[side] = True
             elif has_battery:
                 lo_t[ax], hi_t[ax] = along(min(battery[1], z0 + length), max(battery[0], z0))
                 lo_t[cx], hi_t[cx] = plo[cx] + v["wall"] - 0.2, phi[cx] - v["wall"] + 0.2
-                hi_t[2] = max(mhi[2], plo[2] + v["bat_y"] + MARGIN)
                 seen["battery"] = True
             else:
                 notes.append(f"{name} / {part.group(2)}: not recognised as a pivot or battery support modifier")
