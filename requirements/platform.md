@@ -299,6 +299,6 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Dependencies:** none
 
-derives_from: to be chosen at validation
+derives_from: none
 
 **Description:** The underside of every column floor is flat: no recess for stick-on rubber feet and no pad behind one (`feet`, `foot_pad`, `foot_pos` removed from `spit.scad`). Grip comes from liquid silicone applied by hand on the floor corners, not modelled. Acceptance: pytest: no foot recess or pad in the model, model clean; renders regenerated; README *Feet and stability* states the silicone corners.
