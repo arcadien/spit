@@ -4,10 +4,14 @@ Covered = a pytest test tagged @pytest.mark.req('<ID>'), a manual test sheet tes
 tests/manual/<ID>.md, or a firmware Unity test tagged `// req: <ID>` under software/. A requirement whose acceptance
 needs the firmware (Unity, on-target) is only reported (warning) while no firmware test exists yet; it becomes
 mandatory with the first one. A pytest named in the acceptance is required at once. A manual sheet that was never run (no result line) is reported too.
+A requirement needs its test once an implementation commit (feat|tech|perf|ui|conf|fix(<ID>):) names it, not when it is
+validated: the RBD order req(ID) -> test(ID) (red, under the red_marker of .rbd/config.yml) -> feat(ID) commits the
+requirement before its test.
 """
 import glob
 import os
 import re
+import subprocess
 import warnings
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +33,13 @@ def requirements():
     return reqs
 
 
+def implemented():
+    """IDs named by an implementation commit in the git history (CI checks out the full history)"""
+    log = subprocess.run(['git', '-C', ROOT, 'log', '--format=%s'], capture_output=True, text=True, check=True).stdout
+    scopes = re.findall(r'^(?:feat|tech|perf|ui|conf|fix)\(([^)]*)\)!?:', log, re.M)
+    return {i for s in scopes for i in re.findall(ID, s)}
+
+
 def sheets():
     return glob.glob(os.path.join(ROOT, 'tests', 'bench', '*-*-*-*.md')) + \
         glob.glob(os.path.join(ROOT, 'tests', 'manual', '*-*-*-*.md'))
@@ -41,8 +52,9 @@ def unity_tagged():
 
 
 def test_every_validated_requirement_is_tested_or_excluded():
-    # Given the validated requirements, the tests, the test sheets and the exclusions
-    reqs = {i: acc for i, (st, acc) in requirements().items() if st == 'validated'}
+    # Given the validated requirements already implemented, the tests, the test sheets and the exclusions
+    done = implemented()
+    reqs = {i: acc for i, (st, acc) in requirements().items() if st == 'validated' and i in done}
     tagged = {i for f in glob.glob(os.path.join(ROOT, 'tests', '*.py'))
               for i in re.findall(rf"@pytest\.mark\.req\('({ID})'\)", read(f))}
     unity = unity_tagged()
