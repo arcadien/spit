@@ -1,6 +1,6 @@
 """Refresh the meshes of an Orca/Bambu project 3MF from the current STLs, keeping plates, positions and settings.
 
-usage: update_orca_project.py project.3mf [--check] [--out other.3mf]
+usage: update_orca_project.py project.3mf [--check]
 
 Each object file 3D/Objects/<name>_<n>.model is matched to an STL through NAME_TO_STL. Orca stores each object's
 mesh centred on its own bounding box (the plate position lives in the build item transform), so the new mesh is
@@ -55,11 +55,7 @@ def mesh_xml(verts, tris):
 def main():
     args = sys.argv[1:]
     check = "--check" in args
-    out = None
-    if "--out" in args:
-        out = args[args.index("--out") + 1]
-        args = [a for a in args if a not in ("--out", out)]
-    args = [a for a in args if a != "--check"]
+    args =[a for a in args if a != "--check"]
     proj = args[0]
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # repo root
     stl_dir = os.path.join(root, "mechanical", "stl")
@@ -114,13 +110,11 @@ def main():
         return mo.group(0).replace(mo.group(2), " ".join(tr))
     model = re.sub(r'<item objectid="(\d+)"[^>]*transform="([^"]+)"', fix_item, model)
 
-    if out is None:
-        os.makedirs(os.path.join(root, "backups"), exist_ok=True)
-        bak = os.path.join(root, "backups", os.path.basename(proj) + time.strftime(".bak-%Y%m%d-%H%M%S"))
-        shutil.copy2(proj, bak)
-        print("backup:", bak)
-        out = proj
-    tmp = out + ".tmp"
+    os.makedirs(os.path.join(root, "backups"), exist_ok=True)
+    bak = os.path.join(root, "backups", os.path.basename(proj) + time.strftime(".bak-%Y%m%d-%H%M%S"))
+    shutil.copy2(proj, bak)
+    print("backup:", bak)
+    tmp = proj + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for info in zin.infolist():
             if info.filename == "3D/3dmodel.model":
@@ -131,8 +125,8 @@ def main():
                 data = zin.read(info.filename)
             zout.writestr(info, data)
     zin.close()
-    os.replace(tmp, out)
-    print("written:", out)
+    os.replace(tmp, proj)
+    print("written:", proj)
 
 
 if __name__ == "__main__":
