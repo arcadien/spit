@@ -58,21 +58,6 @@ def test_tech_build_checks_001_mesh_refresh_ignores_modifier_meshes(tmp_path):
     assert 'up to date' in out.stdout and proj.read_bytes() == before
 
 
-ZONE_VALUES = ('H', 'D', 'wall', 'pivot_boss_d', 'pivot_boss_l', 'pivot_boss_down', 'pivot_boss_back', 'shelf_z',
-               'shelf_t', 'bat_top_shelf_z', 'bat_y')
-
-
-def zone_values(tmp_path):
-    probe = tmp_path / 'zones.scad'
-    scad = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad').replace(os.sep, '/')
-    probe.write_text(f'include <{scad}>\necho(pz=pivot_z[0], {", ".join(f"{v}={v}" for v in ZONE_VALUES)});\n')
-    run = subprocess.run([shutil.which('openscad') or 'openscad', '-D', 'part="none"', '-o', str(tmp_path / 'z.echo'),
-                          str(probe)], capture_output=True, text=True, timeout=300)
-    echo = (tmp_path / 'z.echo').read_text() + run.stdout + run.stderr
-    line = next(ln for ln in echo.splitlines() if ln.startswith('ECHO: pz ='))
-    return {k: float(v) for k, v in re.findall(r'(\w+) = ([-\d.]+)', line)}
-
-
 def project_parts(path):
     """Per object: (name, part bbox, [(infill, modifier bbox)]) in the object frame (3MF transforms)."""
     def tf(t, p):
@@ -103,14 +88,20 @@ def project_parts(path):
     return out
 
 
+@pytest.fixture(scope='module')
+def zones():
+    import solid_zones   # tools/ is on sys.path (conftest)
+    return solid_zones.zones()
+
+
 @pytest.mark.req('TECH-MECH-PRINT-001')
 @pytest.mark.parametrize('project', ['spit.3mf', 'spit_cr10.3mf'])
-def test_tech_mech_print_001_load_bearing_zones_print_solid(project, tmp_path):
+def test_tech_mech_print_001_load_bearing_zones_print_solid(project, zones):
     # Given the model's pivot block and battery support zones, and the Orca project's column parts with their modifiers
-    v = zone_values(tmp_path)
-    pivot = (v['pz'] - v['pivot_boss_d'] / 2 - v['pivot_boss_down'], v['H'] - v['wall'])
+    v = zones
+    pivot = (v['pivot_block_z0'], v['H'] - v['wall'])
     battery = (v['shelf_z'] - v['shelf_t'], v['bat_top_shelf_z'] + v['shelf_t'])
-    depth_pivot = v['D'] / 2 + v['pivot_boss_d'] / 2 + v['pivot_boss_back']
+    depth_pivot = v['pivot_block_y1']
     band = v['wall'] + v['pivot_boss_l']
     cols = project_parts(os.path.join(ROOT, 'mechanical', '3mf', project))
     names = {re.sub(r'^cr10_|_(top|bottom)$', '', n) for n, _, mods in cols if any(inf >= 100 for inf, _ in mods)}

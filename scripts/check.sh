@@ -94,13 +94,14 @@ inputs() {
     case $1 in
         model) echo mechanical/scad/*.scad ;;
         stl) echo mechanical/scad/*.scad tools/build4.sh tools/stl2_3mf.py mechanical/stl/spit_*.stl ;;   # its own outputs: STLs are not in git, so they may be another branch's or gone
-        meshes) echo mechanical/stl/spit_*.stl mechanical/3mf/spit.3mf mechanical/3mf/spit_cr10.3mf tools/update_orca_project.py ;;
+        meshes) echo mechanical/stl/spit_*.stl mechanical/3mf/spit.3mf mechanical/3mf/spit_cr10.3mf tools/update_orca_project.py tools/solid_zones.py ;;
         overhang) echo mechanical/stl/spit_*.stl scripts/overhang.py scripts/overhang_allow.json ;;
         orca) echo mechanical/stl/spit_*.stl mechanical/3mf/spit.3mf mechanical/3mf/spit_cr10.3mf scripts/orca_check.py scripts/orca_profile.py \
                    tools/update_orca_project.py tools/stl2_3mf.py "$ORCA_PRESETS"/machine/*.json "$ORCA_PRESETS"/process/*.json ;;
         erc) echo tools/kicad_sch_gen.py hardware/kicad/lib_src/* hardware/kicad/*.kicad_sch hardware/kicad/*.kicad_sym hardware/kicad/*.kicad_pro hardware/kicad/sym-lib-table \
                   tests/*.py tests/bench/*.md requirements/*.md audits/exclusions.yml \
                   mechanical/scad/*.scad tools/boards.py tools/harness.py .gitignore \
+                  mechanical/3mf/spit.3mf mechanical/3mf/spit_cr10.3mf tools/solid_zones.py tools/update_orca_project.py \
                   $(git ls-files -co --exclude-standard 'software/*.c' 'software/*.cpp' 'software/*.h') ;;   # Unity req tags
         renders) echo mechanical/scad/*.scad tools/build4.sh scripts/check_renders.py ;;
         docs) echo mechanical/scad/*.scad tools/boards.py tools/kicad_sch_gen.py tools/harness.py tools/html2pdf.py tools/wiring_svg.js hardware/spit_wiring.html ;;
@@ -140,6 +141,8 @@ stage_meshes() {
         echo "$out"
         # an object left without its STL keeps a stale mesh: the updater only notes it
         if grep -q "no STL mapped" <<< "$out"; then echo "ERROR meshes: $p has objects with no STL (build4.sh stl, NAME_TO_STL)"; return 1; fi
+        # a resized part is re-centred: refit its 100 % modifiers to the model zones (TECH-MECH-PRINT-001)
+        python3 -I tools/solid_zones.py "$p" || { echo "ERROR meshes: $p solid-print modifiers (see NOTE above)"; return 1; }
     done
 }
 

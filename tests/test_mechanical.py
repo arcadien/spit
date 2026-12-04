@@ -9,7 +9,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad')
-VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w')
+VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1')
 
 
 @pytest.fixture(scope='session')
@@ -56,9 +56,9 @@ def test_plat_mech_pivot_001_teardrop_bores_sized_from_the_first_printed_joint(m
     assert re.search(r'^pivot_boss_down = 3;', src, re.M) and re.search(r'^pivot_boss_back = 2\.5;', src, re.M)
     add = re.search(r'module pivot_add\(i\) \{(.*?)\n\}', src, re.S).group(1)
     assert add.count('H - wall)') == 2
-    # And at least 3.5 mm of wall at the teardrop point (point at r * sqrt 2 from the bore centre)
-    r = (7.93 + 0.37) / 2
-    assert 14 / 2 + 2.5 - r * 2 ** 0.5 >= 3.5
+    # And at least 3.5 mm of wall at the teardrop point (point at r * sqrt 2 from the bore centre, towards the block back)
+    r = (values['tube_od'] + values['tube_run_clr']) / 2
+    assert values['pivot_block_y1'] - values['D'] / 2 - r * 2 ** 0.5 >= 3.5
     # And the model is clean
     assert warnings == []
 

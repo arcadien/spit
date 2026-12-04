@@ -25,17 +25,17 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, "mechanical", "scad", "spit.scad")
-VALUES = ("H", "D", "wall", "pivot_boss_d", "pivot_boss_l", "pivot_boss_down", "pivot_boss_back", "shelf_z", "shelf_t",
-          "bat_top_shelf_z", "bat_y")
+VALUES = ("H", "D", "wall", "pivot_boss_l", "pivot_block_z0", "pivot_block_y1", "shelf_z", "shelf_t", "bat_top_shelf_z",
+          "bat_y")
 MARGIN = 0.5   # each zone is covered this much beyond its model extent
 
 
 def zones():
-    """Model values (OpenSCAD echo), the pivot z of the top pivot as pz."""
+    """Model values (OpenSCAD echo)."""
     probe = os.path.join(ROOT, "build", "solid_zones_probe.scad")
     os.makedirs(os.path.dirname(probe), exist_ok=True)
     with open(probe, "w") as f:
-        f.write(f'include <{SCAD.replace(os.sep, "/")}>\necho(pz=pivot_z[0], {", ".join(f"{v}={v}" for v in VALUES)});\n')
+        f.write(f'include <{SCAD.replace(os.sep, "/")}>\necho({", ".join(f"{v}={v}" for v in VALUES)});\n')
     echo = probe[:-5] + ".echo"
     run = subprocess.run([shutil.which("openscad") or "openscad", "-D", 'part="none"', "-o", echo, probe],
                          capture_output=True, text=True, timeout=300, check=False)
@@ -43,7 +43,9 @@ def zones():
     if os.path.exists(echo):
         with open(echo) as f:
             text = f.read() + text
-    line = next(ln for ln in text.splitlines() if ln.startswith("ECHO: pz ="))
+    line = next((ln for ln in text.splitlines() if ln.startswith(f"ECHO: {VALUES[0]} =")), None)
+    if line is None:
+        sys.exit(f"solid_zones: OpenSCAD gave no values for {SCAD}:\n{text}")
     return {k: float(v) for k, v in re.findall(r"(\w+) = ([-\d.]+)", line)}
 
 
@@ -88,7 +90,7 @@ def fit(project, v, check):
         if n.startswith("3D/Objects/"):
             for i, b in re.findall(r'<object id="(\d+)"(.*?)</object>', zin.read(n).decode(), re.S):
                 meshes[("/" + n, i)] = [tuple(map(float, t)) for t in re.findall(r'<vertex x="(\S+)" y="(\S+)" z="(\S+)"/>', b)]
-    pivot = (v["pz"] - v["pivot_boss_d"] / 2 - v["pivot_boss_down"], v["H"])   # the block merges into the top wall
+    pivot = (v["pivot_block_z0"], v["H"])   # the block merges into the top wall: cover it too
     battery = (v["shelf_z"] - v["shelf_t"], v["bat_top_shelf_z"] + v["shelf_t"])
     band = v["wall"] + v["pivot_boss_l"]
     changes, notes = [], []
@@ -101,7 +103,10 @@ def fit(project, v, check):
         parts = list(re.finditer(r'<part id="\d+" subtype="(\w+)">\s*<metadata key="name" value="([^"]*)"(.*?)</part>',
                                  om.group(0), re.S))
         name = parts[0].group(2)
-        if not re.search(r"(leg|mid)_(left|right)", name) or "lid" in name or len(comps) != len(parts):
+        if not re.search(r"(leg|mid)_(left|right)", name) or "lid" in name:
+            continue
+        if len(comps) != len(parts):
+            notes.append(f"{name}: {len(comps)} meshes but {len(parts)} parts in the settings, skipped")
             continue
         plo, phi = box([apply(m4(comps[0].group(3)), p) for p in meshes[(comps[0].group(1), comps[0].group(2))]])
         ax = 0 if phi[0] - plo[0] > phi[1] - plo[1] else 1
