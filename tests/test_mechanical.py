@@ -138,7 +138,6 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
 
 
 @pytest.mark.req('PLAT-MECH-HUBRIB-001')
-@pytest.mark.xfail(strict=True, reason='PLAT-MECH-HUBRIB-001 not implemented')
 def test_plat_mech_hubrib_001_ribs_bear_on_end_rows_clear_of_screw_posts(model):
     # Given the model
     src = source()
