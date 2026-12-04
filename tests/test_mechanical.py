@@ -138,7 +138,6 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
 
 
 @pytest.mark.req('PLAT-MECH-FEET-001')
-@pytest.mark.xfail(strict=True, reason='PLAT-MECH-FEET-001 not implemented')
 def test_plat_mech_feet_001_flat_column_floors(model):
     # Given the model
     src = source()

@@ -193,7 +193,7 @@ charger_lip = 0.5;            // lower ledges under the board's side edges (no u
 usbb = [14.3, 14.85, 1.5];    // micro-USB breakout: width (z), length (y), PCB (measured; length 14.85 re-measured 2026-11-22)
 usbb_rec = [7.85, 2.47];      // receptacle shell: width (z, centred on the PCB width), height above the PCB (x) (measured)
 usbb_out = 1.1;               // receptacle mouth past the PCB's back edge (measured ~1.1; mouth <= 1 mm inside the back face)
-usbb_z0 = wall + 1.5;         // bottom edge, above the rear foot pad (1.2)
+usbb_z0 = wall + 1.5;         // bottom edge, above the floor
 foot_room = 22;               // under the bottom contact shelf: switch (lever tip to pins 12.8) + its wires, breakout
 // Bare cells: spring contact plates at both ends (never solder on the cell). Each plate lies on / under a shelf,
 // slid in from the back, solder tab first (towards the front, over the wire slot: wire soldered on the tab beforehand
@@ -343,7 +343,7 @@ grille_slot = [1.2, 3];       // slot height, pitch (in the black plug)
 amp = [19.4, 18, 1.6];        // MAX98357A breakout: width (x), length (z), PCB thickness
 amp_z0 = seam_z[1] + splint_h / 2 + 0.5;                           // just above the splint, below the lid screw row
 
-/* [Switch and feet] */
+/* [Switch] */
 // Slide switch in the power leg floor (next to the charge port), lever pointing down into a floor slot and recessed:
 // nothing sticks out under SPIT, it is flipped with a pen tip. Its mounting plate lies flat in a shallow pocket of its
 // outline on a raised pad (3 A TRU Components TC-R13-603C-05, measured 2026-11-26); a drop of glue keeps it down.
@@ -360,11 +360,6 @@ sw_window = [sw_lever[0] + sw_travel + 0.6, sw_lever[1] + 0.6]; // slot: lever +
 sw_pad_h = sw_recess + sw_lever_h - wall;                       // pad under the body (lever face above the floor)
 sw_y = D - wall - 8;          // switch centre (y), near the back of the floor
 sw_x = col_w / 2 + 3;         // switch centre (x): off-centre so that its pocket clears the charge port (merges into the right wall)
-// Recesses under every column for stick-on rubber feet (e.g. 3M Bumpon 8 mm).
-feet = true;
-foot_d = 8.4;
-foot_h = 0.8;
-foot_inset = 5;               // foot centre from the column edges
 // Stability estimate (echoed): PLA density, cell mass
 pla_density = 1.24e-3;        // g / mm3
 cell_mass = 46;               // g per 18650
@@ -735,12 +730,10 @@ module column(i) {
                 if (bme && i == bme_col) board_slot(bme_b, bme_z0, bottom = true);
             }
             lid_stops(i);
-            if (feet) for (p = foot_pos) foot_pad(p); // pad behind the recess
             if (ties) for (t = TIES) if (t[0] == i) tie_anchor(t[1], t[2]);
         }
         for (p = lid_bosses(mid)) translate([p[0], lid_y - pilot_depth, p[1]]) rotate([-90, 0, 0]) cylinder(d = pilot_d, h = pilot_depth + eps, $fn = 16);
         pivot_cut(i);
-        if (feet) for (p = foot_pos) translate([p[0], p[1], -eps]) cylinder(d = foot_d, h = foot_h + eps);
         if (mid) {
             mid_lines_cut();
             mid_panels();
@@ -784,22 +777,7 @@ module tie_anchor(side, z) {
 function tie_box(t) = let(x0 = t[1] == 0 ? wall : col_w - wall - tie[0])
     ["attache de toron", [x0, tie_y - tie[0], t[2] - tie[2] / 2], [x0 + tie[0], tie_y + tie[1], t[2] + tie[2] / 2]];
 
-// ---------- switch and feet ----------
-foot_pos = [for (x = [foot_inset, col_w - foot_inset], y = [foot_inset, D - foot_inset]) [x, y]];
-
-// pad behind a foot recess, clear of the outer faces; teardrop towards the front where it does not touch the front wall
-// (no overhang when the column prints front face down)
-module foot_pad(p) {
-    r = (foot_d + 1.2) / 2;
-    intersection() {
-        translate([p[0], p[1], wall - eps]) hull() {
-            cylinder(r = r, h = 1.2);
-            if (p[1] - r > wall) translate([0, max(wall - p[1], -r * sqrt(2)), 0]) cylinder(d = 0.1, h = 1.2, $fn = 4);
-        }
-        cube([col_w, lid_y - 0.3, H]); // clear of the lid (rear pads)
-    }
-}
-
+// ---------- switch ----------
 // raised pad + low frame around the body (glue it in), lever slot through both; the front of pad and frame is one
 // 45 deg slope (no overhang when printed front face down)
 // switch mounting plate outline (two rounded ears), grown by d
