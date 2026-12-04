@@ -72,6 +72,18 @@ if [ ${#missing[@]} -gt 0 ]; then
     echo "       C:\\Program Files\\OpenSCAD (Nightly) and C:\\Program Files\\OpenSCAD, KiCad in C:\\Program Files\\KiCad\\*\\bin)"
     exit 2
 fi
+# hooks installed before they became shims are old copies: the pre-commit runs every stage, the pre-push is missing
+# (no meshes refresh on push). Once any hook is installed, all three must be scripts/hook-shim.
+hooks=$(git rev-parse --git-common-dir)/hooks
+stale=(); installed=
+for h in pre-commit commit-msg pre-push; do
+    [ -e "$hooks/$h" ] && installed=1
+    cmp -s "$hooks/$h" scripts/hook-shim || stale+=("$h")
+done
+if [ -n "$installed" ] && [ ${#stale[@]} -gt 0 ]; then
+    echo "check: git hooks out of date or missing (${stale[*]}): run \`make hook\`"
+    exit 2
+fi
 pinned=$(sed -n 's/.*OPENSCAD_VERSION: "\([^"]*\)".*/\1/p' .github/workflows/check.yml)
 if command -v openscad >/dev/null && ! openscad --version 2>&1 | grep -q "version $pinned"; then
     echo "note: $(openscad --version 2>&1 | head -1), CI pins $pinned (geometry may differ)"
