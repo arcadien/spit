@@ -295,10 +295,10 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Title:** Distribution boards P1 / P2 held by two lid ribs, clear of the lid screw posts
 
-**Status:** validated
+**Status:** draft
 
-**Dependencies:** none
+**Dependencies:** [TECH-HARNESS-BOARDS-001](technical.md#tech-harness-boards-001) (rows 1 and 12 of P1 / P2 free of solder)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** In each middle column, the lid carries one rib along each side edge of the distribution board (P1 / P2, standing in its mount): from 1 mm above the board's bottom edge to 1 mm below its top edge, from the side wall clearance to over the board's lip, bearing on the board's back (solder side) with 0.15 mm play only at the two end rows of holes (rows 1 and 12, kept free of solder in `tools/boards.py`), and set back 2 mm from the board's back between them, so no solder joint, wire, link or jumper of the edge hole columns (A / I) touches a rib. No lid rib or tab overlaps the footprint of a lid screw post (Ø7). The ribs stand vertical when the lid prints outer face down (no overhang) and print solid (4 walls in the Orca projects).
+**Description:** In each middle column, the lid carries one rib along each side edge of the distribution board (P1 / P2, standing in its mount): from 1 mm above the board's bottom edge to 1 mm below its top edge, 2.8 mm wide (x), from 0.3 mm off the inner face of the side wall to 1.5 mm over the board's side edge (`hub_lip`), bearing on the board's back (solder side) with 0.15 mm play only at the two end rows of holes (rows 1 and 12, kept free of solder in `tools/boards.py`), and set back 2 mm from the board's back between them, so no solder joint, wire, link or jumper of the edge hole columns (A / I) touches a rib. No P1 / P2 rib overlaps the footprint of a lid screw post (Ø7). The ribs stand vertical when the lid prints outer face down (no overhang) and print solid (4 walls in the Orca projects).
