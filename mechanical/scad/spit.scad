@@ -135,7 +135,8 @@ scr_rib = 2.6;                // continuous lid rib along each side wall behind 
 // board length so it can be dropped in through the open back above its place and slid down).
 d1 = [25.6, 34.6];            // board width (x), length (z): LOLIN S3 Mini, 25.4 x 34.5 measured (wemos.cc: 25.4 x 34.3) + margin
 // From the LOLIN drawing (references/s3_mini_dimensions.png): pin pads 1.27 from the edge (rings reach ~0.4 from it),
-// from 7.9 to 27.5 above the USB end (pin centres 8.8 to 26.6: the carrier is cut 1.2 mm below its first row); buttons 0 / RST 1-3.9 above it (0 sticks out of the edge); rounded top corners.
+// from d1_pins above the USB end (pin centres 8.8 to 26.6); buttons 0 / RST 1-3.9 above it (0 sticks out of the edge); rounded top corners.
+d1_pins = [7.9, 27.5];        // pin pad band, z above the USB end: no lid tab over it (PLAT-MECH-S3TAB-001)
 d1_btn = 4.5;                 // no strip or rib below this (buttons)
 d1_boot_out = 1.3;            // BOOT (0) button sticks out of the high-x (right) edge by 1.3 (measured): it would
                               // press into the wall, so a window goes through the wall there (gap between the middle
@@ -145,7 +146,8 @@ d1_notch = [2, 7];            // edge stepped in on the RST side (low x seen fro
 d1_pcb_t = 1.0;               // measured (groove is d1_pcb_t + 0.3 wide)
 d1_groove_clr = 0.15;         // side clearance in the grooves
 d1_end = 2.5;                 // height of the ribs / lid tabs, in the two pad-free bands (d1_btn.. and 6.5 below the top)
-d1_rib = 0.8;                 // how far the ribs and tabs reach over the board faces (pad edges ~1.4 from the board edge)
+d1_rib = 0.8;                 // how far the front ribs reach over the board face (pad edges ~1.4 from the board edge)
+d1_tab_reach = 2.8;           // how far the lid tabs reach over the carrier's back, in its pad-free bands (columns A / J kept free)
 d1_standoff = 6;              // gap between lid and board back (carrier back when socketed): wires soldered on it
 s3_socket = true;             // S3 on female headers on a carrier board (false: wires soldered on the S3 itself)
 s3_carrier_t = 1.5;           // carrier perfboard thickness (measured) (pads only, no strips: the S3's pins sit in two double rows); layout renders/spit_board_s3.svg
@@ -492,6 +494,7 @@ function lid_bosses(mid) = concat([[col_w / 2, H - wall - lid_boss_d / 2 + 0.5]]
 d1_x = col_w / 2;
 d1_z0 = mid_rows[0] + lid_boss_d / 2;                 // bottom edge of the controller board, standing on the bottom posts
 d1_holds = [d1_z0 + d1_btn, d1_z0 + d1[1] - 6.5];     // front ribs / lid tabs: just above the buttons, below the top corners
+d1_tab_w = d1_x - d1[0] / 2 + d1_tab_reach - wall - clr - 0.1;   // lid tab width (x), from the lid edge
 acc_z0 = mid_rows[1] + lid_boss_d / 2 + 0.5;          // sensor boards just above a screw row
 up_z0 = mid_rows[2] + lid_boss_d / 2 + 0.5;          // band above the upper middle screw row, below the screen frame
 mic_z0 = up_z0 - rib - 0.3 - 0.3 - mic[1];            // between the upper screw posts, under the distribution board
@@ -1018,7 +1021,7 @@ module lid_gusset(x0, w, ze, dir, h) {
 module d1_back_tabs() {
     for (m = [0, 1], z = d1_holds) translate([m * col_w, 0, 0]) mirror([m, 0, 0])
         translate([wall + clr + 0.1, d1_hold_y + 0.15, z])
-            cube([d1_x - d1[0] / 2 + d1_rib + d1_step(m, z) - wall - clr - 0.1, lid_y - d1_hold_y - 0.15 + eps, d1_end]);
+            cube([d1_tab_w, lid_y - d1_hold_y - 0.15 + eps, d1_end]);
 }
 
 // side strips centring the controller board between the walls, ribs in front of both ends; 45 deg fronts (no overhang
@@ -1305,6 +1308,9 @@ module dummies(i) {
     if (i < 3) for (z = pivot_z) color("gold") translate([col_w - wall - pivot_boss_l, D / 2, z]) rotate([0, 90, 0])
         difference() { cylinder(d = tube_od, h = 2 * (wall + pivot_boss_l) + gap + collar[1] + tube_over); cylinder(d = tube_od - 1, h = 90, center = true); }
 }
+if (d1_holds[0] - d1_z0 + d1_end > d1_pins[0] || d1_holds[1] - d1_z0 < d1_pins[1]) {
+    echo("WARNING: S3 lid tab over the pin pads");
+}
 if (tube_od + tube_run_clr > pivot_boss_d - 2 * 2.5 || detent_r - (detent_bump_d + 0.2) / 2 < (tube_od + tube_run_clr) / 2 + 1) {
     echo("WARNING: pivot tube too large for the bosses / detent ring");
 }
@@ -1373,7 +1379,7 @@ function kos(i) = let(mid = col_mid[i], zs = seam_z[i] - splint_h / 2, ze = seam
         hub ? concat([["P1 / P2", [col_w / 2 - hub_b[0] / 2, hub_y - 1.6, hub_z0], [col_w / 2 + hub_b[0] / 2, hub_y + hub_b[2], ht]]],
             both(["P1 / P2 rib", [wall, hub_y + hub_b[2], hub_rib_z[0]], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, hub_rib_z[1]]])) : [],
         [["lid lug (S3)", [d1_x - 4, d1_lug_y, d1_z0 + d1[1] + 0.3], [d1_x + 4, lid_y, d1_z0 + d1[1] + 9.3]]],
-        [for (z = d1_holds) each both(["lid tab (S3)", [wall, d1_hold_y, z], [d1_x - d1[0] / 2 + d1_rib + d1_notch[0], lid_y, z + d1_end]])],
+        [for (z = d1_holds) each both(["lid tab (S3)", [wall, d1_hold_y, z], [d1_x - d1[0] / 2 + d1_tab_reach, lid_y, z + d1_end]])],
         sound ? [for (z = [d1_z0 + d1[1] + 4, spk_z0 + spk[2] - 9]) ["speaker tab", [col_w / 2 - 5, spk_front_y + spk[1] + 0.3, z - 3], [col_w / 2 + 5, lid_y, z + 8]]] : [],
         i == 1 ? concat([["S3 + carrier + wires", [d1_x - d1[0] / 2, d1_back_y - d1_pcb_t - d1_usb_h, d1_z0], [d1_x + d1[0] / 2, lid_y, d1_z0 + d1[1]]]],
             sensors ? concat(standing("ADXL345", acc, wall + pcb_gap + acc[2], acc_z0, pcb_gap + acc[2] + 1.5),

@@ -9,7 +9,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad')
-VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end')
+VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end', 'd1_tab_w')
 
 
 @pytest.fixture(scope='session')
@@ -182,7 +182,6 @@ def test_plat_mech_hubrib_001_ribs_bear_on_end_rows_clear_of_screw_posts(model):
 
 
 @pytest.mark.req('PLAT-MECH-S3TAB-001')
-@pytest.mark.xfail(strict=True, reason='tabs 1.3 mm wide until the PLAT-MECH-S3TAB-001 change')
 def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
     # Given the model
     src = source()
@@ -191,8 +190,9 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
     # Then every controller lid tab reaches the same 2.8 mm over the carrier: >= 3 mm wide, 2.5 mm along the column
     assert re.search(r'^d1_tab_reach = 2\.8;', src, re.M)
     body = re.search(r'module d1_back_tabs\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'd1_tab_reach' in body and 'd1_step' not in body
-    assert values.get('d1_tab_w', 0) >= 3 and values['d1_end'] >= 2.5
+    assert 'd1_tab_w' in body and 'd1_step' not in body
+    assert re.search(r'^d1_tab_w = .*\+ d1_tab_reach', src, re.M)
+    assert values['d1_tab_w'] >= 3 and values['d1_end'] >= 2.5
     # And the tabs stay off the pin pad band (model check), and the model is clean
     assert re.search(r'^d1_pins = \[7\.9, 27\.5\];', src, re.M)
     assert 'WARNING: S3 lid tab over the pin pads' in src
