@@ -295,7 +295,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Title:** Distribution boards P1 / P2 held by two lid ribs, clear of the lid screw posts
 
-**Status:** draft
+**Status:** validated
 
 **Dependencies:** none
 
