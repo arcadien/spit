@@ -1,1 +1,5 @@
-exclusions: []
+exclusions:
+  - id: AUDIT-NO-ARCHITECTURE-001
+    finding: "docs/architecture.md does not exist; T5 (Requirement → Component traceability, dependency injection map) and C5 cannot run (audit 2026-11-24, finding 11)"
+    justification: "Main holds no firmware yet (software/ has only the Pro Micro PIR bench test): there are no software components or injected dependencies to map. The hardware design (parts, placement, signals, wiring) lives in hardware/design_notes.md, its owner under TECH-BUILD-DOCS-001; an architecture.md listing it again would duplicate it. Temporary: docs/architecture.md is written with the first S3 firmware merged to main, and this exclusion is then removed."
+    date: 2026-11-24
