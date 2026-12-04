@@ -20,6 +20,8 @@ test_tagging:
   - language: python
     framework: pytest
     convention: "@pytest.mark.req('{id}')"
+    # the pre-commit hook runs the whole suite: a new test is committed red under this marker, removed by the feat(ID) commit
+    red_marker: "@pytest.mark.xfail(strict=True, reason='{id} not implemented')"
 
 linter:
   # firmware lint (uvx platformio check -d <firmware dir>) is added once firmware lives on this branch

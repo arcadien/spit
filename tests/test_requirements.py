@@ -5,10 +5,15 @@ Covered = a pytest test tagged @pytest.mark.req('<ID>'), a bench sheet under tes
 carrying a `<!-- @req <ID> -->` line, or a firmware Unity test tagged `// req: <ID>` under software/. A requirement
 listed in the firmware exclusion (id: COVERAGE-FIRMWARE-…) is only reported (warning) while software/ has no Unity test;
 it becomes mandatory with the first one. A bench sheet that was never run (no result line) is reported.
+Only a requirement in flight on the current branch may wait for its test: a req(ID) commit since the merge base with
+origin/main and no implementation commit (feat|tech|perf|ui|conf|fix(<ID>):) since then. The RBD order req(ID) ->
+test(ID) (red, under the red_marker of .rbd/config.yml) -> feat(ID) commits the requirement before its test; on main
+every validated requirement needs its test.
 """
 import glob
 import os
 import re
+import subprocess
 import warnings
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +35,19 @@ def requirements():
     return reqs
 
 
+def in_flight():
+    """IDs validated on this branch (req commit since the merge base with origin/main) and not implemented yet"""
+    git = ['git', '-C', ROOT]
+    base = subprocess.run(git + ['merge-base', 'HEAD', 'origin/main'], capture_output=True, text=True).stdout.strip()
+    if not base:   # no origin/main (CI checks out the full history): strict
+        return set()
+    log = subprocess.run(git + ['log', '--format=%s', f'{base}..HEAD'], capture_output=True, text=True, check=True).stdout
+
+    def named(prefixes):
+        return {i for s in re.findall(rf'^(?:{prefixes})\(([^)]*)\)!?:', log, re.M) for i in re.findall(ID, s)}
+    return named('req') - named('feat|tech|perf|ui|conf|fix')
+
+
 def sheets():
     return glob.glob(os.path.join(ROOT, 'tests', 'bench', '*-*-*-*.md'))
 
@@ -41,8 +59,9 @@ def unity_tagged():
 
 
 def test_every_validated_requirement_is_tested_or_excluded():
-    # Given the validated requirements, the tests, the test sheets and the exclusions
-    reqs = {i for i, st in requirements().items() if st == 'validated'}
+    # Given the validated requirements (but those in flight on this branch), the tests, the test sheets and the exclusions
+    waiting = in_flight()
+    reqs = {i for i, st in requirements().items() if st == 'validated' and i not in waiting}
     tagged = {i for f in glob.glob(os.path.join(ROOT, 'tests', '*.py'))
               for i in re.findall(rf"@pytest\.mark\.req\('({ID})'\)", read(f))}
     unity = unity_tagged()

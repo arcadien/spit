@@ -41,7 +41,10 @@ harness guide regenerated, schematic + ERC + board plans + wiring pages for elec
 
 **Validation** (`make check`: every stage but meshes, overhang and orca). The git hooks, installed by `make hook`,
 split it: **pre-commit** runs the fast stages (model, erc, docs), **pre-push** the slow ones (stl, renders, meshes); CI
-(`check` job: model, stl, erc, docs, then a diff of the regenerated SVG / HTML) gates merges to main. **Incremental**:
+(`check` job: model, stl, erc, docs, then a diff of the regenerated SVG / HTML) gates merges to main. Once any hook is
+installed, `make check` stops until all three are the current shims (an older install copied the hooks and had no
+pre-push): run `make hook` again. The pre-push hook checks the working tree, so it refuses to push a commit other than
+the checked-out one, and refuses the push when HEAD or the check's inputs change while it runs. **Incremental**:
 each stage runs only when its input files changed since its last pass (a geometry change: ~9 min; a wire colour change:
 the docs stage only, ~40 s; nothing changed: instant). `make check-all` forces every stage, `make check-<stage>` one
 stage. Logs in `build/check/`.
