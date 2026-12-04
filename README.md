@@ -176,7 +176,7 @@ crisp fine lines / braille / text, hides layer lines), **matte black PLA** for t
 - **One pivot per joint, at the top** (238.4 mm, as high as the bosses allow so it clears the screen board): the
   two-legged walk. The wires run through the tubes, so there is no centre pivot (no crutch walk / wheel).
 - Tube: **brass 8 / 7 mm** (`tube_od = 7.93` measured), ~20 mm long per joint. Glued into the left-hand column of the
-  joint (teardrop hole 8.15), turning in the right-hand one (teardrop hole 8.20, PLAT-MECH-PIVOT-001) on a Ø16 bearing ring with 2 detent bumps; 24 dimples on the fixed side
+  joint (teardrop hole 8.25), turning in the right-hand one (teardrop hole 8.30, PLAT-MECH-PIVOT-001) on a Ø16 bearing ring with 2 detent bumps; 24 dimples on the fixed side
   → a click every 15°. A printed collar (Ø13 × 2, `collar`) glued on the tube inside the turning column holds the joint
   together; the tube sticks out 0.5 past it (`tube_over`). Bosses Ø14 × 5 inside the walls; nothing else at that height.
 - Swinging back and forth over ±45° is fine (FUNC-MECH-JOINT-001); endless rotation would need a Ø12.5 slip ring.
