@@ -229,7 +229,7 @@ derives_from: [TECH-POWER-SLEEP-001](technical.md#tech-power-sleep-001)
 
 derives_from: [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
-**Description:** The micro-USB breakout stands against the outer side wall of the left foot, its receptacle axis horizontal along y. The receptacle mouth is at most 1 mm inside the back face, and its centre is ≥ 6 mm above the floor, so a plug overmold up to 11.6 × 8 mm clears both the table and the leg edges. The breakout is held so that the plug's insertion force (≤ 35 N, micro-USB spec) does not move it, and the lid can still be removed without unsoldering anything. The floor opening of the former port is closed. Acceptance: `make check` clean (geometry asserts in `spit.scad` for the axis, mouth depth, height and clearances); print: a plug inserted and removed 10 times, with the breakout staying in place.
+**Description:** The micro-USB breakout stands against the outer side wall of the left foot, its receptacle axis horizontal along y. The receptacle mouth is at most 1 mm inside the back face, and its centre is ≥ 6 mm above the floor, so a plug overmold up to 11.6 × 8 mm clears both the table and the leg edges. The breakout is held so that the plug's insertion force (≤ 35 N, micro-USB spec) does not move it, and the lid can still be removed without unsoldering anything. The foot floor has no port opening. Acceptance: `make check` clean (geometry asserts in `spit.scad` for the axis, mouth depth, height and clearances); print: a plug inserted and removed 10 times, with the breakout staying in place.
 
 ### PLAT-MECH-SWITCH-001
 
@@ -277,7 +277,7 @@ derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
 derives_from: [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001)
 
-**Description:** The grooves of the microSD board stop `sd_side_clr` = 0.5 mm from each side edge of the board (print test 2026-11-21: 4 mm of the former 4.5 mm per side can be filled): the side blocks are solid from the side walls up to there. `flat_slot` takes an optional side clearance: given, the groove bottom sits at the board edge minus it, cut into the walls for a board wider than the interior (buck-boost, `bk_clr`); not given, the grooves still run to the side walls (TP4056 0.9 mm and power-path 0.6 mm total play, both printed and within 1 mm). Acceptance: pytest: model clean, with the side play assert of [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001), and the microSD side play = 2 × `sd_side_clr`; print: the board slides in without forcing, total side play ≤ 1 mm.
+**Description:** The grooves of the microSD board stop `sd_side_clr` = 0.5 mm from each side edge of the board: the side blocks are solid from the side walls up to there. `flat_slot` takes an optional side clearance: given, the groove bottom sits at the board edge minus it, cut into the walls for a board wider than the interior (buck-boost, `bk_clr`); not given, the grooves still run to the side walls (TP4056 0.9 mm and power-path 0.6 mm total play, both printed and within 1 mm). Acceptance: pytest: model clean, with the side play assert of [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001), and the microSD side play = 2 × `sd_side_clr`; print: the board slides in without forcing, total side play ≤ 1 mm.
 
 ### PLAT-MECH-LIDSTOP-001
 
