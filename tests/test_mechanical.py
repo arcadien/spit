@@ -9,14 +9,16 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad')
-VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr')
+VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w')
+# derived values echoed by the probe: P1 / P2 rib off the side wall's inner face (hub_ribs), and over the board's side edge
+EXPRS = {'hub_rib_x0': 'clr + 0.1', 'hub_rib_reach': 'wall + clr + 0.1 + hub_rib_w - (col_w - hub_b[0]) / 2'}
 
 
 @pytest.fixture(scope='session')
 def model(tmp_path_factory):
     d = tmp_path_factory.mktemp('model')
     probe = d / 'probe.scad'
-    probe.write_text(f'include <{SCAD.replace(os.sep, "/")}>\necho({", ".join(f"{v}={v}" for v in VALUES)});\n',
+    probe.write_text(f'include <{SCAD.replace(os.sep, "/")}>\necho({", ".join([f"{v}={v}" for v in VALUES] + [f"{k}={e}" for k, e in EXPRS.items()])});\n',
                      encoding='utf-8')
     run = subprocess.run([shutil.which('openscad') or 'openscad', '-D', 'part="none"', '-o', str(d / 'm.echo'),
                           str(probe)], capture_output=True, text=True, timeout=300)
@@ -46,7 +48,7 @@ def test_plat_mech_pivot_001_teardrop_bores_sized_from_tube_test3(model):
     # Given the evaluated model
     values, warnings = model
     # Then the tube and its two clearances are the measured ones
-    assert values == {'tube_od': 7.93, 'tube_glue_clr': 0.07, 'tube_run_clr': 0.12}
+    assert {k: values[k] for k in VALUES[:3]} == {'tube_od': 7.93, 'tube_glue_clr': 0.07, 'tube_run_clr': 0.12}
     # And every pivot bore is a teardrop (pivot_cut cuts with xtear only)
     body = re.search(r'module pivot_cut\(i\) \{(.*?)\n\}', source(), re.S).group(1)
     assert 'xtear(' in body and 'cylinder(' not in body
@@ -141,7 +143,12 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
 def test_plat_mech_hubrib_001_ribs_bear_on_end_rows_clear_of_screw_posts(model):
     # Given the model
     src = source()
-    # Then the lid carries the ribs, not the gusseted corner tabs
+    # When it is evaluated
+    values, warnings = model
+    # Then each rib is 2.8 mm wide, 0.3 mm off the side wall's inner face, 1.5 mm over the board's side edge
+    assert values['hub_rib_w'] == pytest.approx(2.8)
+    assert values['hub_rib_x0'] == pytest.approx(0.3) and values['hub_rib_reach'] == pytest.approx(1.5)
+    # And the lid carries the ribs, not the gusseted corner tabs
     assert 'hub_ribs();' in src and 'hub_tabs' not in src
     body = re.search(r'module hub_ribs\(\) \{(.*?)\n\}', src, re.S).group(1)
     assert 'lid_gusset' not in body
@@ -149,5 +156,4 @@ def test_plat_mech_hubrib_001_ribs_bear_on_end_rows_clear_of_screw_posts(model):
     assert re.search(r'^hub_tab = 2\.2;', src, re.M) and re.search(r'^hub_rib_back = 2;', src, re.M)
     # And the screw post overlap check is there, and the model is clean
     assert 'WARNING: P1 / P2 lid rib over a lid screw post' in src
-    _, warnings = model
     assert warnings == []
