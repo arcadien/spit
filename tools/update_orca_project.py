@@ -79,7 +79,8 @@ def main():
             problems.append(f"{name}: no STL mapped, left unchanged")
             continue
         old = zin.read(info.filename).decode()
-        old_v = [tuple(map(float, t)) for t in re.findall(r'<vertex x="(\S+)" y="(\S+)" z="(\S+)"/>', old)]
+        part_mesh = re.search(r"<mesh>.*?</mesh>", old, re.S).group(0)   # the part only, not its modifier meshes
+        old_v = [tuple(map(float, t)) for t in re.findall(r'<vertex x="(\S+)" y="(\S+)" z="(\S+)"/>', part_mesh)]
         verts, tris = read_stl(os.path.join(stl_dir, stl + ".stl"))
         # keep the stored mesh's long axis: X in the Ender 3 project, Y in the CR-10 one (stl2_3mf at 90 deg)
         olo, ohi = bbox(old_v)
