@@ -362,3 +362,27 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** Every lid screw hole has a flat-bottomed counterbore on the lid's outer face, 5.4 mm wide and 0.9 mm deep, so the 5 mm × 0.9 mm wafer head of the M2.5 screw sits flush; its edge has a 0.3 mm 45° chamfer. At least 0.7 mm of lid stays under the head, and no screw tip reaches a board.
+
+### PLAT-MECH-MICHOLE-001
+
+**Title:** Microphone port open after printing
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The microphone's sound hole through the front wall is 2 mm across (the front face prints on the bed: a 1 mm hole closes up), centred on the microphone's port.
+
+### PLAT-MECH-LINES-001
+
+**Title:** Column tops smooth
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The decorative lines on a column's front and sides stop 2 mm below its top face: no line runs out through the top edge, the top stays a smooth, unbroken surface.

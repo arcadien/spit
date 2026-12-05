@@ -257,3 +257,29 @@ def test_plat_mech_lidscrew_001_heads_flush_in_counterbores(model):
     assert 'WARNING: under 0.7 mm of lid under a screw head' in src
     assert 'WARNING: a lid screw tip reaches the controller carrier' in src
     assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-MICHOLE-001')
+@pytest.mark.xfail(strict=True, reason='1 mm sound hole until the PLAT-MECH-MICHOLE-001 change')
+def test_plat_mech_michole_001_sound_hole_2_mm(model):
+    # Given the model
+    src = source()
+    # Then the microphone's sound hole is 2 mm across
+    assert re.search(r'^mic_hole_d = 2;', src, re.M)
+    # And the model is clean
+    assert model[1] == []
+
+
+@pytest.mark.req('PLAT-MECH-LINES-001')
+@pytest.mark.xfail(strict=True, reason='lines run out through the top until the PLAT-MECH-LINES-001 change')
+def test_plat_mech_lines_001_lines_stop_below_the_top(model):
+    # Given the model
+    src = source()
+    # Then the vertical lines of the legs and of the middle columns stop 2 mm below the top face
+    assert re.search(r'^line_top_gap = 2;', src, re.M)
+    leg = re.search(r'module leg_lines_cut\(\) \{(.*?)\n\}', src, re.S).group(1)
+    mid = re.search(r'module mid_lines_cut\(\) \{(.*?)\n\}', src, re.S).group(1)
+    assert leg.count('H - line_top_gap') == 2 and 'H + 2 * eps' not in leg
+    assert 'H - line_top_gap' in mid and 'H + eps' not in mid
+    # And the model is clean
+    assert model[1] == []
