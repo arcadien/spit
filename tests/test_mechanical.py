@@ -197,3 +197,45 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
     assert re.search(r'^d1_pins = \[7\.9, 27\.5\];', src, re.M)
     assert 'WARNING: S3 lid tab over the pin pads' in src
     assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-S3MOUNT-001')
+@pytest.mark.xfail(strict=True, reason='controller still on the bottom posts until the PLAT-MECH-S3MOUNT-001 change')
+def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs(model):
+    # Given the model
+    src = source()
+    # When it is evaluated
+    _, warnings = model
+    # Then the controller stands 1 mm above the bottom wall
+    assert re.search(r'^d1_z0 = wall \+ 1;', src, re.M)
+    # And the bottom lid screw posts of its column start 24 mm above the front wall, on a 45 deg start
+    assert re.search(r'^d1_post_y0 = 24;', src, re.M) and 'module d1_low_posts' in src
+    # And the side guides stand behind the board only, with 0.2 mm of play per side (0.4 total)
+    assert re.search(r'^d1_groove_clr = 0\.2;', src, re.M)
+    guides = re.search(r'module d1_guides\(\) \{(.*?)\n\}', src, re.S).group(1)
+    assert 'd1_back_y' in guides
+    # And both side walls have a button hole, and the holes and the USB-C opening sit in half-wall recesses with plugs
+    assert 'module d1_btn_windows' in src and 'd1_boot_window' not in src
+    assert re.search(r'^plug_recess = wall / 2;', src, re.M) and 'module s3_plugs' in src
+    # And the model is clean
+    assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-SCREEN-001')
+@pytest.mark.xfail(strict=True, reason='window still centred on the glass until the PLAT-MECH-SCREEN-001 change')
+def test_plat_mech_screen_001_glass_half_sunk_window_on_lit_area(model):
+    # Given the model
+    src = source()
+    # When it is evaluated
+    _, warnings = model
+    # Then the screen is the measured one: board 27.35 x 42.08, 3.28 thick, PCB 1.2, glass 26 x 26.25 at 7.2 from the
+    # pin edge, lit area 23.4 x 25.5 from 7.5 to 33 below the pin edge (centre 0.79 above the board centre)
+    for kv in (r'\["module", \[27\.35, 42\.08\]\]', r'\["thickness", 3\.28\]', r'\["pcb_t", 1\.2\]',
+               r'\["glass", \[26, 26\.25\]\]', r'\["glass_top", 7\.2\]', r'\["active", \[23\.4, 25\.5\]\]',
+               r'\["active_dz", 0\.79\]'):
+        assert re.search(kv, src), kv
+    # And the glass sits in a pocket half the wall thick, the board on two supports leaving >= 1.2 mm for the joints
+    assert re.search(r'^scr_pocket = wall / 2;', src, re.M) and 'module scr_supports' in src
+    assert 'WARNING: screen supports under 1.2 mm' in src
+    # And the model is clean
+    assert warnings == []

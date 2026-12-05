@@ -326,3 +326,27 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** Each lid tab that holds the controller's carrier from behind is at least 3 mm wide across the column and 2.5 mm along it. It reaches over the carrier only in the bands with no pads (below the first pin row, above the last), so it touches no pad and no soldered wire.
+
+### PLAT-MECH-S3MOUNT-001
+
+**Title:** Controller seated low in the left middle column, clear of posts and guides, buttons and USB-C reachable behind plugs
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The controller and its carrier stand in the left middle column, 1 mm above the bottom wall, with the USB-C plug facing its opening in that wall. The bottom lid screw posts of that column start behind the carrier, 24 mm above the front wall in print, with a 45° start (no overhang); they keep their diameter. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
+
+### PLAT-MECH-SCREEN-001
+
+**Title:** Screen glass half sunk in the front wall, window on the lit area, board on two supports
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The screen's glass sits in a pocket in the front wall, half the wall thick, the size of the glass plus clearance. The window through the remaining half matches the lit area measured on the screen (23.4 × 25.5, from 7.5 to 33 mm below the board's pin edge, centred across), so the panel's unlit border and its ribbon stay hidden. Two supports on the wall's inner face, above and below the glass and clear of the header pins, hold the board's front at the glass thickness left out of the pocket (≥ 1.2 mm for the pin solder joints).
