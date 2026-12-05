@@ -42,7 +42,6 @@ def test_plat_mech_chargeport_001_charge_port_geometry_asserts_hold(model):
 
 
 @pytest.mark.req('PLAT-MECH-PIVOT-001')
-@pytest.mark.xfail(strict=True, reason='bores still drawn 8.25 / 8.30 until the PLAT-MECH-PIVOT-001 change')
 def test_plat_mech_pivot_001_teardrop_bores_glued_8_10_turning_8_12(model):
     # Given the evaluated model
     values, warnings = model

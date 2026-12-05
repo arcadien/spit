@@ -373,8 +373,8 @@ cell_mass = 46;               // g per 18650
 // but a joint cannot have both, so only the top one is kept). One brass tube per joint, hollow: the wires run
 // through it (single brain + 1S2P pack + microSD: 13 / 19 / 6 wires from left to right, silicone wire, power in 26 AWG, signals and screen / sensor supplies in 30 AWG: ~37 / 38 / 14 % fill of the 7 mm bore, see tools/tube_section.py).
 tube_od = 7.93;               // brass tube 8 / 7 mm (0.5 wall), 7.93 measured
-tube_glue_clr = 0.32;         // fixed side (tube glued into the left-hand column of the joint): 8.25 teardrop, drawn 8.00 printed 7.70 on the left leg (2026-12-03)
-tube_run_clr = 0.37;          // turning side: 8.30 teardrop, one 0.05 step over the glued side (~8.00 printed)
+tube_glue_clr = 0.17;         // fixed side (tube glued into the left-hand column of the joint): 8.10 teardrop, tight (sand to fit); 0.16 mm layers
+tube_run_clr = 0.19;          // turning side: 8.12 teardrop (~8.06 printed: micro play); see hardware/measurements.md
 pivot_boss_d = 14;
 pivot_z = [H - wall - pivot_boss_d / 2 - 1]; // top pivot, as high as the bosses allow (clears the screen)
 pivot_boss_l = 5;             // boss depth inside the column (bearing / glue length)

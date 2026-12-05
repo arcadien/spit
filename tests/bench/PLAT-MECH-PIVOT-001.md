@@ -19,8 +19,8 @@ bring-up step **4** ([bring-up.md](bring-up.md)); add a line to *Results* every 
 1. Clean the bores of any stringing. Dry-fit the tube in both bores without glue.
 
 ## Steps
-1. Glued side (8.25 teardrop): push the tube in. It must hold without play; glue it and let it cure.
-2. Turning side (8.30 teardrop): slide the neighbouring column on and swing it ±45° ten times.
+1. Glued side (8.10 teardrop): push the tube in. It must hold without play; glue it and let it cure.
+2. Turning side (8.12 teardrop): slide the neighbouring column on and swing it ±45° ten times.
 3. Collar: push the turning column against the glued one (bearing ring in contact), lay the paper strip against the
    inner face of the turning boss, slide the collar on the tube against the paper and glue it to the tube only (no
    glue on the paper or the boss). Once cured, tear the paper out.
