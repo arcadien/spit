@@ -64,7 +64,7 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | Item | Qty | Notes |
 |---|---|---|
 | Brass tube 8 / 7 mm, cut to ~20 mm | 3 | one per joint |
-| M2.5 × 6 (or × 8) screws, **thin / ultra-low head, black** (head Ø~5, height ≤ 2) | 32 | lids: 7 per middle column, 9 per leg. Threaded **straight into the printed bosses** (Ø2.1 pilot, 9 deep) through the lid (Ø2.9 hole): × 6 engages 4.4 mm, × 8 6.4 mm; **× 6 only** in the two bottom posts of the left middle column (short posts over the S3 carrier). Good for ~10–20 openings: turn backwards until the thread clicks, then tighten, snug only. Upgrade: drill the pilots to 3.5 for M2.5 heat-set inserts |
+| M2.5 × 6 screws, **wafer head Ø5 × 0.9, black** (5.6 mm thread) | 32 | lids: 7 per middle column, 9 per leg. Heads flush in a Ø5.4 × 0.9 counterbore of the lid (0.7 mm of lid under the head). Threaded **straight into the printed bosses** (Ø2.1 pilot, 9 deep) through the lid (Ø2.9 hole): 4.9 mm engaged; the two short bottom posts of the left middle column stop 0.95 mm short of the S3 carrier with this length (no longer screw). Good for ~10–20 openings: turn backwards until the thread clicks, then tighten, snug only. Upgrade: drill the pilots to 3.5 for M2.5 heat-set inserts |
 | M2 × 5 self-tapping screws | (8) | only if the measured screen has usable mounting holes |
 | Liquid silicone, a dab on each floor corner (anti-slip) | 16 dabs | 4 per column |
 | Epoxy (splints, tubes, collars), CA (plugs) | | |

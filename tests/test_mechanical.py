@@ -243,7 +243,6 @@ def test_plat_mech_screen_001_glass_half_sunk_window_on_lit_area(model):
 
 
 @pytest.mark.req('PLAT-MECH-LIDSCREW-001')
-@pytest.mark.xfail(strict=True, reason='plain lid screw holes until the PLAT-MECH-LIDSCREW-001 change')
 def test_plat_mech_lidscrew_001_heads_flush_in_counterbores(model):
     # Given the model
     src = source()

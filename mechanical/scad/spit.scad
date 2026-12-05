@@ -454,6 +454,9 @@ vent_rows = [[141, 3], [217, 5]]; // [lowest slot z, count]
 pilot_d = 2.1;                // pilot hole: the screw cuts its own thread in PLA (3.5 = later upgrade to M2.5 heat-set inserts)
 pilot_depth = 9;              // from the lid face: covers M2.5 x 8 (6.4 mm engaged) with room at the bottom
 screw_clear = 2.9;            // lid clearance hole for M2.5
+lid_cb = [5.4, 0.9];          // counterbore for the screw's 5 x 0.9 wafer head, flush with the lid's outer face
+lid_cb_chamfer = 0.3;         // 45 deg chamfer on its edge
+lid_screw = 5.6;              // screw thread length under the head (M2.5 x 6)
 lid_boss_d = 7;
 
 $fn = 48;
@@ -1022,6 +1025,16 @@ module splint() {
 // ---------- lid ----------
 // sd_slot_on: power leg lid (microSD card slot, tabs over the flat boards, vents); spk = false: left middle lid
 // without the speaker tabs (they would sit in the wire loops behind the S3)
+// lid screw hole with its counterbore and chamfer on the outer face (PLAT-MECH-LIDSCREW-001); the lid prints outer
+// face down: the counterbore floor is a 1.25 mm ring bridged round the hole
+module lid_screw_seat(p) {
+    translate([p[0], lid_y - eps, p[1]]) rotate([-90, 0, 0]) {
+        cylinder(d = screw_clear, h = wall + 2 * eps);
+        translate([0, 0, wall - lid_cb[1] + eps]) cylinder(d = lid_cb[0], h = lid_cb[1] + eps);
+        translate([0, 0, wall - lid_cb_chamfer + eps]) cylinder(d1 = lid_cb[0], d2 = lid_cb[0] + 2 * lid_cb_chamfer + 2 * eps, h = lid_cb_chamfer + eps);
+    }
+}
+
 module lid(mid = false, sd_slot_on = false, spk = true) {
     difference() {
         union() {
@@ -1029,7 +1042,7 @@ module lid(mid = false, sd_slot_on = false, spk = true) {
             if (mid) { d1_lug(); d1_back_tabs(); scr_ribs(); if (sound && spk) spk_tabs(); if (hub) hub_ribs(); }
             if (sd_slot_on) { if (battery) hold_tab(charger, charger_z0); if (buck) hold_tab(bk, bk_z0); }
         }
-        for (p = lid_bosses(mid)) translate([p[0], lid_y - eps, p[1]]) rotate([-90, 0, 0]) cylinder(d = screw_clear, h = wall + 2 * eps);
+        for (p = lid_bosses(mid)) lid_screw_seat(p);
         if (sd_slot_on && battery) usbb_notch();
         if (sd_slot_on) translate([col_w / 2 + sd_sock_dx - sd_slot[0] / 2, lid_y - eps, sd_card_z - sd_slot[1] / 2])
             cube([sd_slot[0], wall + 2 * eps, sd_slot[1]]);
@@ -1378,6 +1391,8 @@ module dummies(i) {
 if (d1_holds[0] - d1_z0 + d1_end > d1_pins[0] || d1_holds[1] - d1_z0 < d1_pins[1]) {
     echo("WARNING: S3 lid tab over the pin pads");
 }
+if (wall - lid_cb[1] < 0.7) echo("WARNING: under 0.7 mm of lid under a screw head");
+if (D - lid_cb[1] - lid_screw < d1_hold_y + 0.3) echo("WARNING: a lid screw tip reaches the controller carrier");
 if (scr_sink > 0 && scr_support_h < 1.2) echo("WARNING: screen supports under 1.2 mm (pin solder joints)");
 for (zz = scr_support_z) if (zz[1] - zz[0] < 1.5) echo("WARNING: screen support band under 1.5 mm high", zz);
 if (scr_sink > 0 && (scr_glass[0] + 2 * scr_clr > panel_w - 2 * insert_clr - 0.6
