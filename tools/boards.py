@@ -127,10 +127,10 @@ CARRIER = dict(
     sub='single-sided pad perfboard (one pad per hole), 25.6 × 34.4 mm, 10 × 13 holes · left middle, z 8.1–42.5',
     comp='component side: SPIT front (towards the S3), the headers and the standing parts under the S3',
     copper='solder side: towards the lid, all the wires and links',
-    keep=[('A3', 'lid tab'), ('J3', 'lid tab'), ('A12', 'lid tab'),
-          ('J12', 'lid tab'), ('J4', 'V (VBUS): contact pulled out of the header')]
+    keep=[(x, 'bottom lid post') for x in ('A1', 'A2', 'B1', 'B2', 'I1', 'I2', 'J1', 'J2')]
+    + [('A12', 'lid tab'), ('J12', 'lid tab'), ('J4', 'V (VBUS): contact pulled out of the header')]
     + [(hn(c, r), 'antenna') for r in (11, 12) for c in range(10) if (c, r) != (0, 11) and (c, r) != (9, 11)],
-    keep_note='bands 4.5–7 and 27.9–30.4 mm (rows 3 and 12): the lid tabs press on the edges, solder side; rows 12–13 under the antenna: nothing',
+    keep_note='bottom corners (rows 1–2, columns A–B and I–J): the two bottom lid posts bear on them, solder side; band 27.9–30.4 mm (row 12): the lid tabs press on the edges; rows 12–13 under the antenna: nothing',
     parts=[
         ('X', 'HDR', '2 × 8 female', {k: v for k, v in s3_hdr.items() if v[0][0] in 'AB'}, 'left header (EN … 3V)'),
         ('X', 'HDR', '2 × 8 female', {k: v for k, v in s3_hdr.items() if v[0][0] in 'IJ'}, 'right header (33 … V)'),
@@ -183,7 +183,7 @@ CARRIER = dict(
         'Single-sided board: only the solder-side pads hold the headers. Glue each header to the board (cyanoacrylate or epoxy) once soldered, and hold the carrier to plug or pull the S3.',
         'Before soldering the right header, remove the V contact (J4, USB-C VBUS): pushed out of the plastic from below, or cut flush. The PC 5 V never reaches the carrier (J4 sits between GND J5 and MIC_SD I4).',
         'Standing resistors (2.54 pitch), body under the S3: height ≤ 10 mm (11 mm free between carrier and S3). Headers soldered first, then the standing parts bent towards the centre: R11–R14, R12, R20, C6 and C8 brush the header plastic (~0.1 mm).',
-        'Each wire is soldered to the tail of its pin or to its pad, solder side, then first runs flat inwards (columns C–H) before going up or down: nothing within 5 mm of the left and right edges in bands 4.5–7 and 27.9–30.4 (lid tabs). Service loop 6–8 cm.',
+        'Each wire is soldered to the tail of its pin or to its pad, solder side, then first runs flat inwards (columns C–H) before going up or down: nothing within 6 mm of the two bottom corners (bottom lid posts) nor within 5 mm of the left and right edges in band 27.9–30.4 (lid tabs). Service loop 6–8 cm.',
         'IO37 (I10) is the VSYS sense (Q4, R24; R23 sits in the harness at the power-path board end). EN (A11), IO43 / IO44 (J11, J10) stay free: EN is the reset, not BL_EN.',
         'Ohmmeter check, S3 removed: each wire ↔ its pin; GND (bus E) isolated from 3V3 (> 1 kΩ with C1 charged) and from every signal, in particular BCLK (H4) and LRC (H6) on either side of the row 5 GND bridge, and VBAT/2 (B11) ↔ EN (A11).',
     ])

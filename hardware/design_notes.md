@@ -169,16 +169,18 @@ PSRAM** (full frame buffers for both screens), SPI with DMA, native I2S, native 
 USB end.
 - Vertical in the left middle column, components facing the front, **plugged into a carrier** (`s3_socket`): two
   2 × 8 female headers on a perfboard of the same outline, 6 mm in front of the lid; every wire is soldered on the
-  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **standing on the bottom lid screw posts**
-  (`d1_z0` = 8.1), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide). Lay
-  SPIT down to flash, then OTA.
-- Held by strips on the side walls (0.15 play) from 4.5 mm above the bottom (`d1_btn`, clear of the buttons), 2.5 mm
-  ribs in front and tabs on the lid behind, in the two pad-free bands (4.5–7 and 27.9–30.4), 2 mm on the RST side where
-  the edge is stepped in (`d1_notch`); the lid lug keeps it down. Values from the LOLIN drawing
+  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **1 mm above the bottom wall**
+  (`d1_z0` = 2.6), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide), in a
+  half-wall recess closed by a black plug. Lay SPIT down to flash, then OTA.
+- Held by strips on the side walls (0.2 play per side) behind the S3 only, along its carrier (its edges and solder
+  joints stay free), 2.5 mm ribs in front in the two pad-free bands (4.5–7 and 27.9–30.4, 2 mm on the RST side where
+  the edge is stepped in, `d1_notch`), behind by the column's two short bottom lid posts (M2.5 × 6) bearing on the
+  carrier's bottom corners and a lid tab at each side of the top band; the lid lug keeps it down. Each button (0, RST)
+  has a hole in its side wall (paper clip), in a half-wall recess closed by a black plug. Values from the LOLIN drawing
   (`references/s3_mini_dimensions.png`): check on arrival.
 - Carrier wires: a **6–8 cm service loop**; every wire, including those on the edge columns A / J (x 3.8 / 26.6), first
-  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies outside x 5–25 in the
-  lid-tab bands 4.5–7 and 27.9–30.4; nothing over the S3's top band (antenna). The BOOT button is reached with the S3 pulled out of its socket.
+  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies within 6 mm of the bottom
+  corners (bottom lid posts) nor outside x 5–25 in the lid-tab band 27.9–30.4; nothing over the S3's top band (antenna).
 - **The S3's VBUS pin is only its USB-C** (its contact is pulled out of the carrier's female header, so it never reaches
   the carrier, where it would sit between GND and MIC_SD): the PC's 5 V reaches only the S3's LDO, never VSYS
   or the cells → **flash / debug with the switch on or off**.
@@ -544,7 +546,7 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
   (z 144–166, y 18–29). The boards go into their flat slots **one by one** from the back, bottom-up, on their loops;
   the through-wires (microSD, right cell) run in the front channel.
 - **S3 carrier**: **single-sided perfboard with separate pads** (not stripboard: the S3's pins sit in two double rows), cut to
-  25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs. Wires on its back in the 6 mm gap with a
+  25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs, bottom corners free for the lid posts. Wires on its back in the 6 mm gap with a
   **6–8 cm service loop**; C1, R11–R14, R19, R20, C6 and C8 stand on its component side under the S3
   (`../renders/spit_board_s3.svg`).
 - **Two wires in one contact** (X2 SDA / SCL, X3 VDD / GND, X9 VCC / GND / SCL / SDA: 8 contacts): crimp both 30 AWG

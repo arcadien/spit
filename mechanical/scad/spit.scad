@@ -36,6 +36,7 @@ bottom_panel_z = [H * 0.132, H * 0.267];
 // column prints front face down). The inserts are flush plugs, wall thick: the screen glass backs the screen plug,
 // a 1 mm ledge inside (+ the splint) backs the lower one.
 insert_clr = 0.15;
+plug_recess = wall / 2;       // plug recesses on the outer faces (controller buttons, USB-C): half the wall
 ledge = [1, 0.8];             // lower panel ledge: width on the wall around the hole, thickness
 ledge_lip = 0.3;              // ledge overlap into the hole at the wall face, growing at 45 deg through the thickness
                               // (no support when printed front face down; the plug, 0.15 smaller, still rests on it)
@@ -134,9 +135,9 @@ scr_rib = 2.6;               // continuous lid rib along each side wall behind t
 
 /* [Controller: LOLIN S3 Mini (ESP32-S3), D1 mini footprint (middle columns)] */
 // The `d1` names are kept from the Wemos D1 mini it replaced (same 34.3 x 25.4 outline). Components facing the front,
-// USB-C at the bottom through a floor opening. The board stands on the bottom lid screw posts; strips on the side walls
-// centre it (above the side buttons), short ribs in front (just above the buttons and at the top) and tabs on the lid
-// behind both ends hold it in depth, a lug on
+// USB-C at the bottom through a floor opening. The board stands 1 mm above the bottom wall; strips on the side walls,
+// behind the board along its carrier, centre it, short ribs in front (just above the buttons and at the top), the two
+// short bottom lid posts and a tab on the lid at the top hold it in depth (PLAT-MECH-S3MOUNT-001), a lug on
 // the lid stops it from rising. Socketed (s3_socket): every wire is soldered once on a carrier (perfboard, same
 // outline) standing behind the S3, with two 2 x 8 female headers on its front; the S3 plugs into them with its male
 // headers. The ribs hold the S3's front, the lid tabs press on the carrier's back: open the lid, slide the pair out
@@ -147,13 +148,10 @@ d1 = [25.6, 34.6];            // board width (x), length (z): LOLIN S3 Mini, 25.
 // from d1_pins above the USB end (pin centres 8.8 to 26.6); buttons 0 / RST 1-3.9 above it (0 sticks out of the edge); rounded top corners.
 d1_pins = [7.9, 27.5];        // pin pad band, z above the USB end: no lid tab over it (PLAT-MECH-S3TAB-001)
 d1_btn = 4.5;                 // no strip or rib below this (buttons)
-d1_boot_out = 1.3;            // BOOT (0) button sticks out of the high-x (right) edge by 1.3 (measured): it would
-                              // press into the wall, so a window goes through the wall there (gap between the middle
-                              // columns, hardly visible; BOOT reachable with a paper clip)
 d1_btn_y = 3;                 // button body depth in front of the PCB (the window reaches this far forward)
 d1_notch = [2, 7];            // edge stepped in on the RST side (low x seen from the front) at the USB end: depth, height
 d1_pcb_t = 1.0;               // measured (groove is d1_pcb_t + 0.3 wide)
-d1_groove_clr = 0.15;         // side clearance in the grooves
+d1_groove_clr = 0.2;          // side clearance per side (strips / grooves): 0.4 total, drawn
 d1_end = 2.5;                 // height of the ribs / lid tabs, in the two pad-free bands (d1_btn.. and 6.5 below the top)
 d1_rib = 0.8;                 // how far the front ribs reach over the board face (pad edges ~1.4 from the board edge)
 d1_tab_reach = 2.8;           // how far the lid tabs reach over the carrier's back, in its pad-free bands (columns A / J kept free)
@@ -510,7 +508,8 @@ mid_rows = [wall + lid_boss_d / 2 - 0.5, H * 0.4, H * 0.548];  // none behind th
 lid_seam_z = [(H * 0.75 + H * 0.85) / 2, H * 0.46];
 function lid_bosses(mid) = concat([[col_w / 2, H - wall - lid_boss_d / 2 + 0.5]], [for (x = bx, z = mid ? mid_rows : leg_rows) [x, z]]);
 d1_x = col_w / 2;
-d1_z0 = mid_rows[0] + lid_boss_d / 2;                 // bottom edge of the controller board, standing on the bottom posts
+d1_z0 = wall + 1;
+// bottom edge of the controller board, 1 mm above the bottom wall (PLAT-MECH-S3MOUNT-001)
 d1_holds = [d1_z0 + d1_btn, d1_z0 + d1[1] - 6.5];     // front ribs / lid tabs: just above the buttons, below the top corners
 d1_tab_w = d1_x - d1[0] / 2 + d1_tab_reach - wall - clr - 0.1;   // lid tab width (x), from the lid edge
 acc_z0 = mid_rows[1] + lid_boss_d / 2 + 0.5;          // sensor boards just above a screw row
@@ -541,6 +540,9 @@ bme_z0 = leg_rows[2] + lid_boss_d / 2 - 0.3;          // BME280 (right leg): on 
 carrier_back_y = lid_y - d1_standoff;                 // back face of the S3's carrier (wires soldered there)
 d1_back_y = s3_socket ? carrier_back_y - s3_carrier_t - s3_sock_h - s3_pin_base : carrier_back_y; // back face of the S3
 d1_hold_y = s3_socket ? carrier_back_y : d1_back_y;   // what the lid tabs press on
+d1_post_y0 = d1_hold_y + 0.15;
+d1_usb_y = d1_back_y - d1_pcb_t - d1_usb_h / 2;       // USB-C plug axis (y), its floor opening centred on it
+// the controller column's bottom lid posts stop there: they bear on the carrier's bottom corners (M2.5 x 6)
 d1_lug_y = (s3_socket ? carrier_back_y - s3_carrier_t : d1_back_y - d1_pcb_t) - 0.5; // lug front (clear of the speaker next door)
 sd_z0 = leg_rows[1] + lid_boss_d / 2 + sd_dz;        // underside of the microSD board
 sd_y1 = lid_y - 0.3 - sd_sock_over - sd_fwd;          // back edge of the microSD board (socket mouth 0.3 + sd_fwd from the lid)
@@ -752,7 +754,9 @@ module column(i) {
                 cube([col_w, D, H]);
                 translate([wall, wall, wall]) cube([col_w - 2 * wall, D, H - 2 * wall]);
             }
-            for (p = lid_bosses(mid)) translate([p[0], wall - eps, p[1]]) rotate([-90, 0, 0]) cylinder(d = lid_boss_d, h = lid_y - wall + eps);
+            for (p = lid_bosses(mid)) if (!(i == 1 && p[1] == mid_rows[0]))
+                translate([p[0], wall - eps, p[1]]) rotate([-90, 0, 0]) cylinder(d = lid_boss_d, h = lid_y - wall + eps);
+            if (i == 1) d1_low_posts();
             pivot_add(i);
             if (mid) {
                 intersection() { scr_frame(); cube([col_w, D, H]); } // never past the side faces
@@ -791,11 +795,12 @@ module column(i) {
             if (pir && i == pir_col) translate([pir_x, -eps, pir_zc]) rotate([-90, 0, 0]) // motion sensor dome
                 cylinder(d = pir_hole, h = wall + 2 * eps);
             d1_grooves();
-            if (i == 1) d1_boot_window();
+            if (i == 1) d1_btn_windows();
             scr_wall_pockets();
             // USB-C plug of the controller through the floor
-            translate([d1_x - d1_usb_cut[0] / 2, d1_back_y - d1_pcb_t - d1_usb_h / 2 - d1_usb_cut[1] / 2, -eps])
+            translate([d1_x - d1_usb_cut[0] / 2, d1_usb_y - d1_usb_cut[1] / 2, -eps])
                 cube([d1_usb_cut[0], d1_usb_cut[1], wall + 2 * eps]);
+            if (i == 1) d1_plug_seats();
             // optional text engraved under the floor, mirrored so that it reads correctly from below
             if (i == 1 && usb_mark != "") translate([d1_x, usb_mark_y, -eps]) mirror([1, 0, 0]) linear_extrude(engrave_d + eps)
                 text(usb_mark, size = usb_mark_h, font = "DejaVu Sans:style=Bold", halign = "center", valign = "center");
@@ -1052,7 +1057,7 @@ module lid_gusset(x0, w, ze, dir, h) {
 
 // tabs on the lid behind both ends of the controller board (vertical when the lid prints: no overhang)
 module d1_back_tabs() {
-    for (m = [0, 1], z = d1_holds) translate([m * col_w, 0, 0]) mirror([m, 0, 0])
+    for (m = [0, 1], z = [d1_holds[1]]) translate([m * col_w, 0, 0]) mirror([m, 0, 0])
         translate([wall + clr + 0.1, d1_hold_y + 0.15, z])
             cube([d1_tab_w, lid_y - d1_hold_y - 0.15 + eps, d1_end]);
 }
@@ -1063,7 +1068,8 @@ module d1_guides() {
     s = col_w / 2 - wall - d1[0] / 2 - d1_groove_clr;     // strip fills the side gap minus the clearance
     yf = d1_back_y - d1_pcb_t - 0.15;                     // front of the board slot
     for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0]) {
-        if (s > 0) guide_prism(s, yf - 1.5, d1_hold_y, d1_z0 + d1_btn, d1[1] - d1_btn);
+        // behind the board only (its edges and solder joints stay free), 45 deg start 0.3 mm behind its back
+        if (s > 0) guide_prism(s, d1_back_y + 0.3 + s, d1_hold_y, d1_z0, d1[1]);
         for (z = d1_holds) guide_prism(max(s, 0) + d1_groove_clr + d1_rib + d1_step(m, z), yf - 1.5, yf, z, d1_end);
     }
 }
@@ -1119,11 +1125,39 @@ module d1_grooves() {
         cube([depth + eps, d1_pcb_t + 0.3, 2 * d1[1] + 2]);
 }
 
-// window through the high-x side wall in front of the S3's BOOT button (it sticks out of the board edge)
-module d1_boot_window() {
-    if (d1_x + 25.4 / 2 + d1_boot_out + 0.3 > col_w - wall)
-        translate([col_w - wall - eps, d1_back_y - d1_pcb_t - d1_btn_y - 0.3, d1_z0 + 0.5])
-            cube([wall + 2 * eps, d1_btn_y + 0.6, d1_btn - 0.5]);
+// a hole through each side wall in front of the S3's two buttons (0 sticks out of its edge by 1.3: the hole keeps it
+// free; RST), at their height above the board's bottom
+// edge (PLAT-MECH-S3MOUNT-001); each in a plug recess half the wall thick on the outer face
+function d1_btn_hole() = [d1_back_y - d1_pcb_t - d1_btn_y - 0.3, d1_btn_y + 0.6, d1_z0 + 0.5, d1_btn - 0.5]; // y0, dy, z0, dz
+plug_margin = 1.5;            // recess margin around a hole
+module d1_btn_windows() {
+    h = d1_btn_hole();
+    for (x = [-eps, col_w - wall - eps]) translate([x, h[0], h[2]]) cube([wall + 2 * eps, h[1], h[3]]);
+}
+module d1_plug_seats() { // recesses on the outer faces: both button holes (side walls) and the USB-C opening (floor)
+    h = d1_btn_hole();
+    for (x = [-eps, col_w - plug_recess]) translate([x, h[0] - plug_margin, h[2] - plug_margin])
+        cube([plug_recess + eps, h[1] + 2 * plug_margin, h[3] + 2 * plug_margin]);
+    translate([d1_x - d1_usb_cut[0] / 2 - plug_margin, d1_usb_y - d1_usb_cut[1] / 2 - plug_margin, -eps])
+        cube([d1_usb_cut[0] + 2 * plug_margin, d1_usb_cut[1] + 2 * plug_margin, plug_recess + eps]);
+}
+// the three plugs (black), in place (flat = false) or laid flat for printing with the inserts
+module s3_plugs(flat = false) {
+    h = d1_btn_hole();
+    b = [h[1] + 2 * plug_margin - 2 * insert_clr, h[3] + 2 * plug_margin - 2 * insert_clr];
+    u = [d1_usb_cut[0] + 2 * plug_margin - 2 * insert_clr, d1_usb_cut[1] + 2 * plug_margin - 2 * insert_clr];
+    if (flat) {
+        for (k = [0, 1]) translate([k * (b[0] + 3), 0, 0]) cube([b[0], b[1], plug_recess]);
+        translate([2 * (b[0] + 3), 0, 0]) cube([u[0], u[1], plug_recess]);
+    } else {
+        for (x = [0, col_w - plug_recess]) translate([x, h[0] - plug_margin + insert_clr, h[2] - plug_margin + insert_clr])
+            cube([plug_recess, b[0], b[1]]);
+        translate([d1_x - u[0] / 2, d1_usb_y - u[1] / 2, 0]) cube([u[0], u[1], plug_recess]);
+    }
+}
+// the controller column's two bottom lid posts: from the lid down to just behind the carrier, bearing on its corners
+module d1_low_posts() {
+    for (x = bx) translate([x, d1_post_y0, mid_rows[0]]) rotate([-90, 0, 0]) cylinder(d = lid_boss_d, h = lid_y - d1_post_y0 + eps);
 }
 
 // ---------- sound ----------
@@ -1406,7 +1440,7 @@ function flat(what, b, z0, y0, parts, lip) = concat(
     both([str(what, " (groove)"), [wall, wall, z0 - rib], [col_w / 2 - b[0] / 2 + lip, lid_y - 0.5, z0 + b[2] + 0.3 + rib]]));
 function kos(i) = let(mid = col_mid[i], zs = seam_z[i] - splint_h / 2, ze = seam_z[i] + splint_h / 2, st = splint_t + splint_clr,
                       sz0 = scr_z - scr_pcb[1] / 2, sz1 = scr_z + scr_pcb[1] / 2, ht = hub_z0 + hub_b[1]) concat(
-    [for (p = lid_bosses(mid)) ["lid screw", [p[0] - lid_boss_d / 2, wall, p[1] - lid_boss_d / 2], [p[0] + lid_boss_d / 2, lid_y, p[1] + lid_boss_d / 2]]],
+    [for (p = lid_bosses(mid)) ["lid screw", [p[0] - lid_boss_d / 2, i == 1 && p[1] == mid_rows[0] ? d1_post_y0 : wall, p[1] - lid_boss_d / 2], [p[0] + lid_boss_d / 2, lid_y, p[1] + lid_boss_d / 2]]],
     i < 3 ? [["pivot boss", [col_w - wall - pivot_boss_l, wall, pivot_block_z0], [col_w - wall, pivot_block_y1, H - wall]]] : [],
     i > 0 ? [["pivot boss (turning)", [wall, wall, pivot_block_z0], [wall + pivot_boss_l, pivot_block_y1, H - wall]]] : [],
     i > 0 ? [["collar / tube end", [wall, D / 2 - collar[0] / 2, pivot_z[0] - collar[0] / 2], [tube_end_x, D / 2 + collar[0] / 2, pivot_z[0] + collar[0] / 2]]] : [],
@@ -1418,7 +1452,7 @@ function kos(i) = let(mid = col_mid[i], zs = seam_z[i] - splint_h / 2, ze = seam
         hub ? concat([["P1 / P2", [col_w / 2 - hub_b[0] / 2, hub_y - 1.6, hub_z0], [col_w / 2 + hub_b[0] / 2, hub_y + hub_b[2], ht]]],
             both(["P1 / P2 rib", [wall, hub_y + hub_b[2], hub_rib_z[0]], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, hub_rib_z[1]]])) : [],
         [["lid lug (S3)", [d1_x - 4, d1_lug_y, d1_z0 + d1[1] + 0.3], [d1_x + 4, lid_y, d1_z0 + d1[1] + 9.3]]],
-        [for (z = d1_holds) each both(["lid tab (S3)", [wall, d1_hold_y, z], [d1_x - d1[0] / 2 + d1_tab_reach, lid_y, z + d1_end]])],
+        [for (z = [d1_holds[1]]) each both(["lid tab (S3)", [wall, d1_hold_y, z], [d1_x - d1[0] / 2 + d1_tab_reach, lid_y, z + d1_end]])],
         sound ? [for (z = [d1_z0 + d1[1] + 4, spk_z0 + spk[2] - 9]) ["speaker tab", [col_w / 2 - 5, spk_front_y + spk[1] + 0.3, z - 3], [col_w / 2 + 5, lid_y, z + 8]]] : [],
         i == 1 ? concat([["S3 + carrier + wires", [d1_x - d1[0] / 2, d1_back_y - d1_pcb_t - d1_usb_h, d1_z0], [d1_x + d1[0] / 2, lid_y, d1_z0 + d1[1]]]],
             sensors ? concat(standing("ADXL345", acc, wall + pcb_gap + acc[2], acc_z0, pcb_gap + acc[2] + 1.5),
@@ -1521,7 +1555,7 @@ module assembly() {
     for (i = [0:3]) placed(i, i == 0 ? leg_angle[0] : i == 3 ? leg_angle[1] : 0) {
         color(col_mid[i] ? "lightgray" : "gray") column(i);
         color("darkgray") lid(col_mid[i], sd_reader && i == sd_col, i != sensor_col);
-        if (col_mid[i]) color("black") inserts(sound && i == speaker_col);
+        if (col_mid[i]) color("black") { inserts(sound && i == speaker_col); if (i == 1) s3_plugs(); }
         %dummies(i);
     }
 }
@@ -1530,7 +1564,7 @@ module assembly() {
 module open_view(alpha = 1) {
     rotate([90, 0, 0]) for (i = [0:3]) placed(i) {
         color(col_mid[i] ? [0.83, 0.83, 0.83, alpha] : [0.55, 0.55, 0.55, alpha]) column(i);
-        if (col_mid[i]) color("black") inserts(sound && i == speaker_col);
+        if (col_mid[i]) color("black") { inserts(sound && i == speaker_col); if (i == 1) s3_plugs(); }
         dummies(i);
     }
 }
@@ -1563,7 +1597,7 @@ else if (part == "print_lid_mid") translate([0, 0, D]) rotate([-90, 0, 0]) lid(t
 else if (part == "print_lid_mid_left") translate([0, 0, D]) rotate([-90, 0, 0]) lid(true, spk = false);
 else if (part == "print_lid_leg_sd") translate([0, 0, D]) rotate([-90, 0, 0]) lid(false, true);
 else if (part == "print_splint") for (k = [0:3]) translate([k * (col_w - 2 * wall + 3), 0, 0]) splint(); // 4 splints
-else if (part == "print_inserts") rotate([90, 0, 0]) inserts();
+else if (part == "print_inserts") { rotate([90, 0, 0]) inserts(); translate([col_w + 4, -60, 0]) s3_plugs(true); }
 else if (part == "print_inserts_speaker") rotate([90, 0, 0]) inserts(true);
 else if (part == "print_collar") for (k = [0:3 * len(pivot_z) - 1]) translate([k * (collar[0] + 3), 0, 0]) tube_collar(); // one per joint
 else if (part == "print_test_screen") rotate([90, 0, 0]) test_screen();
