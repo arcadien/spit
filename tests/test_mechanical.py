@@ -240,3 +240,21 @@ def test_plat_mech_screen_001_glass_half_sunk_window_on_lit_area(model):
     assert 'WARNING: screen supports under 1.2 mm' in src
     # And the model is clean
     assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-LIDSCREW-001')
+@pytest.mark.xfail(strict=True, reason='plain lid screw holes until the PLAT-MECH-LIDSCREW-001 change')
+def test_plat_mech_lidscrew_001_heads_flush_in_counterbores(model):
+    # Given the model
+    src = source()
+    # When it is evaluated
+    _, warnings = model
+    # Then every lid screw hole has a 5.4 x 0.9 counterbore with a 0.3 mm chamfer, for a 5.6 mm screw thread
+    assert re.search(r'^lid_cb = \[5\.4, 0\.9\];', src, re.M) and re.search(r'^lid_cb_chamfer = 0\.3;', src, re.M)
+    assert re.search(r'^lid_screw = 5\.6;', src, re.M)
+    lid = re.search(r'module lid\(mid = false.*?\{(.*?)\n\}', src, re.S).group(1)
+    assert 'lid_screw_seat(' in lid
+    # And the model checks the lid left under the head and the screw tips against the controller's carrier
+    assert 'WARNING: under 0.7 mm of lid under a screw head' in src
+    assert 'WARNING: a lid screw tip reaches the controller carrier' in src
+    assert warnings == []

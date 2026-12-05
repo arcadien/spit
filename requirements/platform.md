@@ -350,3 +350,15 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** The screen's glass sits in a pocket in the front wall, half the wall thick, the size of the glass plus clearance. The window through the remaining half matches the lit area measured on the screen (23.4 × 25.5, from 7.5 to 33 mm below the board's pin edge, centred across), so the panel's unlit border and its ribbon stay hidden. Two supports on the wall's inner face, above and below the glass and clear of the header pins, hold the board's front at the glass thickness left out of the pocket (≥ 1.2 mm for the pin solder joints).
+
+### PLAT-MECH-LIDSCREW-001
+
+**Title:** Lid screw heads flush in counterbores
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** Every lid screw hole has a flat-bottomed counterbore on the lid's outer face, 5.4 mm wide and 0.9 mm deep, so the 5 mm × 0.9 mm wafer head of the M2.5 screw sits flush; its edge has a 0.3 mm 45° chamfer. At least 0.7 mm of lid stays under the head, and no screw tip reaches a board.
