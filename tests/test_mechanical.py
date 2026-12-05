@@ -260,7 +260,6 @@ def test_plat_mech_lidscrew_001_heads_flush_in_counterbores(model):
 
 
 @pytest.mark.req('PLAT-MECH-MICHOLE-001')
-@pytest.mark.xfail(strict=True, reason='1 mm sound hole until the PLAT-MECH-MICHOLE-001 change')
 def test_plat_mech_michole_001_sound_hole_2_mm(model):
     # Given the model
     src = source()
@@ -271,7 +270,6 @@ def test_plat_mech_michole_001_sound_hole_2_mm(model):
 
 
 @pytest.mark.req('PLAT-MECH-LINES-001')
-@pytest.mark.xfail(strict=True, reason='lines run out through the top until the PLAT-MECH-LINES-001 change')
 def test_plat_mech_lines_001_lines_stop_below_the_top(model):
     # Given the model
     src = source()

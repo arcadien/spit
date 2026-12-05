@@ -29,6 +29,7 @@ clr = 0.2;                    // lid clearance
 /* [Decor, from a film still (heights measured from the BOTTOM)] */
 line_w = 0.8;                 // fine lines (plate joints)
 line_d = 0.4;
+line_top_gap = 2;             // vertical lines stop this far below the column top (smooth top face)
 panel_w = 0.9 * col_w;        // black panels: ~90 % of a column width
 screen_panel_z = [H * 0.761, H * 0.877];
 bottom_panel_z = [H * 0.132, H * 0.267];
@@ -238,7 +239,7 @@ rtc = [22.18, 38.33, 12.6];   // DS3231 ZS-042 board, measured: width, length (h
 acc = [15.35, 20.34, 1.6];    // ADXL345 GY-291 board: width, length (measured), PCB thickness (solder side to the wall)
 mic = [10, 10, 2.6];          // INMP441 board: width, length (measured 10 x 10), PCB + MEMS can thickness
 mic_port_dz = 0;              // sound hole height from the board centre (centred on the can, can centred on the board)
-mic_hole_d = 1;               // hole through the front wall
+mic_hole_d = 2;               // hole through the front wall (prints face down: 1 mm closed up)
 
 /* [Motion sensor (right middle column)] */
 // AM312 mini PIR (2.7-12 V, ~15 uA, push-pull output, ~2 s hold) at the top of the right middle column, in the 14 mm
@@ -680,7 +681,7 @@ module mid_lines_cut() {
     for (z = mid_lines) translate([-eps, -eps, z - line_w / 2]) cube([col_w + 2 * eps, line_d + eps, line_w]);
     // vertical line in the middle of the column, interrupted by the panels
     translate([-eps, -eps, scr_top - line_w / 2]) cube([col_w + 2 * eps, line_d + eps, line_w]);
-    for (seg = [[-eps, bottom_panel_z[0]], [bottom_panel_z[1], screen_panel_z[0]], [scr_top, H + eps]])
+    for (seg = [[-eps, bottom_panel_z[0]], [bottom_panel_z[1], screen_panel_z[0]], [scr_top, H - line_top_gap]])
         translate([col_w / 2 - line_w / 2, -eps, seg[0]]) cube([line_w, line_d + eps, seg[1] - seg[0]]);
 }
 
@@ -689,8 +690,8 @@ module leg_lines_cut() { // front and both sides (the back is the lid)
         translate([-eps, -eps, z - line_w / 2]) cube([col_w + 2 * eps, line_d + eps, line_w]);
         for (x = [-eps, col_w - line_d]) translate([x, -eps, z - line_w / 2]) cube([line_d + eps, D + 2 * eps, line_w]);
     }
-    translate([col_w / 2 - line_w / 2, -eps, -eps]) cube([line_w, line_d + eps, H + 2 * eps]);
-    for (x = [-eps, col_w - line_d]) translate([x, D / 2 - line_w / 2, -eps]) cube([line_d + eps, line_w, H + 2 * eps]);
+    translate([col_w / 2 - line_w / 2, -eps, -eps]) cube([line_w, line_d + eps, H - line_top_gap + eps]);
+    for (x = [-eps, col_w - line_d]) translate([x, D / 2 - line_w / 2, -eps]) cube([line_d + eps, line_w, H - line_top_gap + eps]);
 }
 
 // ---------- bed levelling test (print orientation, Ender 3 bed centred on the origin) ----------
