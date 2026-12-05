@@ -329,7 +329,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 ### PLAT-MECH-S3MOUNT-001
 
-**Title:** Controller seated low in the left middle column, clear of posts and guides, buttons and USB-C reachable behind plugs
+**Title:** Controller seated low in the left middle column, short bottom posts bearing on its carrier, buttons and USB-C reachable behind plugs
 
 **Status:** validated
 
@@ -337,7 +337,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** The controller and its carrier stand in the left middle column, 1 mm above the bottom wall, with the USB-C plug facing its opening in that wall. The bottom lid screw posts of that column start behind the carrier, 24 mm above the front wall in print, with a 45° start (no overhang); they keep their diameter. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
+**Description:** The controller and its carrier stand in the left middle column, 1 mm above the bottom wall, with the USB-C plug facing its opening in that wall. The two bottom lid screw posts of that column keep their diameter but run only from the lid down to 0.15 mm above the carrier's back (5.85 mm, for M2.5 × 6 screws), and bear on the carrier's bottom corners in place of the lower lid tabs. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
 
 ### PLAT-MECH-SCREEN-001
 

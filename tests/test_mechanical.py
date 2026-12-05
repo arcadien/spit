@@ -208,8 +208,11 @@ def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs
     _, warnings = model
     # Then the controller stands 1 mm above the bottom wall
     assert re.search(r'^d1_z0 = wall \+ 1;', src, re.M)
-    # And the bottom lid screw posts of its column start 24 mm above the front wall, on a 45 deg start
-    assert re.search(r'^d1_post_y0 = 24;', src, re.M) and 'module d1_low_posts' in src
+    # And the bottom lid screw posts of its column run from the lid to 0.15 mm above the carrier's back, in place of the
+    # lower lid tabs (the lid tabs only at the top band)
+    assert re.search(r'^d1_post_y0 = d1_hold_y \+ 0\.15;', src, re.M) and 'module d1_low_posts' in src
+    tabs = re.search(r'module d1_back_tabs\(\) \{(.*?)\n\}', src, re.S).group(1)
+    assert 'z = [d1_holds[1]]' in tabs
     # And the side guides stand behind the board only, with 0.2 mm of play per side (0.4 total)
     assert re.search(r'^d1_groove_clr = 0\.2;', src, re.M)
     guides = re.search(r'module d1_guides\(\) \{(.*?)\n\}', src, re.S).group(1)
