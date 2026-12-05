@@ -1154,7 +1154,7 @@ module d1_plug_seats() { // recesses on the outer faces: both button holes (side
     translate([d1_x - d1_usb_cut[0] / 2 - plug_margin, d1_usb_y - d1_usb_cut[1] / 2 - plug_margin, -eps])
         cube([d1_usb_cut[0] + 2 * plug_margin, d1_usb_cut[1] + 2 * plug_margin, plug_recess + eps]);
 }
-// the three plugs (black), in place (flat = false) or laid flat for printing with the inserts
+// the three plugs (black), in place (flat = false) or laid flat for printing (part s3_plugs)
 module s3_plugs(flat = false) {
     h = d1_btn_hole();
     b = [h[1] + 2 * plug_margin - 2 * insert_clr, h[3] + 2 * plug_margin - 2 * insert_clr];
@@ -1612,7 +1612,8 @@ else if (part == "print_lid_mid") translate([0, 0, D]) rotate([-90, 0, 0]) lid(t
 else if (part == "print_lid_mid_left") translate([0, 0, D]) rotate([-90, 0, 0]) lid(true, spk = false);
 else if (part == "print_lid_leg_sd") translate([0, 0, D]) rotate([-90, 0, 0]) lid(false, true);
 else if (part == "print_splint") for (k = [0:3]) translate([k * (col_w - 2 * wall + 3), 0, 0]) splint(); // 4 splints
-else if (part == "print_inserts") { rotate([90, 0, 0]) inserts(); translate([col_w + 4, -60, 0]) s3_plugs(true); }
+else if (part == "print_inserts") rotate([90, 0, 0]) inserts();
+else if (part == "s3_plugs" || part == "print_s3_plugs") s3_plugs(true);
 else if (part == "print_inserts_speaker") rotate([90, 0, 0]) inserts(true);
 else if (part == "print_collar") for (k = [0:3 * len(pivot_z) - 1]) translate([k * (collar[0] + 3), 0, 0]) tube_collar(); // one per joint
 else if (part == "print_test_screen") rotate([90, 0, 0]) test_screen();

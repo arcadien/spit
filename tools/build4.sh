@@ -14,7 +14,7 @@ command -v cygpath >/dev/null && TMP=$(cygpath -m "$TMP") && ROOT=$(cygpath -m "
 trap 'rc=$?; [ $rc = 0 ] || tail -20 "$TMP/renders.err" 2>/dev/null; rm -rf "$TMP"' EXIT
 CR10_PARTS="col0 col1 col2 col3 lid_leg lid_leg_sd lid_mid lid_mid_left"
 TEST_PARTS="tube_test3 pivot_test1 pivot_test2"
-PARTS="col0_bottom col0_top col1_bottom col1_top col2_bottom col2_top col3_bottom col3_top lid_leg_bottom lid_leg_sd_bottom lid_leg_top lid_mid_bottom lid_mid_top lid_mid_left_bottom lid_mid_left_top splint inserts inserts_speaker collar"
+PARTS="col0_bottom col0_top col1_bottom col1_top col2_bottom col2_top col3_bottom col3_top lid_leg_bottom lid_leg_sd_bottom lid_leg_top lid_mid_bottom lid_mid_top lid_mid_left_bottom lid_mid_left_top splint inserts inserts_speaker s3_plugs collar"
 
 # export_stl <file prefix> <parts...>: print_<part> -> mechanical/stl/spit_<prefix><part>.stl, in parallel; fails on WARNING / ERROR
 export_stl() {
@@ -57,7 +57,7 @@ build_3mf() {
         lid_mid_left_top=mechanical/stl/spit_lid_mid_left_top.stl lid_mid_right_top=mechanical/stl/spit_lid_mid_top.stl \
         lid_mid_left_bottom=mechanical/stl/spit_lid_mid_left_bottom.stl lid_mid_right_bottom=mechanical/stl/spit_lid_mid_bottom.stl \
         splints=mechanical/stl/spit_splint.stl
-    echo "   black plugs: mechanical/stl/spit_inserts.stl (left middle) + mechanical/stl/spit_inserts_speaker.stl (right middle, grille), black filament"
+    echo "   black plugs: mechanical/stl/spit_inserts.stl (left middle) + mechanical/stl/spit_inserts_speaker.stl (right middle, grille) + mechanical/stl/spit_s3_plugs.stl (left middle: S3 buttons, USB-C), black filament"
 }
 
 build_renders() {
@@ -154,7 +154,7 @@ build_cr10() {
         lid_leg_left=mechanical/stl/spit_cr10_lid_leg_sd.stl lid_mid_left=mechanical/stl/spit_cr10_lid_mid_left.stl \
         lid_mid_right=mechanical/stl/spit_cr10_lid_mid.stl lid_leg_right=mechanical/stl/spit_cr10_lid_leg.stl
     echo "   saved Orca layout: mechanical/3mf/spit_cr10.3mf (scripts/orca_check.py creates it once, then only refreshes its meshes)"
-    echo "   + mechanical/stl/spit_inserts.stl and spit_inserts_speaker.stl (black), mechanical/stl/spit_collar.stl"
+    echo "   + mechanical/stl/spit_inserts.stl, spit_inserts_speaker.stl and spit_s3_plugs.stl (black), mechanical/stl/spit_collar.stl"
 }
 
 case $WHAT in
