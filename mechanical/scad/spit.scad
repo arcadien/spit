@@ -57,7 +57,10 @@ engrave_d = 0.6;
 //   desc         free text
 //   module       [w, h] module outline, portrait orientation (mm)
 //   thickness    total thickness incl. glass = depth of the holding frame (MEASURE yours)
-//   active       [w, h] visible area
+//   pcb_t, glass, glass_top, ribbon  optional: board thickness, glass [w, h] and its top edge below the board's top edge;
+//                when given, the glass sinks into a pocket of the panel insert (scr_pocket) and the board rests on
+//                two supports
+//   active       [w, h] visible (lit) area
 //   active_r     corner radius of the visible area
 //   active_dx    horizontal offset of the visible area centre vs the module centre (+ = right)
 //   active_dz    vertical offset of the visible area centre vs the module centre (+ = up)
@@ -66,12 +69,16 @@ engrave_d = 0.6;
 //   standoffs    undef (held by the frame only) or [hole spacing x, hole spacing y, hole d, height]
 SCREENS = [
     ["lcd130cs", [
-        ["desc", "1.3in IPS 240x240 ST7789 SPI WITH CS (8 pins), board 27.35 x 42.12 measured: two screens share one SPI bus -> one controller can drive both. Active 23.4 x 23.4; glass 27.35 x 29.9, 7.2 from the pad edge (top), 5 from the bottom: active area assumed centred in the glass (check lit). Holes 2.5, 1.7 from the long edges, 4.7 / 1.5 from the top / bottom edges (frame only, no standoffs)"],
-        ["module", [27.35, 42.12]],
-        ["thickness", 3.3],
-        ["active", [23.4, 23.4]],
+        ["desc", "1.3in IPS 240x240 ST7789 SPI WITH CS (8 pins), board 27.35 x 42.08 measured: two screens share one SPI bus -> one controller can drive both. Glass 26 x 26.25, 7.2 below the pin edge (top), ribbon 4.3 below it; lit area 23.4 x 25.5 measured, 7.5 to 33 below the pin edge, centred across. Holes 2.5, 1.7 from the long edges, 4.7 / 1.5 from the top / bottom edges (frame only, no standoffs)"],
+        ["module", [27.35, 42.08]],
+        ["thickness", 3.28],
+        ["pcb_t", 1.2],
+        ["glass", [26, 26.25]],
+        ["glass_top", 7.2],         // glass top edge below the board's pin edge
+        ["ribbon", 4.3],            // flat cable folding down under the glass, in front of the board
+        ["active", [23.4, 25.5]],
         ["active_r", 0],
-        ["active_dz", -1.1],        // glass centre 1.1 below the board centre (7.2 / 5 from the edges)
+        ["active_dz", 0.79],        // lit area centre 0.79 above the board centre (7.5 / 33 below the pin edge)
         ["active_dx", 0],
         ["glass_panel", false],
         ["standoffs", undef]]],
@@ -120,7 +127,9 @@ screen = "lcd130cs";
 scr_win_bevel = 0.8;
 scr_frame_w = 1.6;             // 4 lines at 0.4
 scr_clr = 0.2;
-scr_rib = 2.6;                // continuous lid rib along each side wall behind the screen (x reach): holds it against the
+scr_pocket = wall / 2;        // glass pocket depth in the back of the panel insert (screens with a glass entry)
+scr_support = [20, 2.5];      // board supports above and below the glass: width (x), height (z)
+scr_rib = 2.6;               // continuous lid rib along each side wall behind the screen (x reach): holds it against the
                               // frame without pinching the wires that come down between the ribs (x 5-25)
 
 /* [Controller: LOLIN S3 Mini (ESP32-S3), D1 mini footprint (middle columns)] */
@@ -464,10 +473,19 @@ scr_win_dz = kv(SCR, "active_dz");
 scr_win_dx = kv(SCR, "active_dx");
 scr_open = kv(SCR, "glass_panel");
 scr_standoffs = kv(SCR, "standoffs");
+scr_glass = kv(SCR, "glass");
+scr_glass_top = kv(SCR, "glass_top");
+scr_sink = scr_glass == undef ? 0 : scr_pocket;           // how deep the glass sits in the insert
+scr_back = wall + kv(SCR, "thickness") - scr_sink;         // back face of the screen board
+scr_support_h = scr_glass == undef ? 0 : scr_t - kv(SCR, "pcb_t") - scr_sink;   // board front off the wall's inner face
 scr_z = (screen_panel_z[0] + screen_panel_z[1]) / 2 - scr_win_dz;
 scr_x = col_w / 2 - scr_win_dx; // visible area centred on the column
 // screen panel hole: its top edge stays clear of the screen's top standoffs (they need the wall behind them)
 scr_top = scr_standoffs == undef ? screen_panel_z[1] : min(screen_panel_z[1], scr_z + scr_standoffs[1] / 2 - 1.8 - 0.4);
+scr_support_z = scr_sink == 0 ? [] : let(top = scr_z + scr_pcb[1] / 2, bot = scr_z - scr_pcb[1] / 2,
+                    glass_bot = top - scr_glass_top - scr_glass[1])
+    [[bot + 0.5, min(bot + 0.5 + scr_support[1], glass_bot - kv(SCR, "ribbon") - 0.3)],   // under the ribbon
+     [scr_top + 0.3, min(scr_top + 0.3 + scr_support[1], top - scr_hdr_dz - 1.5)]];      // above the panel hole, below the joints
 panel_holes = [[screen_panel_z[0], scr_top], bottom_panel_z];
 
 // ---------- derived positions (column-local) ----------
@@ -575,9 +593,23 @@ module win_profile(grow) {
 
 module scr_window(bevel = 0, extra = 0) { // window through the front wall, optionally flared towards the front
     translate([scr_x + scr_win_dx, 0, scr_z + scr_win_dz]) hull() {
-        translate([0, wall + eps, 0]) rotate([90, 0, 0]) linear_extrude(eps) win_profile(extra);
+        translate([0, wall - scr_sink + eps, 0]) rotate([90, 0, 0]) linear_extrude(eps) win_profile(extra);
         rotate([90, 0, 0]) linear_extrude(eps) win_profile(extra + bevel);
     }
+}
+
+// pocket for the screen glass in the back of the panel insert (PLAT-MECH-SCREEN-001)
+module scr_glass_pocket() {
+    if (scr_sink > 0) let(top = scr_z + scr_pcb[1] / 2 - scr_glass_top)
+        translate([scr_x - scr_glass[0] / 2 - scr_clr, wall - scr_sink, top - scr_glass[1] - scr_clr])
+            cube([scr_glass[0] + 2 * scr_clr, scr_sink + eps, scr_glass[1] + 2 * scr_clr]);
+}
+
+// supports on the front wall's inner face holding the screen board's front off the wall: one above the panel hole,
+// below the header's solder joints, one under the ribbon (it folds down 4.3 mm under the glass)
+module scr_supports() {
+    if (scr_sink > 0) for (zz = scr_support_z) translate([scr_x - scr_support[0] / 2, wall - eps, zz[0]])
+        cube([scr_support[0], scr_support_h + eps, zz[1] - zz[0]]);
 }
 
 module scr_opening() { // glass_panel screens: opening the size of the panel, R3 corners
@@ -588,7 +620,7 @@ module scr_opening() { // glass_panel screens: opening the size of the panel, R3
 }
 
 module scr_frame() { // the side walls act as frame where the module is as wide as the interior
-    fh = scr_t + 0.6;
+    fh = scr_back - wall + 0.6;
     translate([scr_x, wall - eps, scr_z]) {
         difference() {
             translate([-scr_pcb[0] / 2 - scr_clr - scr_frame_w, 0, -scr_pcb[1] / 2 - scr_clr - scr_frame_w])
@@ -606,7 +638,7 @@ module scr_frame() { // the side walls act as frame where the module is as wide 
 
 // module wider than the interior: pocket cut into the side walls over the module height only
 module scr_wall_pockets() {
-    fh = scr_t + 0.6;
+    fh = scr_back - wall + 0.6;
     for (e = [[scr_x - scr_pcb[0] / 2 - scr_clr, wall], [col_w - wall, scr_x + scr_pcb[0] / 2 + scr_clr]])
         if (e[1] > e[0]) translate([e[0], wall - eps, scr_z - scr_pcb[1] / 2 - scr_clr]) cube([e[1] - e[0] + eps, fh, scr_pcb[1] + 2 * scr_clr]);
 }
@@ -724,6 +756,7 @@ module column(i) {
             pivot_add(i);
             if (mid) {
                 intersection() { scr_frame(); cube([col_w, D, H]); } // never past the side faces
+                scr_supports();
                 low_panel_ledge();
                 if (sound && i == speaker_col) sound_mount();
                 if (i == bb_col) board_slot(bb, amp_z0, gap = pcb_gap);
@@ -1067,7 +1100,7 @@ for (p = lid_bosses(true)) let(xr = [wall + hub_rib_x0, wall + hub_rib_x0 + hub_
 // one rib on the lid along each side wall behind the screen's side edges (outside its header): keeps the screen from
 // tipping back out of its frame; the wires come down between the two ribs, nothing to pinch them against the wall
 module scr_ribs() {
-    yb = wall + scr_t + 0.2;                             // back of the screen module + play
+    yb = scr_back + 0.2;                                // back of the screen module + play
     z0 = scr_z - scr_pcb[1] / 2;
     for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0])
         translate([wall + clr + 0.1, yb, z0 + 1]) cube([scr_rib, lid_y - yb + eps, scr_pcb[1] - 2]);
@@ -1209,7 +1242,7 @@ module spk_tabs() {
 module inserts(speaker = false) { // black flush plugs for the panel holes of a middle column (column-local placement)
     difference() {
         translate([0, eps, 0]) mid_panels(wall - 2 * eps, insert_clr);
-        if (!scr_open) scr_window(bevel = scr_win_bevel);
+        if (!scr_open) { scr_window(bevel = scr_win_bevel); scr_glass_pocket(); }
         // grille: horizontal slots in the lower plug in front of the speaker
         if (speaker) for (z = [spk_z0 + 3:grille_slot[1]:spk_z0 + spk[2] - 3])
             if (z > bottom_panel_z[0] + 2 && z + grille_slot[0] < bottom_panel_z[1] - 2)
@@ -1256,7 +1289,7 @@ module s3_dummy() { // S3 board + its USB-C, and when socketed the headers and t
 module dummies(i) {
     conn_dummies(i);
     if (col_mid[i]) {
-        color([0.08, 0.08, 0.1]) translate([scr_x - scr_pcb[0] / 2, wall, scr_z - scr_pcb[1] / 2]) cube([scr_pcb[0], scr_t, scr_pcb[1]]);
+        color([0.08, 0.08, 0.1]) translate([scr_x - scr_pcb[0] / 2, wall - scr_sink, scr_z - scr_pcb[1] / 2]) cube([scr_pcb[0], scr_t, scr_pcb[1]]);
         if (i == 1) s3_dummy();        if (sound && i == speaker_col) {
             color("dimgray") translate([col_w / 2 - spk[0] / 2, spk_front_y, spk_z0]) cube(spk);
             color("purple") translate([col_w / 2 - amp[0] / 2, wall + pcb_gap, amp_z0]) cube([amp[0], amp[2], amp[1]]);
@@ -1311,6 +1344,12 @@ module dummies(i) {
 if (d1_holds[0] - d1_z0 + d1_end > d1_pins[0] || d1_holds[1] - d1_z0 < d1_pins[1]) {
     echo("WARNING: S3 lid tab over the pin pads");
 }
+if (scr_sink > 0 && scr_support_h < 1.2) echo("WARNING: screen supports under 1.2 mm (pin solder joints)");
+for (zz = scr_support_z) if (zz[1] - zz[0] < 1.5) echo("WARNING: screen support band under 1.5 mm high", zz);
+if (scr_sink > 0 && (scr_glass[0] + 2 * scr_clr > panel_w - 2 * insert_clr - 0.6
+    || scr_z + scr_pcb[1] / 2 - scr_glass_top + scr_clr > scr_top - insert_clr - 0.4
+    || scr_z + scr_pcb[1] / 2 - scr_glass_top - scr_glass[1] - scr_clr < screen_panel_z[0] + insert_clr + 0.4))
+    echo("WARNING: screen glass pocket leaves under 0.3 mm of insert rim");
 if (tube_od + tube_run_clr > pivot_boss_d - 2 * 2.5 || detent_r - (detent_bump_d + 0.2) / 2 < (tube_od + tube_run_clr) / 2 + 1) {
     echo("WARNING: pivot tube too large for the bosses / detent ring");
 }
@@ -1327,8 +1366,8 @@ function on_board(i, ref, what, xc, n, y, zc, vertical = false) = vertical
 function inline(i, ref, what, x0, y0, z0, w, t, l, ends = 2 * bend) = [i, ref, what, [x0, y0, z0], [x0 + w, y0 + t, z0 + l + ends]];
 // screens: right-angle header on the back, pins down, housing (+ key rib) lying flat on the back, wires straight down
 function scr_conn(i, ref, what) = scr_hdr_ra
-    ? [i, ref, what, [scr_x - dp_w(8) / 2, wall + scr_t, scr_hdr_z + 1.25 - dp_on - 2], [scr_x + dp_w(8) / 2, wall + scr_t + scr_hdr_back + key_rib + 0.3, scr_hdr_z + 1.25]]
-    : on_board(i, ref, what, scr_x, 8, wall + scr_t, scr_hdr_z);
+    ? [i, ref, what, [scr_x - dp_w(8) / 2, scr_back, scr_hdr_z + 1.25 - dp_on - 2], [scr_x + dp_w(8) / 2, scr_back + scr_hdr_back + key_rib + 0.3, scr_hdr_z + 1.25]]
+    : on_board(i, ref, what, scr_x, 8, scr_back, scr_hdr_z);
 c7_y = wall + pcb_gap + amp[2] + 0.5;               // C7 lying across behind the amplifier, between X6 and X5
 c7_z = amp_z0 + 3.5;
 // bundle corridor in the middle columns: from the tube end down behind the screen to P1 / P2 (no connector there)
@@ -1374,8 +1413,8 @@ function kos(i) = let(mid = col_mid[i], zs = seam_z[i] - splint_h / 2, ze = seam
     [["splint", [wall, wall, zs], [col_w - wall, wall + st, ze]]], both(["splint", [wall, wall, zs], [wall + st, lid_y - 1, ze]]),
     ties ? [for (t = TIES) if (t[0] == i) tie_box(t)] : [],
     mid ? concat(
-        [["screen", [scr_x - scr_pcb[0] / 2, wall, sz0], [scr_x + scr_pcb[0] / 2, wall + scr_t, sz1]]],
-        both(["screen rib", [wall, wall + scr_t + 0.2, sz0 + 1], [wall + clr + 0.1 + scr_rib, lid_y, sz1 - 1]]),
+        [["screen", [scr_x - scr_pcb[0] / 2, wall, sz0], [scr_x + scr_pcb[0] / 2, scr_back, sz1]]],
+        both(["screen rib", [wall, scr_back + 0.2, sz0 + 1], [wall + clr + 0.1 + scr_rib, lid_y, sz1 - 1]]),
         hub ? concat([["P1 / P2", [col_w / 2 - hub_b[0] / 2, hub_y - 1.6, hub_z0], [col_w / 2 + hub_b[0] / 2, hub_y + hub_b[2], ht]]],
             both(["P1 / P2 rib", [wall, hub_y + hub_b[2], hub_rib_z[0]], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, hub_rib_z[1]]])) : [],
         [["lid lug (S3)", [d1_x - 4, d1_lug_y, d1_z0 + d1[1] + 0.3], [d1_x + 4, lid_y, d1_z0 + d1[1] + 9.3]]],

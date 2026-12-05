@@ -222,7 +222,6 @@ def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs
 
 
 @pytest.mark.req('PLAT-MECH-SCREEN-001')
-@pytest.mark.xfail(strict=True, reason='window still centred on the glass until the PLAT-MECH-SCREEN-001 change')
 def test_plat_mech_screen_001_glass_half_sunk_window_on_lit_area(model):
     # Given the model
     src = source()
