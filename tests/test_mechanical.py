@@ -200,6 +200,7 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
 
 
 @pytest.mark.req('PLAT-MECH-S3MOUNT-001')
+@pytest.mark.xfail(strict=True, reason='two thin supports until the PLAT-MECH-S3MOUNT-001 change')
 def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs(model):
     # Given the model
     src = source()
@@ -207,8 +208,8 @@ def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs
     _, warnings = model
     # Then the controller stands on the bottom wall
     assert re.search(r'^d1_z0 = wall;', src, re.M)
-    # And in front it bears on the top ribs only and on two supports beside the USB-C receptacle
-    assert 'module d1_usb_supports' in src and 'd1_usb_supports();' in src
+    # And in front it bears on the top ribs only and on one support against its USB-C receptacle's front face
+    assert 'module d1_usb_support()' in src and 'd1_usb_support();' in src and 'd1_usb_supports' not in src
     # And the bottom lid screw posts of its column run from the lid to 0.15 mm above the carrier's back, in place of the
     # lower lid tabs (the lid tabs only at the top band)
     assert re.search(r'^d1_post_y0 = d1_hold_y \+ 0\.15;', src, re.M) and 'module d1_low_posts' in src
