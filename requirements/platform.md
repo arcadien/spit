@@ -257,7 +257,7 @@ derives_from: [TECH-POWER-CELL-001](technical.md#tech-power-cell-001)
 
 ### PLAT-MECH-PIVOT-001
 
-**Title:** Column pivot bores: teardrop, glued 8.10 / turning 8.12 for the 7.93 brass tube
+**Title:** Column pivot bores: teardrop, glued 8.00 / turning 8.02 for the 7.93 brass tube
 
 **Status:** validated
 
@@ -265,7 +265,7 @@ derives_from: [TECH-POWER-CELL-001](technical.md#tech-power-cell-001)
 
 derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
-**Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.10 (tight: sanded to fit, no play), turning side 8.12 (turning force and side play within [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)); see [measurements.md](../hardware/measurements.md). Each pivot bore sits in a solid block from the front wall to 2.5 mm behind its Ø14 boss, from 3 mm below the boss up into the column top wall: ≥ 3.5 mm of wall around the bore, including at the teardrop point, so the tube pushing across the layers does not split them. Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. The bore clearance alone would let the column tilt ~1° on the tube (~4 mm at the foot); the tilt is taken out by the retaining collar, glued on the tube against the inner face of the turning boss with a 0.1 mm paper shim, removed once cured: the boss is then held between the collar and the bearing ring with ≤ 0.1 mm axial play.
+**Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.00 (tight: sanded to fit, no play), turning side 8.02 (turning force and side play within [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)); see [measurements.md](../hardware/measurements.md). Each pivot bore sits in a solid block from the front wall to 2.5 mm behind its Ø14 boss, from 3 mm below the boss up into the column top wall: ≥ 3.5 mm of wall around the bore, including at the teardrop point, so the tube pushing across the layers does not split them. Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. The bore clearance alone would let the column tilt ~1° on the tube (~4 mm at the foot); the tilt is taken out by the retaining collar, glued on the tube against the inner face of the turning boss with a 0.1 mm paper shim, removed once cured: the boss is then held between the collar and the bearing ring with ≤ 0.1 mm axial play.
 
 ### PLAT-MECH-SDSLOT-001
 
@@ -337,7 +337,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** The controller and its carrier stand in the left middle column, 1 mm above the bottom wall, with the USB-C plug facing its opening in that wall. The two bottom lid screw posts of that column keep their diameter but run only from the lid down to 0.15 mm above the carrier's back (5.85 mm, for M2.5 × 6 screws), and bear on the carrier's bottom corners in place of the lower lid tabs. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
+**Description:** The controller and its carrier stand on the bottom wall of the left middle column, with the USB-C plug facing its opening in that wall. In front, the board bears on two ribs at its top band and on two supports beside the USB-C receptacle, near the bottom wall; nothing stands in front of it between its buttons and its pin rows. The two bottom lid screw posts of that column keep their diameter but run only from the lid down to 0.15 mm above the carrier's back (5.85 mm, for M2.5 × 6 screws), and bear on the carrier's bottom corners in place of the lower lid tabs. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
 
 ### PLAT-MECH-SCREEN-001
 

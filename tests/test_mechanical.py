@@ -42,12 +42,13 @@ def test_plat_mech_chargeport_001_charge_port_geometry_asserts_hold(model):
 
 
 @pytest.mark.req('PLAT-MECH-PIVOT-001')
-def test_plat_mech_pivot_001_teardrop_bores_glued_8_10_turning_8_12(model):
+@pytest.mark.xfail(strict=True, reason='bores 8.10 / 8.12 until the PLAT-MECH-PIVOT-001 change')
+def test_plat_mech_pivot_001_teardrop_bores_glued_8_00_turning_8_02(model):
     # Given the evaluated model
     values, warnings = model
     # When reading the tube parameters and the pivot cut
-    # Then the tube and its two clearances give 8.10 glued / 8.12 turning
-    assert {k: values[k] for k in VALUES[:3]} == {'tube_od': 7.93, 'tube_glue_clr': 0.17, 'tube_run_clr': 0.19}
+    # Then the tube and its two clearances give 8.00 glued / 8.02 turning
+    assert {k: values[k] for k in VALUES[:3]} == {'tube_od': 7.93, 'tube_glue_clr': 0.07, 'tube_run_clr': 0.09}
     # And every pivot bore is a teardrop (pivot_cut cuts with xtear only)
     body = re.search(r'module pivot_cut\(i\) \{(.*?)\n\}', source(), re.S).group(1)
     assert 'xtear(' in body and 'cylinder(' not in body
@@ -200,13 +201,16 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
 
 
 @pytest.mark.req('PLAT-MECH-S3MOUNT-001')
+@pytest.mark.xfail(strict=True, reason='controller 1 mm above the bottom wall until the PLAT-MECH-S3MOUNT-001 change')
 def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs(model):
     # Given the model
     src = source()
     # When it is evaluated
     _, warnings = model
-    # Then the controller stands 1 mm above the bottom wall
-    assert re.search(r'^d1_z0 = wall \+ 1;', src, re.M)
+    # Then the controller stands on the bottom wall
+    assert re.search(r'^d1_z0 = wall;', src, re.M)
+    # And in front it bears on the top ribs only and on two supports beside the USB-C receptacle
+    assert 'module d1_usb_supports' in src and 'd1_usb_supports();' in src
     # And the bottom lid screw posts of its column run from the lid to 0.15 mm above the carrier's back, in place of the
     # lower lid tabs (the lid tabs only at the top band)
     assert re.search(r'^d1_post_y0 = d1_hold_y \+ 0\.15;', src, re.M) and 'module d1_low_posts' in src
@@ -215,7 +219,7 @@ def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs
     # And the side guides stand behind the board only, with 0.2 mm of play per side (0.4 total)
     assert re.search(r'^d1_groove_clr = 0\.2;', src, re.M)
     guides = re.search(r'module d1_guides\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'd1_back_y' in guides
+    assert 'd1_back_y' in guides and 'z = [d1_holds[1]]' in guides
     # And both side walls have a button hole, and the holes and the USB-C opening sit in half-wall recesses with plugs
     assert 'module d1_btn_windows' in src and 'd1_boot_window' not in src
     assert re.search(r'^plug_recess = wall / 2;', src, re.M) and 'module s3_plugs' in src
