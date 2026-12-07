@@ -42,7 +42,6 @@ def test_plat_mech_chargeport_001_charge_port_geometry_asserts_hold(model):
 
 
 @pytest.mark.req('PLAT-MECH-PIVOT-001')
-@pytest.mark.xfail(strict=True, reason='bores 8.10 / 8.12 until the PLAT-MECH-PIVOT-001 change')
 def test_plat_mech_pivot_001_teardrop_bores_glued_8_00_turning_8_02(model):
     # Given the evaluated model
     values, warnings = model
@@ -201,7 +200,6 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
 
 
 @pytest.mark.req('PLAT-MECH-S3MOUNT-001')
-@pytest.mark.xfail(strict=True, reason='controller 1 mm above the bottom wall until the PLAT-MECH-S3MOUNT-001 change')
 def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs(model):
     # Given the model
     src = source()
