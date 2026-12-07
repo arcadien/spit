@@ -361,7 +361,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** Every lid screw hole has a flat-bottomed counterbore on the lid's outer face, 5.4 mm wide and 0.9 mm deep, so the 5 mm × 0.9 mm wafer head of the M2.5 screw sits flush; its edge has a 0.3 mm 45° chamfer. At least 0.7 mm of lid stays under the head, and no screw tip reaches a board.
+**Description:** Every lid screw hole has a flat-bottomed counterbore on the lid's outer face, 5.4 mm wide and 0.9 mm deep, so the 5 mm × 0.9 mm wafer head of the M2.5 screw sits flush; its edge has a 0.3 mm 45° chamfer. At least 0.7 mm of lid stays under the head, and no screw tip reaches a board. Where a screw sits closer to the lid edge than its counterbore radius plus 0.8 mm, the counterbore runs out through that edge (a U-shaped slot as wide as the counterbore), so no wall of the lid is thinner than one extrusion line.
 
 ### PLAT-MECH-MICHOLE-001
 

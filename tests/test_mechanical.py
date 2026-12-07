@@ -245,6 +245,7 @@ def test_plat_mech_screen_001_glass_half_sunk_window_on_lit_area(model):
 
 
 @pytest.mark.req('PLAT-MECH-LIDSCREW-001')
+@pytest.mark.xfail(strict=True, reason='closed counterbores until the PLAT-MECH-LIDSCREW-001 change')
 def test_plat_mech_lidscrew_001_heads_flush_in_counterbores(model):
     # Given the model
     src = source()
@@ -255,6 +256,10 @@ def test_plat_mech_lidscrew_001_heads_flush_in_counterbores(model):
     assert re.search(r'^lid_screw = 5\.6;', src, re.M)
     lid = re.search(r'module lid\(mid = false.*?\{(.*?)\n\}', src, re.S).group(1)
     assert 'lid_screw_seat(' in lid
+    # And a counterbore closer to a lid edge than its radius + 0.8 mm runs out through that edge (U-shaped slot)
+    assert re.search(r'^lid_cb_rim = 0\.8;', src, re.M)
+    seat = re.search(r'module lid_screw_seat\(p\) \{(.*?)\n\}', src, re.S).group(1)
+    assert 'lid_cb_rim' in seat
     # And the model checks the lid left under the head and the screw tips against the controller's carrier
     assert 'WARNING: under 0.7 mm of lid under a screw head' in src
     assert 'WARNING: a lid screw tip reaches the controller carrier' in src
