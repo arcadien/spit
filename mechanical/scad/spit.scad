@@ -459,6 +459,7 @@ pilot_depth = 9;              // from the lid face: covers M2.5 x 8 (6.4 mm enga
 screw_clear = 2.9;            // lid clearance hole for M2.5
 lid_cb = [5.4, 0.9];          // counterbore for the screw's 5 x 0.9 wafer head, flush with the lid's outer face
 lid_cb_chamfer = 0.3;         // 45 deg chamfer on its edge
+lid_cb_rim = 0.8;             // thinnest lid wall left round a counterbore; closer to an edge, it runs out through it
 lid_screw = 5.6;              // screw thread length under the head (M2.5 x 6)
 lid_boss_d = 7;
 
@@ -1035,6 +1036,14 @@ module lid_screw_seat(p) {
         translate([0, 0, wall - lid_cb[1] + eps]) cylinder(d = lid_cb[0], h = lid_cb[1] + eps);
         translate([0, 0, wall - lid_cb_chamfer + eps]) cylinder(d1 = lid_cb[0], d2 = lid_cb[0] + 2 * lid_cb_chamfer + 2 * eps, h = lid_cb_chamfer + eps);
     }
+    // near a lid edge the rim would be thinner than a line (not printed): a U-shaped slot out through that edge instead
+    r = lid_cb[0] / 2;
+    e = [wall + clr, col_w - wall - clr, wall + clr, H - wall - clr];   // lid edges: x low, x high, z low, z high
+    y0 = lid_y + wall - lid_cb[1];
+    if (p[0] - e[0] < r + lid_cb_rim) translate([e[0] - 1, y0, p[1] - r]) cube([p[0] - e[0] + 1, lid_cb[1] + eps, 2 * r]);
+    if (e[1] - p[0] < r + lid_cb_rim) translate([p[0], y0, p[1] - r]) cube([e[1] - p[0] + 1, lid_cb[1] + eps, 2 * r]);
+    if (p[1] - e[2] < r + lid_cb_rim) translate([p[0] - r, y0, e[2] - 1]) cube([2 * r, lid_cb[1] + eps, p[1] - e[2] + 1]);
+    if (e[3] - p[1] < r + lid_cb_rim) translate([p[0] - r, y0, p[1]]) cube([2 * r, lid_cb[1] + eps, e[3] - p[1] + 1]);
 }
 
 module lid(mid = false, sd_slot_on = false, spk = true) {
