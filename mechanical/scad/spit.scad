@@ -1287,6 +1287,10 @@ module spk_tabs() {
 }
 
 // ---------- small parts ----------
+module insert_part(z0, z1, speaker = false) { // the plugs of inserts() between z0 and z1
+    intersection() { inserts(speaker); translate([-1, -1, z0]) cube([col_w + 2, D + 2, z1 - z0]); }
+}
+
 module inserts(speaker = false) { // black flush plugs for the panel holes of a middle column (column-local placement)
     difference() {
         translate([0, eps, 0]) mid_panels(wall - 2 * eps, insert_clr);
@@ -1616,6 +1620,11 @@ else if (part == "print_splint") for (k = [0:3]) translate([k * (col_w - 2 * wal
 else if (part == "print_inserts") rotate([90, 0, 0]) inserts();
 else if (part == "s3_plugs" || part == "print_s3_plugs") s3_plugs(true);
 else if (part == "print_inserts_speaker") rotate([90, 0, 0]) inserts(true);
+// one black plug per STL (the CR-10 project holds them as separate objects): screen plug, lower plug (with the grille
+// on the speaker column)
+else if (part == "insert_screen" || part == "print_insert_screen") rotate([90, 0, 0]) insert_part(screen_panel_z[0] - 1, H);
+else if (part == "insert_low" || part == "print_insert_low") rotate([90, 0, 0]) insert_part(0, bottom_panel_z[1] + 1);
+else if (part == "insert_low_speaker" || part == "print_insert_low_speaker") rotate([90, 0, 0]) insert_part(0, bottom_panel_z[1] + 1, true);
 else if (part == "print_collar") for (k = [0:3 * len(pivot_z) - 1]) translate([k * (collar[0] + 3), 0, 0]) tube_collar(); // one per joint
 else if (part == "print_test_screen") rotate([90, 0, 0]) test_screen();
 else if (part == "print_test_level") test_level();

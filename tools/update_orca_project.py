@@ -34,6 +34,10 @@ NAME_TO_STL = {
     "cr10_leg_left": "spit_cr10_col0", "cr10_mid_left": "spit_cr10_col1", "cr10_mid_right": "spit_cr10_col2",
     "cr10_leg_right": "spit_cr10_col3", "cr10_lid_leg_left": "spit_cr10_lid_leg_sd", "cr10_lid_mid_left": "spit_cr10_lid_mid_left",
     "cr10_lid_mid_right": "spit_cr10_lid_mid", "cr10_lid_leg_right": "spit_cr10_lid_leg",
+    # black parts in the CR-10 project: each inserts STL split by Orca into its screen plug (_1) and its lower plug (_2)
+    "spit_inserts.stl_1": "spit_insert_screen", "spit_inserts.stl_2": "spit_insert_low",
+    "spit_inserts_speaker.stl_1": "spit_insert_screen", "spit_inserts_speaker.stl_2": "spit_insert_low_speaker",
+    "spit_s3_plugs.stl": "spit_s3_plugs",
 }
 
 
