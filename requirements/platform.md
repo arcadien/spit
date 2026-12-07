@@ -349,7 +349,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** The screen's glass sits in a pocket in the front wall, half the wall thick, the size of the glass plus clearance. The window through the remaining half matches the lit area measured on the screen (23.4 × 25.5, from 7.5 to 33 mm below the board's pin edge, centred across), so the panel's unlit border and its ribbon stay hidden. Two supports on the wall's inner face, above and below the glass and clear of the header pins, hold the board's front at the glass thickness left out of the pocket (≥ 1.2 mm for the pin solder joints).
+**Description:** The screen's glass sits in a pocket in the front wall, half the wall thick, the size of the glass plus clearance. The window through the remaining half matches the lit area measured on the screen (23.4 × 23.3, from 8.5 to 31.8 mm below the board's pin edge, centred across, on both screens), so the panel's unlit border and its ribbon stay hidden. Two supports on the wall's inner face, above and below the glass and clear of the header pins, hold the board's front at the glass thickness left out of the pocket (≥ 1.2 mm for the pin solder joints).
 
 ### PLAT-MECH-LIDSCREW-001
 
