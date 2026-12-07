@@ -200,7 +200,6 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
 
 
 @pytest.mark.req('PLAT-MECH-S3MOUNT-001')
-@pytest.mark.xfail(strict=True, reason='two thin supports until the PLAT-MECH-S3MOUNT-001 change')
 def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs(model):
     # Given the model
     src = source()

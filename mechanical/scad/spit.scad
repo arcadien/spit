@@ -164,8 +164,7 @@ s3_pin_base = 2.4;            // plastic spacer of the male headers soldered on 
 s3_sock = [5.08, 20.32];      // each 2 x 8 female header: width (x, from the board edge), length (z): two rows on each side
 d1_usb_cut = [11.6, 9];       // floor opening for the USB-C plug overmold (x, y); wider would cut into the foot recesses
 d1_usb_h = 3.2;               // USB-C receptacle height in front of the PCB (centres the opening on the plug)
-d1_usb_w = 8.94;              // USB-C receptacle width (x), centred on the board
-d1_usb_sup = [1, 3];          // front supports beside the receptacle: width (x), height from the bottom wall (z); 0.3 off it
+d1_usb_pad = [7, 4];          // front support against the receptacle's front face (8.94 wide): width (x), height from the bottom wall (z)
 // Optional text engraved in the floor next to the controller's USB-C. Was "SW OFF" while its VBUS was wired straight to
 // VSYS; the VBUS pin now only sees its own USB-C (3V3 comes from the TPS63020), so flashing works with the switch on or off.
 usb_mark = "";
@@ -771,7 +770,7 @@ module column(i) {
                 if (sound && i == speaker_col) sound_mount();
                 if (i == bb_col) board_slot(bb, amp_z0, gap = pcb_gap);
                 if (pir && i == pir_col) pir_mount();
-                if (i == 1) { d1_guides(); d1_usb_supports(); }
+                if (i == 1) { d1_guides(); d1_usb_support(); }
                 if (hub) hub_mount();
                 if (sensors && i == sensor_col) { board_slot(acc, acc_z0, bottom = true, gap = pcb_gap);
                     board_slot(mic, mic_z0, bottom = true, bottom_to = acc_z0 + acc[1] + 0.3 + rib); }
@@ -1094,7 +1093,7 @@ module d1_guides() {
     for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0]) {
         // behind the board only (its edges and solder joints stay free), 45 deg start 0.3 mm behind its back
         if (s > 0) guide_prism(s, d1_back_y + 0.3 + s, d1_hold_y, d1_z0, d1[1]);
-        // front rib at the top band only: at the bottom the board bears on d1_usb_supports (the RST button and the pin rows
+        // front rib at the top band only: at the bottom the board bears on d1_usb_support (the RST button and the pin rows
         // leave no room for a rib between them)
         for (z = [d1_holds[1]]) guide_prism(max(s, 0) + d1_groove_clr + d1_rib + d1_step(m, z), yf - 1.5, yf, z, d1_end);
     }
@@ -1182,11 +1181,11 @@ module s3_plugs(flat = false) {
         translate([d1_x - u[0] / 2, d1_usb_y - u[1] / 2, 0]) cube([u[0], u[1], plug_recess]);
     }
 }
-// two front supports beside the S3's USB-C receptacle, from the bottom wall: the board's front bears on them
-module d1_usb_supports() {
-    yf = d1_back_y - d1_pcb_t - 0.15;
-    for (s = [-1, 1]) translate([d1_x + s * (d1_usb_w / 2 + 0.3) - (s < 0 ? d1_usb_sup[0] : 0), wall - eps, wall - eps])
-        cube([d1_usb_sup[0], yf - wall + eps, d1_usb_sup[1] + eps]);
+// front support from the bottom wall against the S3's USB-C receptacle (its soldered metal shell, the sturdiest face of
+// the board): clear of the LED and the RST resistor beside it; the plug enters the receptacle from below, behind it
+module d1_usb_support() {
+    yf = d1_back_y - d1_pcb_t - d1_usb_h - 0.15;        // receptacle front face - play
+    translate([d1_x - d1_usb_pad[0] / 2, wall - eps, wall - eps]) cube([d1_usb_pad[0], yf - wall + eps, d1_usb_pad[1] + eps]);
 }
 // the controller column's two bottom lid posts: from the lid down to just behind the carrier, bearing on its corners
 module d1_low_posts() {
