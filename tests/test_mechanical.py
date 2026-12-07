@@ -224,16 +224,17 @@ def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs
 
 
 @pytest.mark.req('PLAT-MECH-SCREEN-001')
+@pytest.mark.xfail(strict=True, reason='window 23.4 x 25.5 until the PLAT-MECH-SCREEN-001 change')
 def test_plat_mech_screen_001_glass_half_sunk_window_on_lit_area(model):
     # Given the model
     src = source()
     # When it is evaluated
     _, warnings = model
     # Then the screen is the measured one: board 27.35 x 42.08, 3.28 thick, PCB 1.2, glass 26 x 26.25 at 7.2 from the
-    # pin edge, lit area 23.4 x 25.5 from 7.5 to 33 below the pin edge (centre 0.79 above the board centre)
+    # pin edge, lit area 23.4 x 23.3 from 8.5 to 31.8 below the pin edge (centre 0.89 above the board centre)
     for kv in (r'\["module", \[27\.35, 42\.08\]\]', r'\["thickness", 3\.28\]', r'\["pcb_t", 1\.2\]',
-               r'\["glass", \[26, 26\.25\]\]', r'\["glass_top", 7\.2\]', r'\["active", \[23\.4, 25\.5\]\]',
-               r'\["active_dz", 0\.79\]'):
+               r'\["glass", \[26, 26\.25\]\]', r'\["glass_top", 7\.2\]', r'\["active", \[23\.4, 23\.3\]\]',
+               r'\["active_dz", 0\.89\]'):
         assert re.search(kv, src), kv
     # And the glass sits in a pocket half the wall thick, the board on two supports leaving >= 1.2 mm for the joints
     assert re.search(r'^scr_pocket = wall / 2;', src, re.M) and 'module scr_supports' in src
