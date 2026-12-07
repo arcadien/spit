@@ -71,16 +71,16 @@ engrave_d = 0.6;
 //   standoffs    undef (held by the frame only) or [hole spacing x, hole spacing y, hole d, height]
 SCREENS = [
     ["lcd130cs", [
-        ["desc", "1.3in IPS 240x240 ST7789 SPI WITH CS (8 pins), board 27.35 x 42.08 measured: two screens share one SPI bus -> one controller can drive both. Glass 26 x 26.25, 7.2 below the pin edge (top), ribbon 4.3 below it; lit area 23.4 x 25.5 measured, 7.5 to 33 below the pin edge, centred across. Holes 2.5, 1.7 from the long edges, 4.7 / 1.5 from the top / bottom edges (frame only, no standoffs)"],
+        ["desc", "1.3in IPS 240x240 ST7789 SPI WITH CS (8 pins), board 27.35 x 42.08 measured: two screens share one SPI bus -> one controller can drive both. Glass 26 x 26.25, 7.2 below the pin edge (top), ribbon 4.3 below it; lit area 23.4 x 23.3, 8.5 to 31.8 below the pin edge, centred across. Holes 2.5, 1.7 from the long edges, 4.7 / 1.5 from the top / bottom edges (frame only, no standoffs)"],
         ["module", [27.35, 42.08]],
         ["thickness", 3.28],
         ["pcb_t", 1.2],
         ["glass", [26, 26.25]],
         ["glass_top", 7.2],         // glass top edge below the board's pin edge
         ["ribbon", 4.3],            // flat cable folding down under the glass, in front of the board
-        ["active", [23.4, 25.5]],
+        ["active", [23.4, 23.3]],
         ["active_r", 0],
-        ["active_dz", 0.79],        // lit area centre 0.79 above the board centre (7.5 / 33 below the pin edge)
+        ["active_dz", 0.89],        // lit area centre 0.89 above the board centre (8.5 / 31.8 below the pin edge)
         ["active_dx", 0],
         ["glass_panel", false],
         ["standoffs", undef]]],
