@@ -72,7 +72,7 @@ Everything that gets printed lives in `mechanical/`:
 | `mechanical/scad/spit.scad` | the model: every dimension is a named parameter at the top of the file | **you** |
 | `mechanical/stl/` | one STL per part, in print orientation; **not in git**: `make check-stl` before a print | `tools/build4.sh stl` |
 | `mechanical/3mf/spit.3mf` | **the Orca project** (plates arranged by hand, Ender 3) | Orca, then `tools/update_orca_project.py` |
-| `mechanical/3mf/spit_cr10.3mf` | the CR-10 Orca project (one-piece parts, and the black plugs: each `spit_inserts*.stl` split by Orca into its screen plug `_1` and its lower plug `_2`, refreshed from `spit_insert_screen` / `spit_insert_low` / `spit_insert_low_speaker`) | Orca, then `tools/update_orca_project.py` |
+| `mechanical/3mf/spit_cr10.3mf` | the CR-10 Orca project (one-piece parts, and the black plugs: each `spit_inserts*.stl` split by Orca into its screen plug `_1` and its lower plug `_2`, refreshed from `spit_insert_screen` / `spit_insert_low` / `spit_insert_low_speaker`; `spit_s3_plugs.stl` split into its two button plugs `_1`, `_2` and its USB-C plug `_3`, from `spit_s3_plug_btn` / `spit_s3_plug_usb`) | Orca, then `tools/update_orca_project.py` |
 | `mechanical/3mf/spit_plate*.3mf` | raw plates, starting point of a new Orca layout; **not in git** | `tools/build4.sh 3mf` |
 
 ### 1. Change the model

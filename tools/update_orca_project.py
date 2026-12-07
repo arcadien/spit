@@ -37,7 +37,8 @@ NAME_TO_STL = {
     # black parts in the CR-10 project: each inserts STL split by Orca into its screen plug (_1) and its lower plug (_2)
     "spit_inserts.stl_1": "spit_insert_screen", "spit_inserts.stl_2": "spit_insert_low",
     "spit_inserts_speaker.stl_1": "spit_insert_screen", "spit_inserts_speaker.stl_2": "spit_insert_low_speaker",
-    "spit_s3_plugs.stl": "spit_s3_plugs",
+    # the S3 plugs, split by Orca: two button plugs (_1, _2) and the USB-C plug (_3)
+    "spit_s3_plugs.stl_1": "spit_s3_plug_btn", "spit_s3_plugs.stl_2": "spit_s3_plug_btn", "spit_s3_plugs.stl_3": "spit_s3_plug_usb",
 }
 
 

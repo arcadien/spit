@@ -1167,6 +1167,7 @@ module d1_plug_seats() { // recesses on the outer faces: both button holes (side
     translate([d1_x - d1_usb_cut[0] / 2 - plug_margin, d1_usb_y - d1_usb_cut[1] / 2 - plug_margin, -eps])
         cube([d1_usb_cut[0] + 2 * plug_margin, d1_usb_cut[1] + 2 * plug_margin, plug_recess + eps]);
 }
+function s3_plug_btn_w() = d1_btn_hole()[1] + 2 * plug_margin - 2 * insert_clr;
 // the three plugs (black), in place (flat = false) or laid flat for printing (part s3_plugs)
 module s3_plugs(flat = false) {
     h = d1_btn_hole();
@@ -1637,6 +1638,9 @@ else if (part == "print_lid_leg_sd") translate([0, 0, D]) rotate([-90, 0, 0]) li
 else if (part == "print_splint") for (k = [0:3]) translate([k * (col_w - 2 * wall + 3), 0, 0]) splint(); // 4 splints
 else if (part == "print_inserts") rotate([90, 0, 0]) inserts();
 else if (part == "s3_plugs" || part == "print_s3_plugs") s3_plugs(true);
+// one plug per STL (the CR-10 project holds them as separate objects)
+else if (part == "s3_plug_btn" || part == "print_s3_plug_btn") intersection() { s3_plugs(true); cube([s3_plug_btn_w() + 0.1, 50, 5]); }
+else if (part == "s3_plug_usb" || part == "print_s3_plug_usb") intersection() { s3_plugs(true); translate([2 * (s3_plug_btn_w() + 3) - 0.1, 0, 0]) cube([50, 50, 5]); }
 else if (part == "print_inserts_speaker") rotate([90, 0, 0]) inserts(true);
 // one black plug per STL (the CR-10 project holds them as separate objects): screen plug, lower plug (with the grille
 // on the speaker column)
