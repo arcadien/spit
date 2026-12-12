@@ -1,12 +1,12 @@
-# Branch `mech-s3-n16r8` — controller swap to an ESP32-S3 N16R8 board
+# Branch `mech-s3-n16r8` — controller swap to an ESP32-S3 N32R16V board
 
 ## Goal
 
-Replace the LOLIN S3 Mini (ESP32-S3FH4R2: 4 MB flash, 2 MB quad PSRAM) by a **Waveshare ESP32-S3-DEV-KIT-N16R8**
-(ESP32-S3-WROOM-1-N16R8: 16 MB quad flash, 8 MB octal PSRAM), so that the robot can run offline English speech
+Replace the LOLIN S3 Mini (ESP32-S3FH4R2: 4 MB flash, 2 MB quad PSRAM) by a **Waveshare ESP32-S3-DEV-KIT-N32R16V**
+(ESP32-S3-WROOM-2-N32R16V: 32 MB octal flash, 16 MB octal PSRAM, both at 1.8 V), so that the robot can run offline English speech
 recognition and speech synthesis on the controller, and load behaviour plugins from the microSD card.
-The board stays removable (female headers) so that a later ESP32-S3-WROOM-2-N32R16V board (32 MB flash, 16 MB PSRAM)
-can replace it with the same footprint and pin plan.
+The board stays removable (female headers): the N16R8 version of the same board remains a fallback with the same pin plan.
+The branch name dates from the first choice (N16R8).
 
 ## State
 
@@ -15,24 +15,28 @@ still changing (S3 mount in `mechanical/scad/spit.scad`, PLAT-MECH-S3MOUNT-001, 
 Orca projects). Resume **after `mech-pivot-bore` is merged**: rebase this branch on `main`, then follow the steps
 below in RBD order. Nothing here is validated yet: each requirement below is a draft to review with the user.
 
-## Decisions taken with the user (2026-12-10)
+## Decisions taken with the user (2026-12-10 to 2026-12-12)
 
-- Board: Waveshare ESP32-S3-DEV-KIT-N16R8 (the shop photo says N8R8, the board bought is N16R8). Rejected: the
+- Board: **N32R16 version ordered** (user, 2026-12-12; replaces the N16R8 first chosen). Check the marking of the
+  module on arrival: the shop photo shows an N8R8. Rejected: the
   ESP32-S3-DevKitC-1 clone (28.2 wide, does not fit the 27.2 inner width of a column).
 - Speech: **English only** (no on-device French model exists). Candidate stacks: Lokutor Ito (TTS) + Oído (STT),
-  or Babytalk (Citrinet STT + sanoTTS). Both need 16 MB flash and an octal-PSRAM board; firmware choice open.
+  or Babytalk (Citrinet STT + sanoTTS). Both ask for 16 MB flash and 8 MB PSRAM, and were
+  measured on quad-flash boards: their firmware has to be rebuilt for octal flash (to try on the board). Choice open.
 - Plugins: behaviour plugins loaded from the microSD card without reflashing. Preferred approach: native firmware
   (ESP-IDF) for voice, screens and power, with an embedded interpreter (MicroPython or Berry) running
   `/plugins/*` from the card through a small API (say, listen, screen, sensors, motion events).
 - Mount: the board stays **removable on female headers** on a support perfboard (same principle as the S3 carrier),
-  to allow the later N32R16V swap.
+  so that it can be replaced.
 - Buttons (BOOT, RESET): reached **through a widened USB-C window in the bottom wall**, on both sides of the
   receptacle (no separate side holes any more).
 
-## Board data (Waveshare drawing `references/ESP32-S3-DEV-KIT-N8R8.pdf`, WROOM-1 datasheet v1.2)
+## Board data (Waveshare drawing `references/ESP32-S3-DEV-KIT-N8R8.pdf`, WROOM-2 datasheet v1.7)
 
 Reference files are untracked in the main working copy (`references/`): Waveshare drawing PDF, board photos
-(`esp32-wroom-1.avif`), WROOM-1 datasheet. Decide whether to commit them (the datasheet is Espressif's) or link them.
+(`esp32-wroom-1.avif`), WROOM-1 datasheet. The WROOM-2 one is at
+https://documentation.espressif.com/esp32-s3-wroom-2_datasheet_en.pdf. The drawing is the N8R8 board's: that the N32R16V
+board has the same outline and pinout is assumed, to check on arrival. Decide whether to commit them (the datasheet is Espressif's) or link them.
 
 | Item | Value | Source |
 |---|---|---|
@@ -42,10 +46,11 @@ Reference files are untracked in the main working copy (`references/`): Waveshar
 | USB-C | one receptacle, centred on the short edge (native USB + UART through an on-board hub) | drawing, photo |
 | Header pins | 8.5 long, on the side opposite the components | drawing |
 | Module | 18 × 25.5 × 3.1, PCB antenna at the far end (inside the 63.3 outline) | datasheet |
-| Octal PSRAM pins | GPIO 35, 36, 37 reserved; GPIO 26–34 not on the module | datasheet |
+| Unavailable pins | module pins 28–30 (GPIO 35, 36, 37 on the WROOM-1) are NC; GPIO 26–34 not on the module | datasheet |
+| GPIO 47, 48 | **1.8 V** logic (VDD_SPI domain) | datasheet |
+| Flash | octal, up to 120 MHz, no auto-suspend | datasheet |
 | Deep sleep | 8 µA (7 µA with RTC peripherals off); PSRAM unpowered in deep sleep | datasheet |
-| Active, 240 MHz, no RF | 66–92 mA dual core | datasheet |
-| Ambient temperature | −40 … 65 °C for the R8 variants (85 °C without octal PSRAM) | datasheet |
+| Ambient temperature | −40 … 65 °C (85 °C with the PSRAM ECC on, which takes 1/16 of it) | datasheet |
 
 To measure on the board in hand → `hardware/measurements.md`: component height (USB-C, module), header spacer height,
 button axis from the USB edge, button cap height, pin-row spacing, sleep current after removing the LEDs.
@@ -60,10 +65,10 @@ button axis from the USB edge, button cap height, pin-row spacing, sleep current
 - Support perfboard ~63 × ≤ 26.8 with two 1 × 22 female headers (or cut 1 × 40 strips); it carries what the S3
   carrier carries now (C1, Q4, R24, R12 / R19, C6, C8, series resistors).
 
-## Pin plan (common to WROOM-1 N16R8 and WROOM-2 N32R16V)
+## Pin plan (WROOM-2 N32R16V, also valid on the WROOM-1 N16R8)
 
-- Nothing on GPIO 26–37 (flash / octal PSRAM) and nothing on **GPIO 47–48** (VDD_SPI domain: 1.8 V logic on the
-  "V" modules; GPIO48 also drives the board's RGB LED).
+- Nothing on GPIO 26–37 (flash / octal PSRAM) and nothing on **GPIO 47–48** (1.8 V logic: a 3.3 V
+  signal must not reach them; which of them drives the board's RGB LED is to check).
 - Move the five signals now on 33–37: SD_CLK (33), SD_CMD (34), SD_D0 (35), SD_EN (36), VSENSE (37) → **GPIO 39, 40,
   41, 42** (JTAG pins, debug goes through native USB on 19 / 20) **+ 43 or 44** (UART0; the console moves to native
   USB, to check through the board's hub).
@@ -74,7 +79,7 @@ button axis from the USB edge, button cap height, pin-row spacing, sleep current
 
 - Feed 3V3 to the board's 3V3 pin as now (TPS63020 → P1 → board). The board's 5 V → 3.3 V regulator is then
   back-fed: check its reverse leakage.
-- Remove the power LED and the RGB LED (WS2812 on GPIO48, ~0.6–1 mA idle) before measuring sleep current.
+- Remove the power LED and the RGB LED (~0.6–1 mA idle if it is a WS2812, to check) before measuring sleep current.
 - Check the USB hub / UART chip is powered from VBUS only (off on battery).
 - Dual-core load: Lokutor reports a 3.3 V supply collapse on a DevKitC under dense dual-core load. Bench: 3V3 at the
   board under full dual-core load + Wi-Fi TX (C1 220 µF close to the 3V3 pin, ~35 cm from the TPS63020).
