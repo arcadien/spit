@@ -173,6 +173,16 @@
 
 **Description:** The pre-commit hook runs only checks lasting seconds: model evaluation without export (every model WARNING), board / wiring / harness documents, ERC when the schematic changed. The pre-push hook runs the slow checks: STL export with bed fit (Ender 3 halves, CR-10 one-piece) and renders; it also refreshes the meshes of the Orca projects (`mechanical/3mf/spit.3mf`, `spit_cr10.3mf`) from the STLs when they changed, keeping plates, positions and settings; it refuses the push when a check fails or rewrites a tracked file. A CI job on every push and pull request to main runs the model, STL, ERC and docs checks with the pinned OpenSCAD, and main's branch protection requires it. `make hook` installs the pre-commit, commit-msg and pre-push hooks; when the RBD plugin is installed, the commit-msg hook also runs its plan file gate, which refuses a commit touching a plan file (`.rbd/plan-files.yml`) without an accepted prefix. The pre-commit takes ≤ 30 s when `spit.scad` changed. A model WARNING blocks the commit; a part off its bed blocks the push and fails CI; a push whose STLs differ from the meshes of an Orca project is refused, with the project rewritten to match, while up-to-date meshes leave the projects byte-identical; a pull request with a failing CI job cannot be merged.
 
+### TECH-AUDIO-SHUTDOWN-001
+
+**Title:** The amplifier is shut down whenever no sound plays and in deep sleep
+
+**Status:** validated
+
+**Dependencies:** [TECH-POWER-BACKFEED-001](technical.md#tech-power-backfeed-001)
+
+**Description:** The audio amplifier has a hardware shutdown input driven by the controller. The firmware keeps it shut down from reset, in deep sleep and whenever no sound has played for 2 s; it is enabled only to play. The enable line runs from the controller to the amplifier through a series resistor and is pulled down, so the amplifier stays off before the firmware drives it. With the line low, the amplifier draws ≤ 10 µA (~4 µA of it is the breakout's 1 MΩ SD pull-up flowing into R18) ([power_budget.md](../hardware/power_budget.md), amplifier row).
+
 ### TECH-HARNESS-BOARDS-001
 
 **Title:** Hand-wired boards laid out for the fewest assembly operations

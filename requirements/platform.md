@@ -85,7 +85,7 @@ derives_from: [FUNC-POWER-PATH-001](functional.md#func-power-path-001)
 
 derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
-**Description:** SW1, a mini slide switch in the floor of the left leg, sits after the power-path merge (VPATH) and before VSYS. Its contacts are rated ≥ 1 A. Its temperature rise is ≤ 10 °C after 10 min at 1 A. SW1 is rated 3 A 125 V (marking, see [measurements.md](../hardware/measurements.md)); pending: the temperature-rise bench check.
+**Description:** SW1, a mini slide switch in the floor of the left leg, sits after the power-path merge (VPATH) and before VSYS. Its contacts are rated ≥ 2 A (the 4 Ω speaker's peaks reach ~1 A on VSYS on top of the ~0.3 A of the rest). Its temperature rise is ≤ 10 °C after 10 min at 2 A. SW1 is rated 3 A 125 V (marking, see [measurements.md](../hardware/measurements.md)); pending: the temperature-rise bench check.
 
 ### PLAT-POWER-REG-001
 
@@ -386,3 +386,27 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** The decorative lines on a column's front and sides stop 2 mm below its top face: no line runs out through the top edge, the top stays a smooth, unbroken surface.
+
+### PLAT-AUDIO-AMP-001
+
+**Title:** MAX98357A clone breakout, screw terminal left off, speaker wires soldered
+
+**Status:** validated
+
+**Dependencies:** [PLAT-POWER-DIST-001](platform.md#plat-power-dist-001)
+
+derives_from: [TECH-AUDIO-SHUTDOWN-001](technical.md#tech-audio-shutdown-001)
+
+**Description:** The amplifier is a MAX98357A breakout with the Adafruit pinout (LRC, BCLK, DIN, GAIN, SD, GND, Vin), 17.7 along its header × 18.8 measured, in the `amp` slot of the right middle column, header row at the top. GAIN stays unconnected (default gain); the speaker screw terminal is not fitted and the speaker's grey 26 AWG pair is soldered to the OUT+ / OUT− pads. The schematic, the boards and the AMP_SD circuit are unchanged. At boot the shutdown pin stays below 0.1 V.
+
+### PLAT-MECH-SPEAKER-001
+
+**Title:** 4 Ω 25.3 × 13.8 × 7.2 speaker glued behind the lower black panel of column 2
+
+**Status:** validated
+
+**Dependencies:** [PLAT-AUDIO-AMP-001](platform.md#plat-audio-amp-001)
+
+derives_from: [FUNC-AUDIO-SPEAK-001](functional.md#func-audio-speak-001)
+
+**Description:** The rectangular speaker (4 Ω, 2 W, 25.27 × 13.80 × 7.15 measured) stands in the right middle column, membrane forward behind the lower black panel, long axis vertical, centred across the column and just under the splint, which hides the panel's top 10 mm (its membrane faces the open part of the panel). Its membrane is flush with its front face and its long edges have no rim, so nothing bears on them or on the membrane: it rests on 1.5 mm pads under its two short-end mounting tabs (2 mm thick), and the window in front of it clears the whole membrane, leaving it room to move. Side rails along its long sides and a stop under it locate it; the stop has a notch for the 2.9 mm wide nub in the middle of the lower short edge (3.3 wide, 2 deep, whatever the nub stands out, ~1 from a photo), the upper nub stays free under the splint; the four Ø2 corner holes are not used (printed pins that thin are not reliable), and it is held by glue only: hot glue on both short-end tabs and a continuous bead along the long sides, which also seals the front from the back (never cyanoacrylate near the membrane). Nothing on the lid touches it. Replacing it means peeling the hot glue (a drop of isopropyl alcohol releases it), nothing is unsoldered; the closed column is its back volume (no hole behind the speaker). The grille slots of the black plug cover the membrane. The speaker is clear of the column walls, the controller lug, the lid screw rows and the amplifier slot, and does not rattle when the robot is shaken by hand.

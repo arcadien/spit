@@ -21,15 +21,19 @@ CR-10 project at 0.16 mm layers: the bore values hold for that layer height only
 **Open questions:**
 - Q3: a PLA carbon-fibre trial print seems to hold the drawn bores (unlike PLA Silk): which part, measured values?
   The clearances are per filament and layer height.
+- Blocked before merge by AU1 (volume cap, [PERF-AUDIO-PEAK-001](requirements/performance.md#perf-audio-peak-001), came
+  with `mech-audio`).
 - Blocked before merge by E-M12 (a full column printed with 8.00 / 8.02).
 
 **To do on this branch:**
 - Orca projects: `mech-hub-ribs` (#31) took this branch's 3MFs. Whichever merges second: keep that branch's 3MF
   settings, then let the pre-push refresh the meshes (`make check-stl` then `make check-meshes`).
 
-**Merged in:** main (#32, #34, #35, #36) and `mech-hub-ribs` (#31, not yet on main).
+**Merged in:** main (#32, #34, #35, #36), `mech-hub-ribs` (#31, not yet on main) and `mech-audio` (2026-12-15, never had a
+PR: measured 4 Ω speaker and amplifier housings, speaker tabs gone from the middle lids, SW1 asked ≥ 2 A; its older
+screwed-switch requirement was dropped, the seated pocket of PLAT-MECH-SWITCH-001 replaced it).
 
 **Next step:** print a full column (right middle one with its lid: independent of the controller board; also checks the
-rounded floor edges) with 8.00 / 8.02 (a `pivot_test` piece prints tighter than a column: 8.00 / 8.02 is fine there after a light pass of an 8 mm drill): glued bore tight (sanded at
+rounded floor edges and the speaker / amplifier housings) with 8.00 / 8.02 (a `pivot_test` piece prints tighter than a column: 8.00 / 8.02 is fine there after a light pass of an 8 mm drill): glued bore tight (sanded at
 most), turning bore turns with micro play. Fold the result, remove E-M12, open the PR (base `audit-2026-11-24`), and
 print a middle lid for the S3 tabs and #31's ribs.
