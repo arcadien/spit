@@ -12,6 +12,8 @@ history moved to `reviews/print-feedback.md`; measurements.md and E-M12 updated.
 of wall around the bore). [TECH-MECH-PRINT-001](requirements/technical.md#tech-mech-print-001): pivot blocks and
 battery supports print 100 % filled (`tools/solid_zones.py`, run by the meshes stage).
 [PLAT-MECH-S3TAB-001](requirements/platform.md#plat-mech-s3tab-001): the four S3 lid tabs 3.3 x 2.5 mm.
+[PLAT-MECH-FEET-001](requirements/platform.md#plat-mech-feet-001): front and back floor edges rounded 2 mm deep for the
+anti-slip silicone (2026-12-14), not printed yet.
 CR-10 project at 0.16 mm layers: the bore values hold for that layer height only.
 
 **Findings:** the audit branch's renders and schematic / harness PDFs were stale: `make check` regenerated them.
@@ -27,6 +29,7 @@ CR-10 project at 0.16 mm layers: the bore values hold for that layer height only
 
 **Merged in:** main (#32, #34, #35, #36) and `mech-hub-ribs` (#31, not yet on main).
 
-**Next step:** print a full column with 8.00 / 8.02 (a `pivot_test` piece prints tighter than a column: 8.00 / 8.02 is fine there after a light pass of an 8 mm drill): glued bore tight (sanded at
+**Next step:** print a full column (right middle one with its lid: independent of the controller board; also checks the
+rounded floor edges) with 8.00 / 8.02 (a `pivot_test` piece prints tighter than a column: 8.00 / 8.02 is fine there after a light pass of an 8 mm drill): glued bore tight (sanded at
 most), turning bore turns with micro play. Fold the result, remove E-M12, open the PR (base `audit-2026-11-24`), and
 print a middle lid for the S3 tabs and #31's ribs.
