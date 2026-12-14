@@ -193,10 +193,11 @@ crisp fine lines / braille / text, hides layer lines), **matte black PLA** for t
 
 ## Feet and stability
 
-- **Feet**: flat column floors; a dab of liquid silicone on each floor corner keeps SPIT from sliding.
-- **Stability** (echoed by the model): ~400 g, centre of gravity ~112 mm high → standing straight, SPIT tips over past
-  only **~8°** front/back (31 mm deep base). Display it in the **walking pose** (legs swung 10–15°) or keep the
-  detents firm; the silicone corners help against sliding, not tipping.
+- **Feet**: flat column floors, front and back edges rounded (2 mm deep): paint a thin band of liquid silicone on both
+  rounded edges of each column, it keeps SPIT from sliding at any leg angle.
+- **Stability** (echoed by the model): ~400 g, centre of gravity ~110 mm high → standing straight, SPIT tips over past
+  only **~7°** front/back (31 mm deep base, 27 mm flat). Display it in the **walking pose** (legs swung 10–15°) or keep the
+  detents firm; the silicone bands help against sliding, not tipping.
 
 ## Bring-up
 

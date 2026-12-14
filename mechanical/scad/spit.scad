@@ -24,6 +24,9 @@ col_mid = [false, true, true, false];
 
 /* [Shell] */
 wall = 1.6;
+floor_edge = 2;                // rounding of the front and back floor edges (anti-slip silicone band): depth (y)
+floor_edge_a = 45;             // its angle to the floor where it meets the face = overhang when printed front face down
+floor_edge_r = floor_edge / sin(floor_edge_a);
 clr = 0.2;                    // lid clearance
 
 /* [Decor, from a film still (heights measured from the BOTTOM)] */
@@ -162,14 +165,14 @@ s3_carrier_t = 1.5;           // carrier perfboard thickness (measured) (pads on
 s3_sock_h = 8.4;              // female header body height (2 x 8, measured)
 s3_pin_base = 2.4;            // plastic spacer of the male headers soldered on the S3 (measured; pins 3.1 / 5.6)
 s3_sock = [5.08, 20.32];      // each 2 x 8 female header: width (x, from the board edge), length (z): two rows on each side
-d1_usb_cut = [11.6, 9];       // floor opening for the USB-C plug overmold (x, y); wider would cut into the foot recesses
+d1_usb_cut = [11.6, 9];       // floor opening for the USB-C plug overmold (x, y); keep its plug recess behind floor_edge
 d1_usb_h = 3.2;               // USB-C receptacle height in front of the PCB (centres the opening on the plug)
 d1_usb_pad = [7, 4];          // front support against the receptacle's front face (8.94 wide): width (x), height from the bottom wall (z)
 // Optional text engraved in the floor next to the controller's USB-C. Was "SW OFF" while its VBUS was wired straight to
 // VSYS; the VBUS pin now only sees its own USB-C (3V3 comes from the TPS63020), so flashing works with the switch on or off.
 usb_mark = "";
 usb_mark_h = 3.5;             // letter height
-usb_mark_y = 12.5;            // centre of the text (y), between the front foot recesses and the USB-C opening
+usb_mark_y = 12.5;            // centre of the text (y)
 // Spare breakout slot on the inner front wall just above the splint (like the amplifier in the other middle column).
 // Free (the 3.3 V buck-boost ended up flat in the power leg, see `buck`). Kept empty for later.
 bb = [13.4, 18, 1.6];         // slot size: width (x), length (z), PCB thickness
@@ -751,6 +754,14 @@ module pivot_cut(i) {
 }
 
 // ---------- column ----------
+module floor_edge_cut() { // front and back floor edges rounded, arc tangent to the floor
+    for (back = [false, true]) translate([-1, 0, 0]) rotate([90, 0, 90]) linear_extrude(col_w + 2)
+        polygon([for (p = concat([[-1, -1], [floor_edge, -1]],
+                                 [for (k = [0:16]) let(a = floor_edge_a * k / 16)
+                                     [floor_edge - floor_edge_r * sin(a), floor_edge_r * (1 - cos(a))]],
+                                 [[-1, floor_edge_r * (1 - cos(floor_edge_a)) + tan(floor_edge_a)]]))
+                    [back ? D - p[0] : p[0], p[1]]]);
+}
 module column(i) {
     mid = col_mid[i];
     difference() {
@@ -790,6 +801,7 @@ module column(i) {
         }
         for (p = lid_bosses(mid)) translate([p[0], lid_y - pilot_depth, p[1]]) rotate([-90, 0, 0]) cylinder(d = pilot_d, h = pilot_depth + eps, $fn = 16);
         pivot_cut(i);
+        floor_edge_cut();
         if (mid) {
             mid_lines_cut();
             mid_panels();
@@ -1816,7 +1828,7 @@ let(shell = (2 * (col_w + D) * wall * H + 2 * col_w * D * wall) * pla_density,
     m = 4 * m_col + cells,
     zc = (4 * m_col * H / 2 + cells * (bat_z0 + bat[1] / 2)) / m)
     echo(str("stability: ~", round(m), " g, centre of gravity ~", round(zc), " mm high -> tips over past ~",
-             round(atan((D / 2) / zc)), " deg front/back when standing straight (walking pose is much steadier)"));
+             round(atan((D / 2 - floor_edge) / (zc - floor_edge_r))), " deg front/back when standing straight (walking pose is much steadier)"));
 for (i = [0:3]) let(L = max(seam_z[i], H - seam_z[i])) if (L > 200)
     echo(str("WARNING: column ", i, " half is ", L, " mm long"));
 if (battery && bat_top_shelf_z + 1 > leg_rows[1] - lid_boss_d / 2)

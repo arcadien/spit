@@ -147,7 +147,6 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
 
 
 @pytest.mark.req('PLAT-MECH-FEET-001')
-@pytest.mark.xfail(strict=True, reason='sharp floor edges until the PLAT-MECH-FEET-001 change')
 def test_plat_mech_feet_001_flat_column_floors_rounded_edges(model):
     # Given the model
     src = source()
