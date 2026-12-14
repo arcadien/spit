@@ -293,7 +293,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 ### PLAT-MECH-FEET-001
 
-**Title:** Flat column floors, no rubber-foot recesses
+**Title:** Column floors flat, front and back edges rounded for the anti-slip silicone
 
 **Status:** validated
 
@@ -301,7 +301,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: none
 
-**Description:** The underside of every column floor is flat: no recess for stick-on rubber feet and no pad behind one. Grip comes from liquid silicone applied by hand on the floor corners, not modelled.
+**Description:** The underside of every column floor is flat between its front and back edges: no recess for stick-on rubber feet and no pad behind one. Both edges are rounded over the full width of the column, tangent to the floor, so that a tilted leg rests on a curved band rather than on a sharp edge. The rounding stays within 45° of overhang and prints without support. Grip comes from liquid silicone applied by hand on these two bands, not modelled.
 
 ### PLAT-MECH-HUBRIB-001
 

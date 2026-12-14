@@ -147,7 +147,8 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
 
 
 @pytest.mark.req('PLAT-MECH-FEET-001')
-def test_plat_mech_feet_001_flat_column_floors(model):
+@pytest.mark.xfail(strict=True, reason='sharp floor edges until the PLAT-MECH-FEET-001 change')
+def test_plat_mech_feet_001_flat_column_floors_rounded_edges(model):
     # Given the model
     src = source()
     # When it is evaluated
@@ -155,6 +156,15 @@ def test_plat_mech_feet_001_flat_column_floors(model):
     # Then no column floor has a rubber-foot recess or a pad behind one
     for name in ('feet', 'foot_d', 'foot_h', 'foot_inset', 'foot_pos', 'foot_pad'):
         assert not re.search(rf'\b{name}\b', src), name
+    # And every column (middle or leg) has its front and back floor edges rounded over its full width
+    column = re.search(r'module column\(i\) \{(.*?)\n\}', src, re.S).group(1)
+    assert re.search(r'^        floor_edge_cut\(\);', column, re.M)
+    cut = re.search(r'module floor_edge_cut\(\)(.*?)\n\}', src, re.S).group(1)
+    assert 'linear_extrude(col_w + 2)' in cut and 'D - p[0]' in cut
+    # And the arc is tangent to the floor and ends at 45 degrees at most on the face
+    assert re.search(r'^floor_edge = 2;', src, re.M)
+    assert float(re.search(r'^floor_edge_a = ([\d.]+);', src, re.M).group(1)) <= 45
+    assert re.search(r'^floor_edge_r = floor_edge / sin\(floor_edge_a\);', src, re.M)
     # And the model is clean
     assert warnings == []
 
