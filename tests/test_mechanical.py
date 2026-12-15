@@ -296,6 +296,17 @@ def test_plat_mech_michole_001_sound_hole_2_mm(model):
     assert model[1] == []
 
 
+@pytest.mark.req('PLAT-MECH-BMEHOLE-001')
+@pytest.mark.xfail(strict=True, reason='vent 1.5 mm until the PLAT-MECH-BMEHOLE-001 change')
+def test_plat_mech_bmehole_001_weather_vent_2_mm(model):
+    # Given the model
+    src = source()
+    # Then the weather sensor's vent is 2 mm across
+    assert re.search(r'^bme_hole_d = 2;', src, re.M)
+    # And the model is clean
+    assert model[1] == []
+
+
 @pytest.mark.req('PLAT-MECH-LINES-001')
 def test_plat_mech_lines_001_lines_stop_below_the_top(model):
     # Given the model

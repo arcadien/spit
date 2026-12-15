@@ -387,6 +387,18 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** The microphone's sound hole through the front wall is 2 mm across (the front face prints on the bed: a 1 mm hole closes up), centred on the microphone's port.
 
+### PLAT-MECH-BMEHOLE-001
+
+**Title:** Weather sensor vent open after printing
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The weather sensor's vent through the front wall of the right leg is 2 mm across (the front face prints on the bed: a smaller hole closes up), centred on the sensor.
+
 ### PLAT-MECH-LINES-001
 
 **Title:** Column tops smooth
