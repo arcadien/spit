@@ -400,6 +400,7 @@ pivot_block_z0 = pivot_z[0] - pivot_boss_d / 2 - pivot_boss_down;   // solid blo
 pivot_block_y1 = D / 2 + pivot_boss_d / 2 + pivot_boss_back;        // and back face (front: the front wall); read by tools/solid_zones.py
 pivot_ring_d = 16;            // bearing ring on the turning side, thickness = gap
 collar = [13, 2];             // retaining collar glued on the tube inside the turning column (OD, thickness; 2 leaves room for the motion sensor)
+collar_clr = 0.32;            // collar bore over tube_od (printed flat: a vertical hole): calibrated per printer / filament, hardware/measurements.md
 tube_over = 0.5;              // tube end past the collar
 pivot_test_below = 8;         // trial piece pivot_test<i>: the column top from this far below its pivot bosses (E-M11)
 detent_r = 6.5;
@@ -1331,7 +1332,7 @@ module inserts(speaker = false) { // black flush plugs for the panel holes of a 
 }
 
 module tube_collar() {
-    difference() { cylinder(d = collar[0], h = collar[1]); translate([0, 0, -eps]) cylinder(d = tube_od + tube_glue_clr, h = collar[1] + 2 * eps); }
+    difference() { cylinder(d = collar[0], h = collar[1]); translate([0, 0, -eps]) cylinder(d = tube_od + collar_clr, h = collar[1] + 2 * eps); }
 }
 
 module test_screen() { // front wall of a middle column around the screen

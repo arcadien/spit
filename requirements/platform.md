@@ -267,6 +267,18 @@ derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
 **Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.00 (tight: sanded to fit, no play), turning side 8.02 (turning force and side play within [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)); see [measurements.md](../hardware/measurements.md). Each pivot bore sits in a solid block from the front wall to 2.5 mm behind its Ø14 boss, from 3 mm below the boss up into the column top wall: ≥ 3.5 mm of wall around the bore, including at the teardrop point, so the tube pushing across the layers does not split them. Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. The bore clearance alone would let the column tilt ~1° on the tube (~4 mm at the foot); the tilt is taken out by the retaining collar, glued on the tube against the inner face of the turning boss with a 0.1 mm paper shim, removed once cured: the boss is then held between the collar and the bearing ring with ≤ 0.1 mm axial play.
 
+### PLAT-MECH-COLLAR-001
+
+**Title:** Each joint is held together by a collar glued on its tube, its bore sized for the print process
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
+
+**Description:** Each joint is held together axially by a printed collar glued on the tube inside the turning column, against its boss: the turning column cannot slide off the tube, and still turns. The collar bore is its own dimension, sized for the print process used (printer, filament, print orientation), not derived from the pivot bores: the collar goes on the tube by hand up to the boss, without play that would let it tilt. The calibrated value and its measurements are recorded in [measurements.md](../hardware/measurements.md).
+
 ### PLAT-MECH-SDSLOT-001
 
 **Title:** microSD breakout held sideways by its grooves, 0.5 mm per side

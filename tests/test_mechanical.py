@@ -9,7 +9,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad')
-VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end', 'd1_tab_w')
+VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end', 'd1_tab_w', 'collar_clr')
 
 
 @pytest.fixture(scope='session')
@@ -59,6 +59,18 @@ def test_plat_mech_pivot_001_teardrop_bores_glued_8_00_turning_8_02(model):
     # And at least 3.5 mm of wall at the teardrop point (point at r * sqrt 2 from the bore centre, towards the block back)
     r = (values['tube_od'] + values['tube_run_clr']) / 2
     assert values['pivot_block_y1'] - values['D'] / 2 - r * 2 ** 0.5 >= 3.5
+    # And the model is clean
+    assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-COLLAR-001')
+def test_plat_mech_collar_001_collar_bore_is_its_own_parameter(model):
+    # Given the evaluated model
+    values, warnings = model
+    # Then the collar bore has its own clearance (calibrated per print process), not the glued pivot one
+    assert values['collar_clr'] > 0
+    body = re.search(r'module tube_collar\(\) \{(.*?)\n\}', source(), re.S).group(1)
+    assert 'tube_od + collar_clr' in body and 'tube_glue_clr' not in body
     # And the model is clean
     assert warnings == []
 

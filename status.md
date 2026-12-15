@@ -29,8 +29,9 @@ CR-10 project at 0.16 mm layers: the bore values hold for that layer height only
 - Orca projects: `mech-hub-ribs` (#31) took this branch's 3MFs. Whichever merges second: keep that branch's 3MF
   settings, then let the pre-push refresh the meshes (`make check-stl` then `make check-meshes`).
 
-**Merged in:** main (#32, #34, #35, #36), `mech-hub-ribs` (#31, not yet on main) and `mech-audio` (2026-12-15, never had a
-PR: measured 4 Ω speaker and amplifier housings, speaker tabs gone from the middle lids, SW1 asked ≥ 2 A; its older
+**Merged in:** main (#32, #34, #35, #36), `mech-hub-ribs` (#31, not yet on main) and `mech-audio` and `mech-collar-bore` (2026-12-15, neither had a
+PR: measured 4 Ω speaker and amplifier housings, speaker tabs gone from the middle lids, SW1 asked ≥ 2 A; the collar keeps its own bore
+(PLAT-MECH-COLLAR-001, ported by hand: that branch predates the SPIT rename); mech-audio's older
 screwed-switch requirement was dropped, the seated pocket of PLAT-MECH-SWITCH-001 replaced it).
 
 **Next step:** print a full column (right middle one with its lid: independent of the controller board; also checks the
