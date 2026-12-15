@@ -820,7 +820,7 @@ module column(i) {
             if (i == 1) d1_btn_windows();
             scr_wall_pockets();
             // USB-C plug of the controller through the floor
-            translate([d1_x - d1_usb_cut[0] / 2, d1_usb_y - d1_usb_cut[1] / 2, -eps])
+            if (i == 1) translate([d1_x - d1_usb_cut[0] / 2, d1_usb_y - d1_usb_cut[1] / 2, -eps])
                 cube([d1_usb_cut[0], d1_usb_cut[1], wall + 2 * eps]);
             if (i == 1) d1_plug_seats();
             // optional text engraved under the floor, mirrored so that it reads correctly from below
@@ -1212,7 +1212,7 @@ module d1_low_posts() {
 module sound_mount() {
     x0 = col_w / 2 - spk[0] / 2;
     // pads in front of the short-end tabs, and the stop under the speaker, notched for its nub
-    for (z = [spk_z0, spk_z0 + spk[2] - spk_pad]) translate([x0, wall - eps, z]) cube([spk[0], spk_front_y - wall + eps, spk_pad]);
+    translate([x0, wall - eps, spk_z0]) cube([spk[0], spk_front_y - wall + eps, spk_pad]); // on the wall, below the panel hole
     difference() {
         translate([x0, wall - eps, spk_z0 - spk_nub[1] - 1]) cube([spk[0], spk_front_y + 3 - wall + eps, spk_nub[1] + 1]);
         translate([col_w / 2 - spk_nub[0] / 2, spk_front_y, spk_z0 - spk_nub[1]]) cube([spk_nub[0], 4, spk_nub[1] + eps]);
@@ -1226,13 +1226,13 @@ module sound_mount() {
 
 module spk_rail() { // left one
     w = col_w / 2 - spk[0] / 2 - 0.3 - wall;
-    y0 = spk_front_y - w;
+    y0 = wall;                // 45 deg from the side wall at the back of the front wall: the panel hole is in front
     y1 = spk_front_y + spk[1] + 0.3;
     h = spk[2];
     translate([0, 0, spk_z0]) intersection() {
         hull() {
             translate([wall - eps, y0, 0]) cube([eps, y1 - y0, h]);
-            translate([wall - eps, spk_front_y, 0]) cube([w + eps, y1 - spk_front_y, h]);
+            translate([wall - eps, wall + w, 0]) cube([w + eps, y1 - wall - w, h]);
         }
         translate([0, wall - eps, -1]) cube([col_w, D, h + 2]); // kept behind the front wall (the panel hole is there)
     }
@@ -1329,6 +1329,8 @@ module inserts(speaker = false) { // black flush plugs for the panel holes of a 
             if (z > bottom_panel_z[0] + 2 && z + grille_slot[0] < bottom_panel_z[1] - 2)
                 translate([col_w / 2 - (spk[0] - 2) / 2, -1, z]) cube([spk[0] - 2, wall + 2, grille_slot[0]]);
     }
+    // upper speaker pad on the plug's back, under the speaker's top tab (inside the panel hole: nothing to stand on in the column)
+    if (speaker) translate([col_w / 2 - spk[0] / 2, wall - eps, spk_z0 + spk[2] - spk_pad]) cube([spk[0], spk_front_y - wall + eps, spk_pad]);
 }
 
 module tube_collar() {
