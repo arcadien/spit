@@ -301,7 +301,7 @@ bk_gap = 3;                   // clearance between the microSD socket top and th
 bme = true;
 bme_b = [12, 15.6, 2.6];      // board width (x), length (z), PCB + sensor can, measured (header removed, wires on the pads)
 bme_port_dz = 0;              // sensor can centre above the board centre: MEASURE
-bme_hole_d = 1.5;             // vent hole through the front wall
+bme_hole_d = 2;               // vent hole through the front wall
 
 /* [Power-path perfboard (power leg)] */
 // Q1 (AO3401A), D1 (1N5822), R1, the dividers R2 / R3 and R15 / R16 and the star ground on a piece of perfboard lying

@@ -297,7 +297,6 @@ def test_plat_mech_michole_001_sound_hole_2_mm(model):
 
 
 @pytest.mark.req('PLAT-MECH-BMEHOLE-001')
-@pytest.mark.xfail(strict=True, reason='vent 1.5 mm until the PLAT-MECH-BMEHOLE-001 change')
 def test_plat_mech_bmehole_001_weather_vent_2_mm(model):
     # Given the model
     src = source()

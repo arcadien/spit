@@ -41,7 +41,7 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 | R21, C12 | 100 Ω + 10 µF 16 V tantalum (+ on PIR_VDD) | on P2 (fc 160 Hz, ~40 dB at 20 kHz): filters the AM312 supply against the backlight PWM ripple on the shared 3V3 |
 | C10, C11 | 10 µF 16 V tantalum (+ to 3V3) + 0.1 µF ceramic | on P2, between the 3V3 and GND strips |
 | U10 | AM312 PIR | top of the right middle column, dome flush in a Ø11.5 front hole (cap glued from the inside), 1.25 mm right of the axis to clear the middle tube; 2.7–12 V, ~15 µA, push-pull output held ~2 s, active high |
-| U11 | BME280 (GY-BME280, 3.3 V) | right leg, the coolest spot, sensor against the wall facing a Ø1.5 vent; I2C 0x76 / 0x77; SDA / SCL / 3V3 / GND from P2 through the right tube |
+| U11 | BME280 (GY-BME280, 3.3 V) | right leg, the coolest spot, sensor against the wall facing a Ø2 vent; I2C 0x76 / 0x77; SDA / SCL / 3V3 / GND from P2 through the right tube |
 | LS1 | speaker, 4 Ω 2 W, 25.3 × 13.8 × 7.2 | on OUT+ / OUT− (no ground) |
 | P1, P2 | stripboards 24 × 32 | distribution: P1 left middle under screen 1, P2 right middle under screen 2 |
 | U2 socket | 2 female 2 × 8 headers on the 25.6 × 34.4 carrier (P3) | the S3 plugs in; all its wires are soldered on the back of the carrier |
@@ -308,7 +308,7 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
   on the board; INT1 → GPIO2 for tap / motion wake-up.
 - **BME280** (purple GY-BME280, 3.3 V, no regulator: check) in the **right leg** above its third screw row
   (z ≈ 190–205), the coolest place (far from the S3, the TPS63020 and the charger): board in a slot on the inner front
-  wall, sensor side against the wall, facing a Ø1.5 vent (`bme_b`, `bme_port_dz` MEASURE). Read it right after waking
+  wall, sensor side against the wall, facing a Ø2 vent (`bme_b`, `bme_port_dz` MEASURE). Read it right after waking
   up and calibrate an offset. Uses: weather trend from the pressure, comments on the room's humidity.
 - **DS3231** RTC (ZS-042, CR2032) in the **right leg** above the top cell shelf (z ≈ 107–145), CR2032 holder against
   the wall, its 6-pin right-angle header kept and pointing **up** through a notch in the slot's top stop (X8). With a
