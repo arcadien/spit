@@ -8,7 +8,7 @@ play (turning side), in solid bosses that do not delaminate.
 **State:** [PLAT-MECH-PIVOT-001](requirements/platform.md#plat-mech-pivot-001) validated with **8.00 glued / 8.02
 turning** (2026-12-07: at 0.16 mm layers the full column left noticeable play with 8.25 / 8.30, and turned freely in
 both bores with 8.10 / 8.12);
-history moved to `reviews/print-feedback.md`; measurements.md and E-M12 updated. Bosses are solid blocks (>= 3.5 mm
+history moved to `reviews/print-feedback.md`; measurements.md updated, confirmed on a full column 2026-12-16. Bosses are solid blocks (>= 3.5 mm
 of wall around the bore). [TECH-MECH-PRINT-001](requirements/technical.md#tech-mech-print-001): pivot blocks and
 battery supports print 100 % filled (`tools/solid_zones.py`, run by the meshes stage).
 [PLAT-MECH-S3TAB-001](requirements/platform.md#plat-mech-s3tab-001): the four S3 lid tabs 3.3 x 2.5 mm.
@@ -34,7 +34,6 @@ with the new plug) printing on the CR-10.
   The clearances are per filament and layer height.
 - Blocked before merge by AU1 (volume cap, [PERF-AUDIO-PEAK-001](requirements/performance.md#perf-audio-peak-001), came
   with `mech-audio`).
-- Blocked before merge by E-M12 (a full column printed with 8.00 / 8.02).
 
 **To do on this branch:**
 - Orca projects: `mech-hub-ribs` (#31) took this branch's 3MFs. Whichever merges second: keep that branch's 3MF
@@ -47,9 +46,6 @@ screwed-switch requirement was dropped, the seated pocket of PLAT-MECH-SWITCH-00
 
 **Next step:** check the speaker test slice (speaker slides in from the back, nub in its slot, corners on the top
 stop, no side play; plug on four sides, its fit), then draft PLAT-MECH-SPEAKER-001 for validation and commit the
-cradle. Pivot bores of the printed right middle column: not reported yet (E-M12).
-
-**Earlier next step:** print a full column (right middle one with its lid: independent of the controller board; also checks the
-rounded floor edges and the speaker / amplifier housings) with 8.00 / 8.02 (a `pivot_test` piece prints tighter than a column: 8.00 / 8.02 is fine there after a light pass of an 8 mm drill): glued bore tight (sanded at
-most), turning bore turns with micro play. Fold the result, remove E-M12, open the PR (base `audit-2026-11-24`), and
-print a middle lid for the S3 tabs and #31's ribs.
+cradle. Pivot bores 8.00 / 8.02 confirmed on that column (no play, measurements.md). Then open the PR (base
+`audit-2026-11-24`; still blocked by AU1) and print a middle lid for the S3 tabs and #31's ribs; rounded floor edges
+(PLAT-MECH-FEET-001) still to judge with the silicone.
