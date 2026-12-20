@@ -10,10 +10,30 @@ The branch name dates from the first choice (N16R8).
 
 ## State
 
-**Parked: directives only, no model / hardware change yet.** The change touches what branch `mech-pivot-bore` is
-still changing (S3 mount in `mechanical/scad/spit.scad`, PLAT-MECH-S3MOUNT-001, S3 plugs, `tools/boards.py`, both
-Orca projects). Resume **after `mech-pivot-bore` is merged**: rebase this branch on `main`, then follow the steps
-below in RBD order. Nothing here is validated yet: each requirement below is a draft to review with the user.
+**Active since 2026-12-20**: the user decided not to wait for the merge of `mech-pivot-bore` (blocked by AU1). That branch
+(7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. No requirement, document or
+model change for the swap is made yet.
+
+**Validated by the user on 2026-12-20 ("ok pour l'ensemble"): do not ask again.**
+
+A. Requirements (to write in English, one `req(ID):` commit each with its test red, then the change):
+1. New TECH (ID to choose): the controller has 32 MB of program memory and 16 MB of working memory, on a removable
+   board; no signal uses the pins reserved for its memory; a 1.8 V pin never receives 3.3 V.
+2. PLAT-MECH-S3MOUNT-001: the board plugs into female headers on a support board held in the left middle column, USB-C
+   down; nothing bears on its solder joints; BOOT and RESET are reached with a thin tool through the widened USB-C
+   opening, closed by a single plug; the side button holes and their plugs go away.
+3. PLAT-POWER-GATE-001: SD_EN on GPIO 42 (title too).
+4. PLAT-POWER-VSENSE-001: the detector's collector on GPIO 47 (title too); only the internal pull-up feeds the line.
+5. PLAT-POWER-VBUS-001 (stays draft): the 5 V contact of the new board is the one removed from the support.
+6. PLAT-POWER-SLEEP-001: the power LED and the RGB LED of the new board are removed.
+7. Rename only ("S3 Mini" → the new board): PLAT-POWER-REG-001, -002 (its ME6211 is the S3 Mini's regulator), -003.
+Voice and plugins are left out: the swap does not depend on them (drafts 1 and 2 below stay drafts).
+
+B. Documentation: fix the 24 findings of [the wiring review](audits/2026-12-20-wiring-docs-review.md), and two cuts of
+its second table: `hardware/spit_wiring.html` reduced to the drawing with links (its rows 1, 2, 5; safety notes kept),
+and the duplicate "Full wire list" of the guide (row 3). Not included: finding 16 in `requirements/technical.md` (real J1
+wire ~33 cm, not ~16), to submit to the user separately. Its third section lists every place that names the S3 Mini.
+**Nothing is to be soldered from the wiring guide before findings 1 to 4 are fixed.**
 
 ## Decisions taken with the user (2026-12-10 to 2026-12-12)
 
@@ -67,11 +87,14 @@ LEDs.
 
 ## Pin plan (WROOM-2 N32R16V, also valid on the WROOM-1 N16R8)
 
-- Nothing on GPIO 26–37 (flash / octal PSRAM) and nothing on **GPIO 47–48** (1.8 V logic: a 3.3 V
-  signal must not reach them; which of them drives the board's RGB LED is to check).
-- Move the five signals now on 33–37: SD_CLK (33), SD_CMD (34), SD_D0 (35), SD_EN (36), VSENSE (37) → **GPIO 39, 40,
-  41, 42** (JTAG pins, debug goes through native USB on 19 / 20) **+ 43 or 44** (UART0; the console moves to native
-  USB, to check through the board's hub).
+- Nothing on GPIO 26–37 (flash / octal PSRAM). **GPIO 47–48** are 1.8 V logic: a 3.3 V signal must not reach them.
+- Validated 2026-12-20: SD_CLK 33 → **39**, SD_CMD 34 → **40**, SD_D0 35 → **41**, SD_EN 36 → **42**, VSENSE 37 → **47**.
+  VSENSE on 47 is safe at 1.8 V: Q4 only pulls the line to GND, the internal pull-up feeds it. GPIO 43 / 44 stay free:
+  they go to the board's USB-UART chip, which could fight a signal there.
+- **To check before drawing the support**: the order of the 44 pins and the GPIO of the RGB LED (38 is MIC_WS). Waveshare
+  says the board has the ESP32-S3-DevKitC-1 pinout, in an image only; read the schematic:
+  https://files.waveshare.com/wiki/ESP32-S3-DEV-KIT-N8R8/ESP32-S3-DEV-KIT-N8R8-schematic.pdf (also the LDO, the 5 V pin
+  and what stays powered on battery), or a photo of the silkscreen.
 - Wake sources stay on RTC GPIOs (0–21): USB_DET on 21, PIR on 3. Strapping pins 0, 45, 46 stay free.
 - Everything else keeps its GPIO (1–18, 21, 38).
 
@@ -98,7 +121,16 @@ LEDs.
    opening of its USB receptacle in the bottom wall; one plug closes that opening.
 5. **PLAT** — amend PLAT-MECH-S3TAB-001 / the S3 plugs: side button holes and their plugs removed.
 
-## Steps after the rebase (RBD order, one requirement at a time)
+## Next step
+
+1. Free disk space first: C: was full on 2026-12-20 (0 byte, then 1.5 GB; ~10 GB wanted). Run **one** check or push at a
+   time: two in parallel exhausted the virtual memory (KiCad error 1455).
+2. Read the pinout (above), then the requirements A, then the steps below; the documentation B goes with them, so that the
+   generated files are rebuilt once.
+3. This branch is not pushed since the merge (9b90e76).
+4. Parts: two 1 × 22 female headers (or 1 × 40 to cut) are needed; the project's list only has 2 × 8. Asked, not answered.
+
+## Steps (RBD order, one requirement at a time)
 
 1. Measure the board → `hardware/measurements.md` (`docs:` on main): done 2026-12-20.
 2. Validate the drafts above with the user → `req(...)` commits with their tests (red, xfail strict).
