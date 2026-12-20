@@ -108,7 +108,7 @@ STEPS = [
      ['Left cell alone: X12 plugged in, switch on, VSYS ≈ B+.',
       'Charger on J1: charge LED; unplugged: VUSB < 0.5 V within ~1 s.']),
     (3, 'S3 carrier', 'the 28 controller wires, soldered on the carrier side',
-     ['Plan renders/spit_board_s3.svg: 2 × 8 headers (V contact removed, headers glued), standing parts, bridges, GND bus, jumpers.',
+     ['Plan renders/spit_board_s3.svg: 1 × 22 headers (5V contact removed, headers glued), power LED and RGB LED removed from the controller board, standing parts, bridges, GND bus, jumpers.',
       'Solder the 28 wires on the carrier side only, long enough (6–8 cm service loop + route). The other end stays bare: it is finished at the step shown.'],
      ['Before any power-up: every still-free end capped with closed heat-shrink (shrunk, end pinched while hot).', 'S3 removed: each wire ↔ its pin with the ohmmeter, GND isolated from 3V3 and the signals.',
       'S3 plugged in, PC USB: test program flashed, the S3 boots.']),

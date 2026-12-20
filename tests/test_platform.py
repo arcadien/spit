@@ -15,7 +15,6 @@ def s3_pin(sch, gpio):
 
 
 @pytest.mark.req('TECH-STORAGE-MEMORY-001')
-@pytest.mark.xfail(strict=True, reason='TECH-STORAGE-MEMORY-001 not implemented')
 def test_tech_storage_memory_001_memory_pins_free_and_1v8_pins_never_driven_high(sch):
     # Given the controller board U2, its pins numbered by GPIO
     # When reading its value and the nets of its pins
@@ -139,7 +138,6 @@ def test_plat_power_detect_001_usb_det_divider_on_gpio21(sch):
 
 
 @pytest.mark.req('PLAT-POWER-VSENSE-001')
-@pytest.mark.xfail(strict=True, reason='PLAT-POWER-VSENSE-001 not implemented')
 def test_plat_power_vsense_001_npn_from_vsys_to_gpio47(sch):
     # Given GPIO47 of the S3
     io47 = s3_pin(sch, 47)
@@ -158,7 +156,6 @@ def test_plat_power_vsense_001_npn_from_vsys_to_gpio47(sch):
 
 
 @pytest.mark.req('PLAT-POWER-GATE-001')
-@pytest.mark.xfail(strict=True, reason='PLAT-POWER-GATE-001 not implemented')
 def test_plat_power_gate_001_q5_switches_the_sd_card_supply(sch):
     # Given Q5 (AO3401A) and the microSD reader
     sd, = sch.refs('microSD_3V3')

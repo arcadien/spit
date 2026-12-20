@@ -82,7 +82,7 @@ cells until step 3.5; nothing goes on the 3V3 before step 3.6 is green)
 *3.7 S3 Mini alone on the 3V3*
 - [ ] Boots from the TPS (no USB-C): idle current on VSYS.
 - [ ] VBAT/2 read by GPIO1 = multimeter value ± 3 % (ADC calibration) → [PERF-POWER-MONITOR-001](PERF-POWER-MONITOR-001.md); USB_DET on GPIO21 follows the charger.
-- [ ] VSYS sense: GPIO37 low at VSYS 3.0 V and 5.0 V, high at 0 V (internal pull-up on while reading).
+- [ ] VSYS sense: GPIO47 low at VSYS 3.0 V and 5.0 V, high at 0 V (internal pull-up on while reading).
 - [ ] Before the S3 goes on the carrier: its VBUS pin has no continuity to any carrier pad (its header contact pulled).
 - [ ] S3's USB-C in a PC that is **off**, on battery: current from the cells into its VBUS ≈ 0; with the PC on,
       flashing works with SW1 on or off → [TECH-POWER-VBUS-001](TECH-POWER-VBUS-001.md); second 3V3 source → [TECH-POWER-REG-002](TECH-POWER-REG-002.md)
@@ -93,7 +93,7 @@ cells until step 3.5; nothing goes on the 3V3 before step 3.6 is green)
 - [ ] MAX98357A ([PLAT-AUDIO-AMP-001](PLAT-AUDIO-AMP-001.md)): off at boot and with GPIO4 low (SD < 0.1 V), VIN = VSYS, C7 + to VIN; Wi-Fi + loud sound → [PERF-POWER-REG-002](PERF-POWER-REG-002.md)
 - [ ] Volume cap (AU1) → [PERF-AUDIO-PEAK-001](PERF-AUDIO-PEAK-001.md): pack at 3.30 V, VIN ≥ 3.0 V, no reset; ≤ 2.83 V RMS on the external supply; then sound level → [FUNC-AUDIO-SPEAK-001](FUNC-AUDIO-SPEAK-001.md)
 - [ ] INMP441: I2S1 data present. DS3231: 0x68 through both tubes, CR2032 not charged. ADXL345: 0x53, INT1 toggles.
-- [ ] microSD: CMD / D0–D3 read 10 kΩ to SD_3V3, init at 10 MHz 1-bit, 3V3 dip at insertion < 0.1 V; GPIO36 high →
+- [ ] microSD: CMD / D0–D3 read 10 kΩ to SD_3V3, init at 10 MHz 1-bit, 3V3 dip at insertion < 0.1 V; GPIO42 high →
       SD_3V3 < 0.1 V (and held in reset → [FUNC-POWER-GATE-001](FUNC-POWER-GATE-001.md)); sleep current with and without the card.
 - [ ] BME280: 0x76 (or 0x77) next to 0x53 / 0x57 (DS3231 EEPROM) / 0x68; pull-up total ≥ 1.1 k; temperature vs a reference thermometer cold
       and after 10 min running → offset.
@@ -119,7 +119,7 @@ cells until step 3.5; nothing goes on the 3V3 before step 3.6 is green)
 - [ ] Charger detect: USB_DET high = on mains (no cut-off, charging icon); charge done = B+ falling ≥ 20 mV below its
       peak (≥ 4.10 V) with USB_DET still high.
 - [ ] Battery: cut-off 3.3 V on B+ (ignore below 2.5 V), "empty" flag in RTC memory; BL_EN, AMP_SD and I2S0 off until
-      the VSYS sense (GPIO37) reports the rail; Wi-Fi TX power limited if needed.
+      the VSYS sense (GPIO47) reports the rail; Wi-Fi TX power limited if needed.
 - [ ] Deep sleep / wake-up as in *Deep sleep and wake-up*.
 - [ ] Runtime on a full charge, reference profile → [PERF-POWER-RUNTIME-001](PERF-POWER-RUNTIME-001.md)
 - [ ] **Irony cue**: in the film it is a white dot that appears *inside* the screen → drawn on the right screen, no LED.

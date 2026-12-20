@@ -12,7 +12,8 @@ The branch name dates from the first choice (N16R8).
 
 **Active since 2026-12-20**: the user decided not to wait for the merge of `mech-pivot-bore` (blocked by AU1). That branch
 (7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. The requirements A
-are committed (2026-12-20), their pytests red (xfail strict); no schematic, document or model change is made yet.
+are committed; schematic, P3 plan (10 × 24 holes, assembly score 19, was 28), wire list and pin numbers in the documents are
+done (2026-12-20). Still to do: the model (PLAT-MECH-S3MOUNT-001, its test is red), then the documentation B.
 
 **Validated by the user on 2026-12-20 ("ok pour l'ensemble"): do not ask again.**
 
@@ -56,7 +57,7 @@ wire ~33 cm, not ~16), to submit to the user separately. Its third section lists
 Reference files are untracked in the main working copy (`references/`): Waveshare drawing PDF, board photos
 (`esp32-wroom-1.avif`), WROOM-1 datasheet. The WROOM-2 one is at
 https://documentation.espressif.com/esp32-s3-wroom-2_datasheet_en.pdf. The drawing is the N8R8 board's: the N32R16V
-board has the same outline (measured 2026-12-20); its pinout, from the N8R8 schematic, is still to compare with the silkscreen. Decide whether to commit them (the datasheet is Espressif's) or link them.
+board has the same outline (measured 2026-12-20); its pinout is the same (silkscreen). Decide whether to commit them (the datasheet is Espressif's) or link them.
 
 | Item | Value | Source |
 |---|---|---|
@@ -95,8 +96,8 @@ LEDs.
   (https://files.waveshare.com/wiki/ESP32-S3-DEV-KIT-N8R8/ESP32-S3-DEV-KIT-N8R8-schematic.pdf), pin 1 first; numbers are GPIOs:
   - P1: 3V3, 3V3, EN, 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, 5V, GND.
   - P2: GND, 43 (TX), 44 (RX), 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 48, 47, 21, 20, 19, GND, GND.
-  - **To compare with the silkscreen of the N32R16V before soldering**: no N32R16V schematic was read. Which physical end
-    pin 1 is at is not in the schematic either.
+  - Same 44 pins on the silkscreen of the N32R16V (user photos, 2026-12-20). Pin 1 of both rows is at the **antenna** end;
+    from the front, USB-C down: P1 on the left, P2 on the right, BOOT on the left, RESET on the right.
 - The RGB LED (LED1, WS2812B) is on **GPIO 38 = MIC_WS**, through R5 (0 Ω): removing the LED, already validated, frees
   the line.
 - Wake sources stay on RTC GPIOs (0–21): USB_DET on 21, PIR on 3. Strapping pins 0, 45, 46 stay free.
@@ -129,13 +130,15 @@ LEDs.
 
 ## Next step
 
-1. Compare the pin order (above) with the silkscreen of the board, and note at which end pin 1 is (USB or antenna): a photo
-   of both sides is enough. Blocks the support board plan, not the schematic.
-2. Schematic: step 3 below (each red test loses its xfail in the commit that implements it), then the model, then the
-   documentation B, so that the generated files are rebuilt once. The requirement A7 only renames; the documents that
-   name the S3 Mini are in B.
-3. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
-4. Parts: two 1 × 22 female headers (or 1 × 40 to cut) are needed; the project's list only has 2 × 8. Asked, not answered.
+1. Waiting for the user: how far the USB-C receptacle sticks out of the PCB edge (the photo shows it past the edge, the table
+   above says flush): the plug recess in the bottom wall depends on it. And which perfboard makes P3 (below).
+2. Model: step 4 below. The two bottom lid posts (Ø7, z 1.1–8.1) reach over the first pin row of P3 (z 6.6): they must stop
+   ~2 mm behind it, the lid tabs bear on the bare rows 1 and 24 instead. Preview render to the user first.
+3. Documentation B (the documents that name the S3 Mini are listed there). The drawing of Q4 on the P3 plan had its flat
+   face on the wrong side (collector and emitter swapped for whoever followed it): fixed with the new plan.
+5. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
+4. Parts: the two 1 × 22 female headers are in stock (user, 2026-12-20). P3 needs a perfboard of 10 × 24 holes: the boards of
+   the parts inventory (28 × 6, 20 × 14 holes) are too small in one piece.
 
 ## Steps (RBD order, one requirement at a time)
 

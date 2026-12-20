@@ -7,7 +7,7 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 
 | Item | Qty | Notes |
 |---|---|---|
-| U2 **LOLIN S3 Mini** (wemos.cc original, ESP32-S3FH4R2) | 1 | 34.3 × 25.4, USB-C; male headers soldered pins to the back, plugged into its carrier |
+| U2 **Waveshare ESP32-S3-DEV-KIT-N32R16V** (ESP32-S3-WROOM-2) | 1 | 63.4 × 25.5, USB-C; male headers pins to the back, plugged into P3; power LED and RGB LED removed |
 | U3, U4 1.3" IPS 240×240 ST7789 SPI module **with CS** (8 pins), board 27 × 42 | 2 | `lcd130cs` |
 | BT1, BT2 18650 Li-ion cell | 2 | one per leg; 18500 also fits (`bat = [18.5, 50]`) |
 | Battery contact plates, flat part 13 × 11 × 1.2 + centred 3 × 7.5 solder tab (18.5 overall): spring (Ø5, 10.7 high) + button (+, 1.8 overall) | 2 pairs | one pair per leg, wires soldered on the tabs |
@@ -24,13 +24,13 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | U5 MAX98357A I2S amplifier breakout | 1 | right middle; VIN / GND on their own twisted pair from the power board |
 | LS1 speaker 25.3 × 13.8 × 7.2 mm, 4 Ω 2 W | 1 | behind the lower black panel of the right middle column |
 | Q1 P-MOSFET **AO3401A** (or DMG2305UX / SI2301), SOT-23 | 1 | power path, battery side; glued upside down on the perfboard |
-| Q5 P-MOSFET **AO3401A** + R22 **100 kΩ** | 1 + 1 | switch the microSD's 3V3 (SD_EN, GPIO36), on the power-path board |
+| Q5 P-MOSFET **AO3401A** + R22 **100 kΩ** | 1 + 1 | switch the microSD's 3V3 (SD_EN, GPIO42), on the power-path board |
 | D1 Schottky **1N5822** (through-hole, 3 A) | 1 | power path, USB side, band towards VPATH (before the switch; 1N5818 also does) |
 | D3 **TVS SMAJ5.0A / SMBJ5.0A** (unidirectional) | 1 | on the TP4056's IN+ / IN− pads, cathode to IN+ |
 | F1, F2 **polyfuse** (radial PPTC), ≥ 16 V (XF160: 30 V), hold **1.6 A** | 2 | one in each cell's + wire, standing on the inner front wall in front of the cell (XF160 15 × 16 × 2.5) |
 | R1 **4.7 kΩ** | 1 | power path, MOSFET gate pull-down |
 | R2, R3 **1 MΩ** | 2 | B+ divider (battery monitor): R2 in line in the harness at the TP4056 B+ pad (heat-shrink), R3 on the power-path perfboard |
-| Q4 NPN **BC547B** + R23 **1 MΩ**, R24 **330 kΩ** 1/4 W | 1 + 2 | VSYS sense into GPIO37: Q4 and R24 standing on the carrier, R23 in line in the harness at the power-path board (heat-shrink) |
+| Q4 NPN **BC547B** + R23 **1 MΩ**, R24 **330 kΩ** 1/4 W | 1 + 2 | VSYS sense into GPIO47: Q4 and R24 standing on the carrier, R23 in line in the harness at the power-path board (heat-shrink) |
 | R15 **68 kΩ**, R16 **100 kΩ** | 1 + 1 | VUSB → USB_DET divider, on the power-path perfboard |
 | R4, R18 **10 kΩ** (+ R5–R9 10 kΩ) | 2 (+ 5) | R4 BL_EN → GND (P1), R18 amp SD → GND (P2); R5–R9 microSD pull-ups, only if the reader has none |
 | R10, R17 **1 kΩ** | 2 | in series GPIO4 → amp SD, AM312 OUT → GPIO3, on P2 |
@@ -45,8 +45,8 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | Q2 AO3401A + Q3 AO3400A / 2N7002 + 10 kΩ | (1 + 1 + 1) | only if the screens' BLK draws the LED current (see *Signals*) |
 | Stripboard 2.54 mm (single-sided), cut to **24 × 32** (9 × 12 holes) | 2 | P1, P2: `../renders/spit_board_p1.svg`, `_p2.svg` |
 | **Single-sided** perfboard (FR4) with separate pads, cut to **26.6 × 20** (10 × 8 holes) | 1 | power path (Q1, D1, R1, R3, R15 / R16, Q5 / R22, star ground), `../renders/spit_board_power.svg` |
-| **Single-sided** perfboard (FR4) with separate pads, cut to **25.6 × 34.4** (10 × 13 holes) | 1 | the S3's carrier, `../renders/spit_board_s3.svg` |
-| Female headers **2 × 8**, 2.54, 8.5 mm high | 2 | the S3's socket (`s3_sock_h` MEASURE) |
+| Perfboard (FR4) with separate pads, cut to **25.5 × 63.4** (10 × 24 holes) | 1 | P3, the controller's support board, `../renders/spit_board_s3.svg` |
+| Female headers **1 × 22**, 2.54, 8.5 mm high | 2 | the S3's socket (`s3_sock_h` MEASURE) |
 | **Right-angle** male header 1 × 8 | 2 | X1 / X4, on the screens' backs, pins down |
 | **Dupont 2.54 crimp kit**: housings 1 × 2 … 1 × 8, female contacts (**~100**, ~55 used), male contacts (~20) | 1 kit | X1–X9, X15; ratchet crimper SN-28B / PA-09; spare male pins to plug the keyed cavities |
 | **JST-XH** (2.50 pitch) inline pairs to crimp: housings 2- and 4-pin, male + female, with their contacts | 2 + 3 | X12, X16; X10, X13, X14 (SN-28B crimper; 30 AWG folded like in the Dupont contacts) |
