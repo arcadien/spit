@@ -61,7 +61,7 @@ Lying face down, lids off (`part="open"`): pivots and screens at the top of the 
 | `tools/stl2_3mf.py` | packs STLs into a multi-object 3MF (`--long-x`, `--angle=DEG`); warns if the layout overflows the bed |
 | `tools/wiring_svg.js` | exports the sketch of `hardware/spit_wiring.html` to `renders/spit_wiring.svg` (`node tools/wiring_svg.js`) |
 | `tools/kicad_sch_gen.py` | generates the KiCad schematic and checks its netlist |
-| `tools/boards.py` | hole-by-hole layouts of the hand-wired boards (S3 carrier, P1, P2, power-path board), checked for missing links and shorts → `renders/spit_board_*.svg` |
+| `tools/boards.py` | hole-by-hole layouts of the hand-wired boards (controller support board P3, P1, P2, power-path board), checked for missing links and shorts → `renders/spit_board_*.svg` |
 | `tools/harness.py` | wiring guide `hardware/spit_harness.html`: every wire (W1…) with both ends typed (soldered / Dupont / JST-XH, female / male) in build order, one diagram, wire table and bench test per step; reads the board wires and connectors from `boards.py` |
 | `Makefile`, `scripts/check.sh` | validation harness: `make check` rebuilds everything and fails on any problem (see *Rebuild*) |
 | `mechanical/3mf/spit_cr10.3mf` | the saved CR-10 Orca project (one-piece parts, one plate), meshes refreshed by the pre-push hook (`meshes` stage) |
@@ -188,7 +188,7 @@ crisp fine lines / braille / text, hides layer lines), **matte black PLA** for t
 2. Parts on the front wall: screens, ADXL345, INMP441, amp, BME280, DS3231 with B+ pre-formed, speaker, charge port,
    switch, fuses + contact plates.
 3. Tubes glued in their fixed column, harness threaded bare, collars.
-4. Flat boards bottom-up from the back (microSD, power block); P1 / P2; the S3 + carrier last.
+4. Flat boards bottom-up from the back (microSD, power block); P1 / P2; the controller on its support board P3 last.
 5. Plug X1–X16, continuity check P1 / P2 → every housing, tie the bundles to the printed anchors.
 6. Close the lids (nothing over a post), test, cells last.
 

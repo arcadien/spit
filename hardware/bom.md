@@ -17,8 +17,8 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | U9 **TPS63020** buck-boost module, 3.3 V, EN + PS/SYNC, 26.7 × 17.7 (measured) | 1 | left leg, flat above the microSD; EN to VIN, PS/SYNC to GND |
 | U7 DS3231 RTC board (ZS-042) + CR2032 | 1 | right leg, I2C; SQW not wired |
 | U8 ADXL345 accelerometer board (GY-291) | 1 | left middle, I2C |
-| U6 INMP441 I2S microphone board, 10 × 10 | 1 | left middle, Ø1 hole in the decor groove |
-| U11 **BME280** board, purple GY-BME280, 3.3 V | 1 | right leg (z ≈ 190), Ø1.5 vent; no LED on this board |
+| U6 INMP441 I2S microphone board, 10 × 10 | 1 | left middle, Ø2 hole in the decor groove |
+| U11 **BME280** board, purple GY-BME280, 3.3 V | 1 | right leg (z ≈ 190), Ø2 vent; no LED on this board |
 | U10 **AM312** mini PIR motion sensor | 1 | top of the right middle column, z ≈ 233, 1.25 mm right of the axis |
 | J2 microSD breakout, 3.3 V, **no regulator**, 18.2 × 18.2 × 1.5 (21 with the socket) | 1 | left leg |
 | U5 MAX98357A I2S amplifier breakout | 1 | right middle; VIN / GND on their own twisted pair from the power board |
@@ -30,14 +30,14 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | F1, F2 **polyfuse** (radial PPTC), ≥ 16 V (XF160: 30 V), hold **1.6 A** | 2 | one in each cell's + wire, standing on the inner front wall in front of the cell (XF160 15 × 16 × 2.5) |
 | R1 **4.7 kΩ** | 1 | power path, MOSFET gate pull-down |
 | R2, R3 **1 MΩ** | 2 | B+ divider (battery monitor): R2 in line in the harness at the TP4056 B+ pad (heat-shrink), R3 on the power-path perfboard |
-| Q4 NPN **BC547B** + R23 **1 MΩ**, R24 **330 kΩ** 1/4 W | 1 + 2 | VSYS sense into GPIO47: Q4 and R24 standing on the carrier, R23 in line in the harness at the power-path board (heat-shrink) |
+| Q4 NPN **BC547B** + R23 **1 MΩ**, R24 **330 kΩ** 1/4 W | 1 + 2 | VSYS sense into GPIO47: Q4 and R24 standing on P3, R23 in line in the harness at the power-path board (heat-shrink) |
 | R15 **68 kΩ**, R16 **100 kΩ** | 1 + 1 | VUSB → USB_DET divider, on the power-path perfboard |
 | R4, R18 **10 kΩ** (+ R5–R9 10 kΩ) | 2 (+ 5) | R4 BL_EN → GND (P1), R18 amp SD → GND (P2); R5–R9 microSD pull-ups, only if the reader has none |
 | R10, R17 **1 kΩ** | 2 | in series GPIO4 → amp SD, AM312 OUT → GPIO3, on P2 |
 | R11, R13, R14, R20 **33 Ω** | 4 | microSD CLK, amp BCLK, amp LRC, MOSI, at the S3 pins |
-| R12, R19 **47 Ω** (+ 68 / 100 Ω to try) | 2 | SCK split on the S3's carrier |
+| R12, R19 **47 Ω** (+ 68 / 100 Ω to try) | 2 | SCK split on P3 |
 | R21 **100 Ω** + C12 **10 µF tantalum 16 V** (+ to PIR_VDD, F6), or a 47 µF electrolytic Ø5 × 7 at most | 1 + 1 | RC filter on the AM312's supply, on P2 (parts ≤ 9 mm in front of it) |
-| C1 **220 µF SMD 7343** (7.3 × 4.3), Panasonic POSCAP 10TPE220ML, polymer tantalum 10 V, ESR 25 mΩ (in stock) | 1 | **required**, 3V3–GND at the S3, lying flat on the carrier under the S3 (C2 + / E2 −, a lead offcut soldered on each end); **SMD tantalum band = +** |
+| C1 **220 µF SMD 7343** (7.3 × 4.3), Panasonic POSCAP 10TPE220ML, polymer tantalum 10 V, ESR 25 mΩ (in stock) | 1 | **required**, 3V3–GND at the controller, lying flat on P3 under it (E21 + / G21 −, a lead offcut soldered on each end); **SMD tantalum band = +** |
 | C2, C4, C10 **10 µF tantalum 16 V** (+ to 3V3; in stock) or ceramic X5R/X7R ≥ 6.3 V ("106"), 2.54 pitch, h ≤ 9 | 3 | P1 (G9 + / G10), microSD reader (C4 **lying flat** on its pins: only ~6.6 mm to the TPS63020), P2 (F9 + / F10) |
 | C3, C5, C6, C8, C11 **100 nF ceramic**, through-hole, 2.54 pitch, small body (≤ ~4 mm wide, h ≤ 9 on P1 / P2, ≤ 10 under the S3) | 5 | P1 (H9–H10), microSD reader (on its pins), GPIO1 and GPIO21 at the S3 (under it between the headers, ~0.1 mm to their plastic), P2 (G9–G10); **C6 never a tantalum** (leakage on VBAT/2); a 7.15 × 2.4 film fits only C3 (H9–H11) and C5 |
 | C7 electrolytic **470 µF**, 10 V, low ESR, Panasonic **EEUFC1A471** (Ø8 × 11.5) | 1 | on the amp's VIN / GND pins, lying across behind the board |
@@ -46,15 +46,15 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | Stripboard 2.54 mm (single-sided), cut to **24 × 32** (9 × 12 holes) | 2 | P1, P2: `../renders/spit_board_p1.svg`, `_p2.svg` |
 | **Single-sided** perfboard (FR4) with separate pads, cut to **26.6 × 20** (10 × 8 holes) | 1 | power path (Q1, D1, R1, R3, R15 / R16, Q5 / R22, star ground), `../renders/spit_board_power.svg` |
 | Perfboard (FR4) with separate pads, cut to **25.5 × 63.4** (10 × 24 holes) | 1 | P3, the controller's support board, `../renders/spit_board_s3.svg` |
-| Female headers **1 × 22**, 2.54, 8.5 mm high | 2 | the S3's socket (`s3_sock_h` MEASURE) |
+| Female headers **1 × 22**, 2.54, 8.4 mm high (measured) | 2 | the controller's socket on P3 (`s3_sock_h`) |
 | **Right-angle** male header 1 × 8 | 2 | X1 / X4, on the screens' backs, pins down |
 | **Dupont 2.54 crimp kit**: housings 1 × 2 … 1 × 8, female contacts (**~100**, ~55 used), male contacts (~20) | 1 kit | X1–X9, X15; ratchet crimper SN-28B / PA-09; spare male pins to plug the keyed cavities |
 | **JST-XH** (2.50 pitch) inline pairs to crimp: housings 2- and 4-pin, male + female, with their contacts | 2 + 3 | X12, X16; X10, X13, X14 (SN-28B crimper; 30 AWG folded like in the Dupont contacts) |
-| Silicone wire **30 AWG**, tinned copper (not CCA), **10-colour kit** (needs purple and blue) | ~20.3 m | cut lengths from the 3D model in `hardware/spit_harness.pdf` (estimate + 3 cm each, service loops and pigtails included); ≤ 3.6 m per colour (yellow); 9 colours used (grey for the analog sense wires), no black |
+| Silicone wire **30 AWG**, tinned copper (not CCA), **10-colour kit** (needs purple and blue) | ~20.9 m | cut lengths from the 3D model in `hardware/spit_harness.pdf` (estimate + 3 cm each, service loops and pigtails included); ≤ 3.7 m per colour (yellow); 9 colours used (grey for the analog sense wires), no black |
 | Silicone wire **26 AWG** | ~7.7 m: red 3.3, black 2.5, blue 0.8, white 0.8, grey 0.3 | power pairs: B+/B− of each cell, VSYS / VUSB / VPATH and their GND (red / black), 3V3 / logic GND to P1 (white / blue), amp pair, speaker (grey) (cut lengths in `hardware/spit_harness.pdf`) |
 | **Wire-wrap wire 30 AWG** (Kynar insulated), 1 small spool | 1 | Q1 / Q5 leads on the power-path board (a few mm each), signal jumpers (power jumpers in 26 AWG) |
-| **Tinned copper wire** 0.5–0.6 mm (or cut resistor leads) | ~0.5 m | bare GND buses (carrier column E, power-board row 1) |
-| Cyanoacrylate or 5-minute epoxy | — | the S3's female headers on the single-sided carrier |
+| **Tinned copper wire** 0.5–0.6 mm (or cut resistor leads) | ~0.5 m | bare GND buses (P3 column G, power-board row 1) |
+| Cyanoacrylate or 5-minute epoxy | — | the controller's female headers on the single-sided P3 |
 | USB charger **5 V ≥ 2 A** + micro-USB cable | 1 | mains operation while charging |
 | Heat-shrink 1.5–3 mm, **coloured assortment** (black, white, yellow, orange, purple at least) | ~1 m | twisted pair ends, solder joints, Dupont insulation wings, tube exits; black signal-bus rings; coloured power-rail bands (white OUT+, yellow VPATH, orange VSYS, purple VUSB, ~40 × 10 mm) |
 
@@ -63,7 +63,7 @@ Why each part is there and where it sits: [design_notes.md](design_notes.md). Wh
 | Item | Qty | Notes |
 |---|---|---|
 | Brass tube 8 / 7 mm, cut to ~20 mm | 3 | one per joint |
-| M2.5 × 6 screws, **wafer head Ø5 × 0.9, black** (5.6 mm thread) | 32 | lids: 7 per middle column, 9 per leg. Heads flush in a Ø5.4 × 0.9 counterbore of the lid (0.7 mm of lid under the head). Threaded **straight into the printed bosses** (Ø2.1 pilot, 9 deep) through the lid (Ø2.9 hole): 4.9 mm engaged; the two short bottom posts of the left middle column stop 0.95 mm short of the S3 carrier with this length (no longer screw). Good for ~10–20 openings: turn backwards until the thread clicks, then tighten, snug only. Upgrade: drill the pilots to 3.5 for M2.5 heat-set inserts |
+| M2.5 × 6 screws, **wafer head Ø5 × 0.9, black** (5.6 mm thread) | 32 | lids: 7 per middle column, 9 per leg. Heads flush in a Ø5.4 × 0.9 counterbore of the lid (0.7 mm of lid under the head). Threaded **straight into the printed bosses** (Ø2.1 pilot, 9 deep) through the lid (Ø2.9 hole): 4.9 mm engaged; the two short bottom posts of the left middle column stop 2.2 mm behind P3, the screw tips 1.5 mm behind it with this length (no longer screw). Good for ~10–20 openings: turn backwards until the thread clicks, then tighten, snug only. Upgrade: drill the pilots to 3.5 for M2.5 heat-set inserts |
 | M2 × 5 self-tapping screws | (8) | only if the measured screen has usable mounting holes |
 | Liquid silicone, a thin band on each rounded floor edge (anti-slip) | 8 bands | 2 per column (front, back) |
 | Epoxy (splints, tubes, collars), CA (plugs) | | |

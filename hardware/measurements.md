@@ -1,8 +1,8 @@
 # spit — measurements to take
 
 Parts all received (2026-10-27). Fill the **Measured** column as you go; everything is merged into `mechanical/scad/spit.scad` in one
-pass at the end, then STL / 3MF are regenerated once. Electrical bench checks stay in the README checklist
-(*to do when the parts arrive*), they don't change the model.
+pass at the end, then STL / 3MF are regenerated once. Electrical bench checks are in
+[bring-up.md](../tests/bench/bring-up.md), they don't change the model.
 
 **Merged into `mechanical/scad/spit.scad` on 2026-10-27 (23:50)**; every print part renders
 with no WARNING. Side effects: polyfuse holders on the front walls, TPS63020 slot cut 0.15 into the walls (`bk_clr`),
