@@ -61,7 +61,7 @@
 
 **Dependencies:** [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
-**Description:** Hot-plugging the external supply through the ~16 cm of wire from the charge port must not overshoot the charger's input nor, through D1, the system rail (the amplifier is rated 6 V absolute maximum). Over 10 hot-plugs of a 5 V ≥ 2 A supply into the charge port, the peak stays ≤ 7.0 V at the charger input and ≤ 6.0 V at the amplifier VIN.
+**Description:** Hot-plugging the external supply through the ~33 cm of wire from the charge port must not overshoot the charger's input nor, through D1, the system rail (the amplifier is rated 6 V absolute maximum). Over 10 hot-plugs of a 5 V ≥ 2 A supply into the charge port, the peak stays ≤ 7.0 V at the charger input and ≤ 6.0 V at the amplifier VIN.
 
 ### TECH-POWER-VBUS-001
 
