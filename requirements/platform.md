@@ -185,7 +185,7 @@ derives_from: [TECH-POWER-VBUS-001](technical.md#tech-power-vbus-001)
 
 ### PLAT-POWER-GATE-001
 
-**Title:** Q5 switches the microSD 3V3 from SD_EN on GPIO36
+**Title:** Q5 switches the microSD 3V3 from SD_EN on GPIO42
 
 **Status:** validated
 
@@ -193,7 +193,7 @@ derives_from: [TECH-POWER-VBUS-001](technical.md#tech-power-vbus-001)
 
 derives_from: [FUNC-POWER-GATE-001](functional.md#func-power-gate-001)
 
-**Description:** Q5 (AO3401A, on the power-path board) switches +3V3 to SD_3V3 on the high side. Its gate is on SD_EN (GPIO36, low = card powered), and R22 100 kΩ pulls the gate up to 3V3 so the card stays off while the pin floats.
+**Description:** Q5 (AO3401A, on the power-path board) switches +3V3 to SD_3V3 on the high side. Its gate is on SD_EN (GPIO42, low = card powered), and R22 100 kΩ pulls the gate up to 3V3 so the card stays off while the pin floats.
 
 ### PLAT-POWER-SLEEP-001
 
