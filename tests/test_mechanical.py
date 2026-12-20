@@ -342,7 +342,6 @@ def test_plat_mech_speaker_001_speaker_geometry_asserts_hold(model):
 
 
 @pytest.mark.req('PLAT-MECH-SPEAKER-001')
-@pytest.mark.xfail(strict=True, reason='no four-sided cradle until the PLAT-MECH-SPEAKER-001 change')
 def test_plat_mech_speaker_001_four_sided_cradle_plug_carries_nothing(model):
     # Given the model
     src = source()

@@ -262,9 +262,9 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
 - **Speaker** 4 Ω 2 W, 25.3 × 13.8 × 7.2 mm, membrane forward, long axis vertical, just under the splint (z 30–55,
   bottom half only). Its membrane is flush with its face and its long edges have no rim: it bears only on two 1.5 mm
   pads under its short-end tabs (the membrane keeps ~1 mm in front of it): the lower one on the column wall, the upper
-  one on the back of the black speaker plug (it faces the panel hole, so it prints with the plug: glue the plug first).
-  Side rails rising at 45° from the side walls guide its back, it sits on a stop notched for its lower nub, and is
-  **glued**: hot glue on both tabs and a bead along the long sides (it also seals the front from
+  one on a crossbar of the column across the panel hole, on which the black plug rests too (the plug carries nothing).
+  It slides in from the lid side into a four-sided cradle: side rails rising at 45° from the side walls, a stop under
+  it slotted for its lower nub, a stop over it slotted for the solder block and its wires. It is **glued**: hot glue on both tabs and a bead along the long sides (it also seals the front from
   the back; the closed column is the enclosure). Never cyanoacrylate near the membrane. Nothing on the lid touches it
   (`lid_mid` and `lid_mid_left` are now the same). To replace it, release the hot glue with a drop of isopropyl alcohol.
 - **Grille**: horizontal slots (1.2 mm every 3 mm) in that column's black plug → `mechanical/stl/spit_inserts_speaker.stl`.

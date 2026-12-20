@@ -355,11 +355,16 @@ sound = true;
 speaker_col = 2;              // right middle column (column 1 carries "SPIT")
 spk = [13.8, 7.15, 25.27];    // 4 ohm 2 W speaker: width (x), thickness (y), height (z), measured 2026-10-29
 spk_pad = 1.5;                // pads under the short-end tabs (z): the membrane starts beyond them (2 mm rim)
-spk_nub = [3.3, 2];           // notch for the nub in the middle of the short edges (2.9 wide): width (x), depth (z)
+spk_nub = [3.3, 2];           // notch for the nub in the middle of the bottom short edge (2.85 wide): width (x), depth (z)
+spk_nub_y = 4;                // the nub starts ~5 behind the membrane face (2 thick face + 3): slot from 4, open to the back
+spk_clr = 0.2;                // cradle play round the speaker (side rails, top stop)
+spk_stop_h = 3;               // cradle stops under / over the speaker (z)
+spk_wire = [6, 2];            // slot in the top stop for the glued solder block and its wires: width (x), from the face (y)
 spk_front_y = wall + splint_t + splint_clr;                       // speaker face: ~1 mm behind the plug's ledge
 spk_z0 = seam_z[1] - splint_h / 2 - 1 - spk[2];                   // just under the splint (it hides the panel's top)
 grille_slot = [1.2, 3];       // slot height, pitch (in the black plug)
 amp = [17.7, 18.8, 1.6];      // MAX98357A clone breakout, measured: along the 7-pin header (x), across it (z), PCB thickness
+amp_pins_clr = 4;             // its pin row is along the bottom edge: the edge strips stop 4 short of it (end pins' joints)
 amp_hdr = 2.4;                // header row from the board's top edge (photo)
 amp_z0 = seam_z[1] + splint_h / 2 + 0.5;                           // just above the splint, below the lid screw row
 
@@ -673,6 +678,11 @@ module low_panel_ledge() {
         hull() for (k = [0, 1]) let(o = ledge_lip + k * (ledge[1] + eps))
             translate([col_w / 2 - panel_w / 2 + o, -eps + k * (ledge[1] + eps), z0 + o]) cube([panel_w - 2 * o, eps, z1]);
     }
+    // crossbar across the hole at the top of the ledge, splint thick, up to just under the splint: the plug rests on
+    // four sides, and in the speaker column it is the pad in front of the speaker's top tab (a bridge when printed)
+    zc = seam_z[1] - splint_h / 2 - splint_clr;
+    if (z1 < bottom_panel_z[1]) translate([col_w / 2 - panel_w / 2 - ledge[0], wall - eps, z1 - spk_pad])
+        cube([panel_w + 2 * ledge[0], splint_t + splint_clr + eps, zc - z1 + spk_pad]);
 }
 
 braille_spit = [[2, 3, 4], [1, 2, 3, 4], [2, 4], [2, 3, 4, 5]]; // S P I T
@@ -1211,24 +1221,36 @@ module d1_low_posts() {
 // ---------- sound ----------
 module sound_mount() {
     x0 = col_w / 2 - spk[0] / 2;
-    // pads in front of the short-end tabs, and the stop under the speaker, notched for its nub
+    y1 = spk_front_y + spk[1] + 0.3;                    // cradle back (the speaker slides in from the lid side)
+    zt = spk_z0 + spk[2] + spk_clr;                     // underside of the top stop
+    // pad in front of the bottom short-end tab (the top one is the panel crossbar, low_panel_ledge)
     translate([x0, wall - eps, spk_z0]) cube([spk[0], spk_front_y - wall + eps, spk_pad]); // on the wall, below the panel hole
+    // cradle: a stop under and over the speaker across its whole thickness, joined to the side rails.
+    // Bottom stop on the wall below the panel hole, slotted for the nub (open towards the lid)
     difference() {
-        translate([x0, wall - eps, spk_z0 - spk_nub[1] - 1]) cube([spk[0], spk_front_y + 3 - wall + eps, spk_nub[1] + 1]);
-        translate([col_w / 2 - spk_nub[0] / 2, spk_front_y, spk_z0 - spk_nub[1]]) cube([spk_nub[0], 4, spk_nub[1] + eps]);
+        translate([wall - eps, wall - eps, spk_z0 - spk_stop_h]) cube([col_w - 2 * wall + 2 * eps, y1 - wall + eps, spk_stop_h]);
+        translate([col_w / 2 - spk_nub[0] / 2, spk_front_y + spk_nub_y, spk_z0 - spk_nub[1]]) cube([spk_nub[0], y1, spk_nub[1] + eps]);
     }
-    // side rails (bottom half only, below the splint arms); their front face is a 45 deg slope off the side wall
-    // (no overhang when printed front face down)
+    // top stop behind the splint plane, clear of its side arms; its front face rises at 45 deg off the panel crossbar
+    // (no overhang when printed front face down); slotted for the soldered wires
+    let(xa = wall + splint_t + splint_clr, xb = col_w - xa, zc = seam_z[speaker_col] - splint_h / 2 - splint_clr) difference() {
+        hull() {
+            translate([xa, spk_front_y, zt]) cube([xb - xa, y1 - spk_front_y, zc - zt]);
+            translate([xa, spk_front_y + spk_stop_h, zt]) cube([xb - xa, y1 - spk_front_y - spk_stop_h, spk_stop_h]);
+        }
+        translate([col_w / 2 - spk_wire[0] / 2, spk_front_y + spk_wire[1], zt - eps]) cube([spk_wire[0], y1, spk_stop_h + 2 * eps]);
+    }
+    // side rails; their front face is a 45 deg slope off the side wall (no overhang when printed front face down)
     spk_rail();
     translate([col_w, 0, 0]) mirror([1, 0, 0]) spk_rail();
-    board_slot(amp, amp_z0, gap = pcb_gap);
+    board_slot(amp, amp_z0, gap = pcb_gap, gap_skip = amp_pins_clr); // its 7-pin row at the bottom edge
 }
 
 module spk_rail() { // left one
-    w = col_w / 2 - spk[0] / 2 - 0.3 - wall;
+    w = col_w / 2 - spk[0] / 2 - spk_clr - wall;
     y0 = wall;                // 45 deg from the side wall at the back of the front wall: the panel hole is in front
     y1 = spk_front_y + spk[1] + 0.3;
-    h = spk[2];
+    h = spk[2] + spk_clr + eps; // up into the top stop
     translate([0, 0, spk_z0]) intersection() {
         hull() {
             translate([wall - eps, y0, 0]) cube([eps, y1 - y0, h]);
@@ -1243,13 +1265,14 @@ module spk_rail() { // left one
 // top_to / bottom_to: the rails run up / down to this height (the next part there), so that slots stacked close
 // together form one frame
 // gap: the board stands off the wall on two strips under its side edges (solder tails / pads on the wall side)
-module board_slot(b, z0, top = true, bottom = false, top_to = undef, bottom_to = undef, gap = 0, top_gap = 0) {
+// gap_skip: the gap strips start this far above the bottom edge (solder joints of a bottom pin row at the board edges)
+module board_slot(b, z0, top = true, bottom = false, top_to = undef, bottom_to = undef, gap = 0, top_gap = 0, gap_skip = 0) {
     r0 = bottom_to != undef ? bottom_to - z0 - eps : bottom ? -0.3 - rib : 0;
     r1 = top ? b[1] + 0.3 + rib : top_to != undef ? top_to - z0 + eps : b[1];
     d = gap + b[2] + 1.5;
     translate([col_w / 2, wall - eps, z0]) {
         for (s = [-1, 1]) translate([s * (b[0] / 2 + 0.2) + (s < 0 ? -rib : 0), 0, r0]) cube([rib, d, r1 - r0]);
-        if (gap > 0) for (s = [-1, 1]) translate([s * (b[0] / 2 - 0.4) - 0.4, 0, 0]) cube([0.8, gap + eps, b[1]]);
+        if (gap > 0) for (s = [-1, 1]) translate([s * (b[0] / 2 - 0.4) - 0.4, 0, gap_skip]) cube([0.8, gap + eps, b[1] - gap_skip]);
         if (top) difference() { // top_gap: notch for a header pointing up (DS3231)
             translate([-b[0] / 2 - 0.2 - rib, 0, b[1] + 0.3]) cube([b[0] + 0.4 + 2 * rib, d, rib]);
             if (top_gap > 0) translate([-top_gap / 2, -eps, b[1]]) cube([top_gap, d + 2 * eps, rib + 1]);
@@ -1329,8 +1352,6 @@ module inserts(speaker = false) { // black flush plugs for the panel holes of a 
             if (z > bottom_panel_z[0] + 2 && z + grille_slot[0] < bottom_panel_z[1] - 2)
                 translate([col_w / 2 - (spk[0] - 2) / 2, -1, z]) cube([spk[0] - 2, wall + 2, grille_slot[0]]);
     }
-    // upper speaker pad on the plug's back, under the speaker's top tab (inside the panel hole: nothing to stand on in the column)
-    if (speaker) translate([col_w / 2 - spk[0] / 2, wall - eps, spk_z0 + spk[2] - spk_pad]) cube([spk[0], spk_front_y - wall + eps, spk_pad]);
 }
 
 module tube_collar() {
