@@ -24,7 +24,7 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 | C1 | 220 µF 10 V polymer tantalum 7343 (Panasonic 10TPE220ML, ESR 25 mΩ), band = + | mandatory: 3V3 → GND as close as possible to the S3 3V pin, flat on the carrier under the S3, ~35 cm of wire from the TPS63020 |
 | R15, R16 | 68 k + 100 k | on the power-path board: VUSB → USB_DET (GPIO21), ~3 V with the charger plugged in, 30 µA on USB only; switch off with the charger in, ~60 µA flow from this ~40 k divider into the unpowered 3V3 through GPIO21's protection diode (harmless, well below the pin's injection limit) |
 | R2, R3 | 1 M + 1 M | R2 in line in the harness at the TP4056 B+ pad (the sense wire carries B+ only behind 1 M), R3 on the power-path board: B+ / 2, the cell voltage even on mains (VSYS is then the USB rail, ~4.6 V); the VBAT/2 wire goes to GPIO1 (≈ 2 µA standing, C6 holds the reading) |
-| Q4, R23, R24 | BC547B NPN + 1 M + 330 k (1/4 W) | VSYS sense (GPIO47, low = rail up, threshold 2.3–2.7 V with the Vbe spread, inside the 2.3–3.0 V window of FUNC-POWER-VSENSE-001; VSYS only crosses 2.3–2.5 V at power-up or cut-off, where a silent amplifier is harmless): R23 soldered in line in the harness at the power-path board end (the wire through the left tube only carries VSYS behind 1 M), then X14 → R24 base → GND and Q4 standing on the carrier, collector bridged to IO37 (internal pull-up only while reading), ~3–4 µA |
+| Q4, R23, R24 | BC547B NPN + 1 M + 330 k (1/4 W) | VSYS sense (GPIO47, low = rail up, threshold 2.3–2.7 V with the Vbe spread, inside the 2.3–3.0 V window of FUNC-POWER-VSENSE-001; VSYS only crosses 2.3–2.5 V at power-up or cut-off, where a silent amplifier is harmless): R23 soldered in line in the harness at the power-path board end (the wire through the left tube only carries VSYS behind 1 M), then X14 → R24 base → GND and Q4 standing on the carrier, collector bridged to IO47 (internal pull-up only while reading), ~3–4 µA |
 | C6 | 0.1 µF ceramic ("104"), never tantalum nor film | GPIO1 → GND at the S3: a tantalum's leakage would skew the reading by up to 0.5 V; film is too wide |
 | C8 | 0.1 µF ceramic ("104") | GPIO21 → GND at the S3: USB_DET comes out of a ~40 k divider and runs along the amplifier pair in the left tube |
 | C2, C3 | 10 µF 16 V tantalum (+ to 3V3) or X5R / X7R ceramic, + 0.1 µF ceramic | on P1, between the 3V3 and GND strips |
@@ -44,7 +44,7 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 | U11 | BME280 (GY-BME280, 3.3 V) | right leg, the coolest spot, sensor against the wall facing a Ø2 vent; I2C 0x76 / 0x77; SDA / SCL / 3V3 / GND from P2 through the right tube |
 | LS1 | speaker, 4 Ω 2 W, 25.3 × 13.8 × 7.2 | on OUT+ / OUT− (no ground) |
 | P1, P2 | stripboards 24 × 32 | distribution: P1 left middle under screen 1, P2 right middle under screen 2 |
-| U2 socket | 2 female 2 × 8 headers on the 25.6 × 34.4 carrier (P3) | the S3 plugs in; all its wires are soldered on the back of the carrier |
+| U2 socket | 2 female 1 × 22 headers on the 25.5 × 63.4 carrier (P3) | the controller plugs in; all its wires are soldered on the back of the carrier |
 | X1–X16 | keyed Dupont (X1–X9, X15), JST-XH (X10, X12, X13, X14, X16) | one connector between each module and the harness, nothing to re-solder to test or swap a module; list and keying in the wiring plan |
 | (Q2, Q3) | AO3401A + AO3400A or 2N7002 + 10 k | probably not needed: BLK most likely drives an on-board transistor (a few mA). Only if the measurement shows BLK feeds the LEDs |
 
@@ -163,25 +163,25 @@ the carrier plan `../renders/spit_board_s3.svg` and the KiCad schematic (confirm
 
 ## Placement
 
-### Controller: LOLIN S3 Mini
+### Controller: Waveshare ESP32-S3-DEV-KIT-N32R16V
 
-Original **LOLIN S3 Mini** (wemos.cc, 34.3 × 25.4; the model calls it `d1`), ESP32-S3FH4R2: 4 MB flash + **2 MB
-PSRAM** (full frame buffers for both screens), SPI with DMA, native I2S, native **USB-C**, BLE. Buttons 0 / RST at the
-USB end.
-- Vertical in the left middle column, components facing the front, **plugged into a carrier** (`s3_socket`): two
-  2 × 8 female headers on a perfboard of the same outline, 6 mm in front of the lid; every wire is soldered on the
-  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **1 mm above the bottom wall**
-  (`d1_z0` = 2.6), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide), in a
-  half-wall recess closed by a black plug. Lay SPIT down to flash, then OTA.
-- Held by strips on the side walls (0.2 play per side) behind the S3 only, along its carrier (its edges and solder
-  joints stay free), 2.5 mm ribs in front in the two pad-free bands (4.5–7 and 27.9–30.4, 2 mm on the RST side where
-  the edge is stepped in, `d1_notch`), behind by the column's two short bottom lid posts (M2.5 × 6) bearing on the
-  carrier's bottom corners and a lid tab at each side of the top band; the lid lug keeps it down. Each button (0, RST)
-  has a hole in its side wall (paper clip), in a half-wall recess closed by a black plug. Values from the LOLIN drawing
-  (`references/s3_mini_dimensions.png`): check on arrival.
-- Carrier wires: a **6–8 cm service loop**; every wire, including those on the edge columns A / J (x 3.8 / 26.6), first
-  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies within 6 mm of the bottom
-  corners (bottom lid posts) nor outside x 5–25 in the lid-tab band 27.9–30.4; nothing over the S3's top band (antenna).
+Board 63.36 × 25.5 × 1.6 (the model calls it `d1`), ESP32-S3-WROOM-2-N32R16V: **32 MB flash, 16 MB PSRAM**, SPI with DMA,
+native I2S, **USB-C**, BLE. BOOT and RESET at the USB end, one on each side of the receptacle.
+- Vertical in the left middle column, components facing the front, **plugged into a carrier** (P3, `s3_socket`): two
+  1 × 22 female headers on a perfboard of the same outline, 6.4 mm in front of the lid; every wire is soldered on the
+  carrier's back, never on the board (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*).
+- Both boards stand on the bottom wall, USB-C down, behind an **18.5 × 8 mm** floor opening: wide enough for the plug and,
+  on both sides of it, for a thin tool on BOOT and RESET. It sits in a half-wall recess closed by one black plug. Lay SPIT
+  down to flash, then OTA.
+- Held without touching a solder joint. Sides: strips on the walls behind the board (0.2 play per side). Front: one support
+  on the USB-C's metal shell, one on the module's metal shell. Back: four lid tabs on the carrier's bare hole rows 1 and 24.
+  Top: the lid lug. The two bottom lid posts stop 2.2 mm behind the carrier; clip the joints of holes A2 and J2 short
+  (≤ 1.5 mm), the M2.5 × 6 screw tips end 1.5 mm behind them.
+- **To take it out**: lid off, tilt the top end out towards you, then pull the pair up from behind the two bottom posts and
+  past the small lid stop on the wall; pull the board off its headers on the bench.
+- Carrier wires: a **6–8 cm service loop**; every wire, including those on the edge columns A / J, first runs flat inwards
+  (columns C–H) on the solder side before turning up or down, so nothing lies behind the bottom lid posts nor under the lid
+  tabs (rows 1 and 24); nothing over the module's antenna (top end).
 - **The S3's VBUS pin is only its USB-C** (its contact is pulled out of the carrier's female header, so it never reaches
   the carrier, where it would sit between GND and MIC_SD): the PC's 5 V reaches only the S3's LDO, never VSYS
   or the cells → **flash / debug with the switch on or off**.
@@ -400,8 +400,8 @@ With 28 AWG signals the middle tube would be ~60 % full (very hard to pull and t
 - **Twisted pairs**: B+/B−, the amp's VSYS/GND, microSD CLK/GND. 26 AWG drops < 0.1 V on the power runs.
 - Deburr the tube ends, strain relief (heat-shrink / hot glue) at the solder joints, a short heat-shrink sleeve on the
   bundle where it leaves each tube. Thread bare wires, crimp / solder after.
-- **Tie anchors** (`ties`, `TIES`): 15 printed bridges on the side walls for a 2.5 mm cable tie (left leg 112 / 179 /
-  218, left middle 50 / 80 / 128 on both walls, right middle 106 / 178 on both walls, right leg 111 / 179), clear of
+- **Tie anchors** (`ties`, `TIES`): 13 printed bridges on the side walls for a 2.5 mm cable tie (left leg 112 / 179 /
+  218, left middle 80 / 128 on both walls, right middle 106 / 178 on both walls, right leg 111 / 179), clear of
   the screw posts and splints and ≥ 20 mm below the tube axis. In the screen band the two lid ribs channel the bundle.
 
 ### Colour code

@@ -9,7 +9,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad')
-VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end', 'd1_tab_w', 'collar_clr')
+VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end', 'collar_clr')
 
 
 @pytest.fixture(scope='session')
@@ -145,7 +145,6 @@ def test_tech_mech_lid_001_no_lid_span_over_30_mm(model):
 
 
 @pytest.mark.req('PLAT-MECH-LIDSTOP-001')
-@pytest.mark.xfail(strict=True, reason='PLAT-MECH-LIDSTOP-001 not implemented')
 def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
     # Given the model
     src = source()
@@ -211,20 +210,18 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
     src = source()
     # When it is evaluated
     values, warnings = model
-    # Then every controller lid tab reaches the same 2.8 mm over the carrier: >= 3 mm wide, 2.5 mm along the column
-    assert re.search(r'^d1_tab_reach = 2\.8;', src, re.M)
+    # Then every controller lid tab is >= 3 mm wide and 2.5 mm along the column
     body = re.search(r'module d1_back_tabs\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'd1_tab_w' in body and 'd1_step' not in body
-    assert re.search(r'^d1_tab_w = .*\+ d1_tab_reach', src, re.M)
-    assert values['d1_tab_w'] >= 3 and values['d1_end'] >= 2.5
-    # And the tabs stay off the pin pad band (model check), and the model is clean
-    assert re.search(r'^d1_pins = \[7\.9, 27\.5\];', src, re.M)
+    assert 'd1_tab[1]' in body and 'z = d1_holds' in body
+    assert float(re.search(r'^d1_tab = \[[\d.]+, ([\d.]+)\];', src, re.M).group(1)) >= 3 and values['d1_end'] >= 2.5
+    # And the tabs stay off the 22 pin joints (centres 5.03 to 58.37; model check), and the model is clean
+    lo, hi = map(float, re.search(r'^d1_pins = \[([\d.]+), ([\d.]+)\];', src, re.M).groups())
+    assert lo <= 5.03 - 1 and hi >= 58.37 + 1
     assert 'WARNING: S3 lid tab over the pin pads' in src
     assert warnings == []
 
 
 @pytest.mark.req('PLAT-MECH-S3MOUNT-001')
-@pytest.mark.xfail(strict=True, reason='PLAT-MECH-S3MOUNT-001 not implemented')
 def test_plat_mech_s3mount_001_board_on_headers_one_plugged_opening_for_usb_and_buttons(model):
     # Given the model
     src = source()
