@@ -78,9 +78,9 @@ Waveshare ESP32-S3-DEV-KIT-N32R16V, marking checked on the module, measured 2026
 | TPS63020 | free edge under the grooves | `bk_lip` 0.9 | a pad pair at each corner: centres 1.3 and 4 from the side edge (nearest pad edge ~0.5) → 0.9 runs under them | decided: wire only the inner pad of each pair (centre 4 from the edge), the outer one stays bare (no solder underneath) → `bk_lip` 0.9 unchanged, full length |
 | microSD reader | free edge under the grooves | `sd_lip` 1.2 | **1.0** (more room for the GND pad) | 0.8 min grip with the 0.2 groove play; socket check OK |
 | Polyfuses | width, height, thickness | `fuse` [12, 14, 3.2] | **[15, 16, 2.5]**, marked XF160 (1.6 A hold / ~3.2 A trip: same rating as the MF-R160) | thinner: 2.1 under the DS3231 stop (OK). **Conflict**: 15 wide > 14.2 between the top-shelf screw posts (x 4.6 / 25.8, Ø7, row z 103) → model WARNING. **Proposal (2026-10-27)**: move each fuse off the top shelf, standing flat against the inner front wall in front of the cell, between the two cradles (free: y 1.6–9.9 = 8.3 deep, z 38.7–85.7 = 47 high, full width), high up (z ~68–85) so the B+ loop from the + tab stays short; two ribs + a dab of glue. Frees the top shelf and the DS3231 stop. **Validated** |
-| Power-path perfboard | width, depth, thickness | `pp_b` [26.6, 20, 1.6] | thickness **1.5** (pad perfboard); size = cut to the plan | |
+| Power-path perfboard | width, depth, thickness | `pp_b` [26.6, 20, 1.6] | thickness **1.5** (pad perfboard); size = cut to the plan | dry fit of the bare board in the printed left leg (2026-12-20, user report, not measured): slides in its grooves, the lid closes |
 | Power-path perfboard | tallest part (D1 lying) | `pp_parts` 6 | D1 lying **5.2** → keep 6 (leads / solder above it) | |
-| Stripboard P1 / P2 | thickness | `hub_b[2]` 1.6 | **1.61** → keep 1.6 | cut to 24 × 32 |
+| Stripboard P1 / P2 | thickness | `hub_b[2]` 1.6 | **1.61** → keep 1.6 | cut to 24 × 32; dry fit of the bare boards in the printed middle columns (2026-12-20, user report, not measured): both go in, the lids close (rib contact not checked) |
 | TP4056 | R_PROG (PLAT-POWER-CHARGE-002) | 1.2 kΩ "122" (1 A, factory) | pending (E-M8) | fallbacks 2.4 kΩ "242" (0.5 A), then 3.6 kΩ "362" (0.33 A), if the leg wall goes > 45 °C during charge (E-M8 in open_questions.md) |
 
 ## Sensors, screens, connectors
