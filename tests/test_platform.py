@@ -139,15 +139,18 @@ def test_plat_power_detect_001_usb_det_divider_on_gpio21(sch):
 
 
 @pytest.mark.req('PLAT-POWER-VSENSE-001')
-def test_plat_power_vsense_001_npn_from_vsys_to_gpio37(sch):
-    # Given GPIO37 of the S3
-    io37 = s3_pin(sch, 37)
+@pytest.mark.xfail(strict=True, reason='PLAT-POWER-VSENSE-001 not implemented')
+def test_plat_power_vsense_001_npn_from_vsys_to_gpio47(sch):
+    # Given GPIO47 of the S3
+    io47 = s3_pin(sch, 47)
     # When following the transistor on that pin
     # Then it is the collector of an NPN whose emitter is on GND
-    npn = [r for r, p in sch.nets[io37] if sch.parts.get(r, '').startswith('Q_NPN')]
+    npn = [r for r, p in sch.nets[io47] if sch.parts.get(r, '').startswith('Q_NPN')]
     assert len(npn) == 1
     q = npn[0]
-    assert sch.net(q, 'C') == io37 and sch.net(q, 'E') == 'GND'
+    assert sch.net(q, 'C') == io47 and sch.net(q, 'E') == 'GND'
+    # And nothing else is on that line: only the internal pull-up feeds it (1.8 V pin)
+    assert {r for r, _ in sch.nets[io47]} == {q, 'U2'}
     # And its base sits between 1M from VSYS and 330k to GND (threshold 2.3–2.7 V)
     base = sch.net(q, 'B')
     feeds = {sch.value(r): set(sch.between(r)) - {base} for r, _ in sch.nets[base] if r.startswith('R')}
