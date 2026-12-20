@@ -341,7 +341,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 ### PLAT-MECH-S3MOUNT-001
 
-**Title:** Controller seated low in the left middle column, short bottom posts bearing on its carrier, buttons and USB-C reachable behind plugs
+**Title:** Controller board on female headers in the left middle column, buttons and USB-C reachable through one plugged opening
 
 **Status:** validated
 
@@ -349,7 +349,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** The controller and its carrier stand on the bottom wall of the left middle column, with the USB-C plug facing its opening in that wall. In front, the board bears on two ribs at its top band and, near the bottom wall, on one support against the front face of its USB-C receptacle; nothing stands in front of it between its buttons and its pin rows. The two bottom lid screw posts of that column keep their diameter but run only from the lid down to 0.15 mm above the carrier's back (5.85 mm, for M2.5 × 6 screws), and bear on the carrier's bottom corners in place of the lower lid tabs. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
+**Description:** The controller board plugs into female headers on a support board held in the left middle column, with its USB-C receptacle down, facing its opening in the bottom wall. It can be unplugged with the lid off, without soldering. Nothing bears on the solder joints of either board. The BOOT and RESET buttons are reached with a thin tool through that same opening, wide enough to reach both, one on each side of the receptacle; the side walls have no button hole. The opening sits in a square recess half the wall thick on the outer face, closed by a single printed plug.
 
 ### PLAT-MECH-SCREEN-001
 

@@ -221,27 +221,21 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
 
 
 @pytest.mark.req('PLAT-MECH-S3MOUNT-001')
-def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs(model):
+@pytest.mark.xfail(strict=True, reason='PLAT-MECH-S3MOUNT-001 not implemented')
+def test_plat_mech_s3mount_001_board_on_headers_one_plugged_opening_for_usb_and_buttons(model):
     # Given the model
     src = source()
     # When it is evaluated
     _, warnings = model
-    # Then the controller stands on the bottom wall
-    assert re.search(r'^d1_z0 = wall;', src, re.M)
-    # And in front it bears on the top ribs only and on one support against its USB-C receptacle's front face
-    assert 'module d1_usb_support()' in src and 'd1_usb_support();' in src and 'd1_usb_supports' not in src
-    # And the bottom lid screw posts of its column run from the lid to 0.15 mm above the carrier's back, in place of the
-    # lower lid tabs (the lid tabs only at the top band)
-    assert re.search(r'^d1_post_y0 = d1_hold_y \+ 0\.15;', src, re.M) and 'module d1_low_posts' in src
-    tabs = re.search(r'module d1_back_tabs\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'z = [d1_holds[1]]' in tabs
-    # And the side guides stand behind the board only, with 0.2 mm of play per side (0.4 total)
-    assert re.search(r'^d1_groove_clr = 0\.2;', src, re.M)
-    guides = re.search(r'module d1_guides\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'd1_back_y' in guides and 'z = [d1_holds[1]]' in guides
-    # And both side walls have a button hole, and the holes and the USB-C opening sit in half-wall recesses with plugs
-    assert 'module d1_btn_windows' in src and 'd1_boot_window' not in src
-    assert re.search(r'^plug_recess = wall / 2;', src, re.M) and 'module s3_plugs' in src
+    # Then the controller is the 63.36 x 25.5 board, on two 1 x 22 female headers of a support board
+    w, length = map(float, re.search(r'^d1 = \[([\d.]+), ([\d.]+)\];', src, re.M).groups())
+    assert 25.5 <= w <= 26 and 63.36 <= length <= 64
+    assert re.search(r'^s3_socket = true;', src, re.M) and re.search(r'^s3_sock = \[2\.54, 55\.88\];', src, re.M)
+    # And the opening in the bottom wall reaches both buttons (14.88 apart) with a thin tool
+    assert float(re.search(r'^d1_usb_cut = \[([\d.]+),', src, re.M).group(1)) >= 14.88 + 2
+    # And the side walls have no button hole: one plug only, in a recess half the wall thick
+    assert 'd1_btn_windows' not in src and 's3_plug_btn' not in src and 's3_plug_usb' in src
+    assert re.search(r'^plug_recess = wall / 2;', src, re.M)
     # And the model is clean
     assert warnings == []
 
