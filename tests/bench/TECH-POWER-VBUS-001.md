@@ -4,11 +4,11 @@
 Requirement: [TECH-POWER-VBUS-001](../../requirements/technical.md#tech-power-vbus-001). Manual test, run at bring-up step **3.7** ([bring-up.md](bring-up.md)); add a line to *Results* every time it is run.
 
 ## Equipment
-- A PC with a USB-C cable to the S3 Mini.
+- A PC with a USB-C cable to the controller.
 - A multimeter (V range, and µA / mA ranges for currents).
 
 ## Setup
-1. Whole power block and S3 Mini wired (step 3.7).
+1. Whole power block and controller wired (step 3.7).
 
 ## Steps
 1. Cells out, no external supply, SW1 on, PC on and plugged into the S3: read VSYS.

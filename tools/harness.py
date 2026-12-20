@@ -28,7 +28,7 @@ PIGTAIL = 6      # module pigtails (INMP441, AM312, microSD reader), cm
 TOL = 3         # cut length = estimate + TOL, cm
 
 BCOL = {'s3': 1, 'p1': 1, 'p2': 2, 'power': 0}
-BSUB = {'s3': 'S3 carrier', 'p1': 'left middle distribution', 'p2': 'right middle distribution', 'power': 'power path'}
+BSUB = {'s3': 'controller support board', 'p1': 'left middle distribution', 'p2': 'right middle distribution', 'power': 'power path'}
 FRAME = {'P': ('#2f8f5b', 'board'), 'M': ('#8e44c4', 'module'), 'D': ('#2a62d6', 'Dupont'), 'XH': ('#f07800', 'JST-XH')}
 BSTEP = {'power': 1, 's3': 3, 'p1': 4, 'p2': 6}
 TUBE = {0: 'left tube', 1: 'middle tube', 2: 'right tube'}
@@ -92,47 +92,55 @@ EXTRA = [
     ('blue', 30, 0, 'GND', S('AM312', 'GND', 2, 6), C('X7.GND', 'M'), 6, ''),
 ]
 
+CAPPED = 'Before any power-up: every still-free end capped with closed heat-shrink (shrunk, end pinched while hot).'
+# (number, title, what it covers, matching steps of tests/bench/bring-up.md, before, bench test)
 STEPS = [
-    (1, 'Power block, on the bench', 'left leg: TP4056, power-path board, TPS63020 soldered together',
-     ['Power-path board: parts, bridges and GND bus per renders/spit_board_power.svg (Q1 / Q5 with wire-wrap wire).',
-      'TP4056: factory R_PROG 1.2 k checked, then tested alone: 3.7 V bench supply on B+ / B−, current < 10 µA. Polarities: C9 + on IN+, D3 band (cathode) on IN+ (reversed, it shorts the 5 V). TPS63020: EN tied to VIN, PS/SYNC to GND.',
+    (1, 'Power block, on the bench', 'left leg: TP4056, power-path board, TPS63020 soldered together', '2, 3.1, 3.2, 3.3, 3.5',
+     ['TP4056: desolder its own micro-USB and file off the two panel-break nubs (28.7 → 26.3 mm), otherwise the board does not fit the 27.2 mm interior of the leg. Factory R_PROG 1.2 k checked.',
+      'TP4056 alone, before any wire below: 3.7 V bench supply on B+ / B−, current < 10 µA. Never apply 5 V while a bench supply stands in for the cells: the charger would push up to 1 A into it. The 5 V test waits for a real cell (step 2).',
+      'TPS63020: remove its power LED; EN tied to VIN, PS/SYNC to GND. Alone, 3.7 V bench supply on VIN: 3.20–3.40 V on VOUT, input current < 0.1 mA.',
+      'Power-path board: parts, bridges and GND bus per renders/spit_board_power.svg (Q1 / Q5 with wire-wrap wire).',
+      'D3 and C9 on the TP4056 IN pads: C9 + on IN+, D3 band (cathode) on IN+ (reversed, it shorts the 5 V).',
       'Crowded pads (joints ≥ 0.65 mm from the board end): splice 1 cm before the pad the two VUSB wires of IN+ (to X10 and to the power-path board), the two B+ (to X12 and X16, with the B+ sense wire to the power-path board) and the two B−: a single conductor per pad, next to C9 / D3.',
       'Solder the wires below (4–5 cm loops between the three boards), then crimp the XH contacts and slide them into X10, X12, X13 and X14.',
       'X12 and X16 on the block side (M): while unplugged, capped with an empty female XH housing. Their pins carry B+ / B− as soon as a cell is plugged in, until step 7.'],
      ['3.7 V bench supply on X12 (block side, M): OUT+ ≈ B+; current without USB noted (D1 leakage adds to the TP4056 one: a few tens of µA possible; power_budget.md).',
-      'X10 cavities 3–4 bridged (switch simulated): VSYS ≈ B+; 3.3 V on X13 cavity 3; VBAT/2 ≈ B+ / 2 on X14 cavity 1.',
-      '5 V on X10 cavities 1–2: charge LED, USB_DET ≈ 3 V on X14 cavity 2, Q1 off.']),
-    (2, 'Charge port, switch, cells', 'the foot and cell cables up to X10, X12 and X16',
+      'X10 cavities 3–4 bridged (switch simulated): VSYS ≈ B+; 3.3 V on X13 cavity 3; VBAT/2 ≈ B+ / 2 on X14 cavity 1.']),
+    (2, 'Charge port, switch, cells', 'the foot and cell cables up to X10, X12 and X16', '3.1, 3.2, 3.3, 3.4',
      ['Solder F1 on the left + plate (F2 on the right one at step 7). Never solder on a cell.',
       'Right cell wires: long enough to cross the three tubes (length from the table, already + 3 cm, offered up on SPIT before cutting). Crimp X16 (female) now; the right cell end stays bare.'],
-     ['Left cell alone: X12 plugged in, switch on, VSYS ≈ B+.',
-      'Charger on J1: charge LED; unplugged: VUSB < 0.5 V within ~1 s.']),
-    (3, 'S3 carrier', 'the 28 controller wires, soldered on the carrier side',
+     ['Left cell alone (bench supply removed): X12 plugged in, switch on, VSYS ≈ B+.',
+      'Charger on J1, left cell half empty: charge LED, USB_DET ≈ 3 V on X14 cavity 2, VSYS ≈ 4.7 V (Q1 off); unplugged: VUSB < 0.5 V within ~1 s.']),
+    (3, 'Controller support board P3', 'the 28 controller wires, soldered on the support board side', '2, 3.7',
      ['Plan renders/spit_board_s3.svg: 1 × 22 headers (5V contact removed, headers glued), power LED and RGB LED removed from the controller board, standing parts, bridges, GND bus, jumpers.',
-      'Solder the 28 wires on the carrier side only, long enough (6–8 cm service loop + route). The other end stays bare: it is finished at the step shown.'],
-     ['Before any power-up: every still-free end capped with closed heat-shrink (shrunk, end pinched while hot).', 'S3 removed: each wire ↔ its pin with the ohmmeter, GND isolated from 3V3 and the signals.',
-      'S3 plugged in, PC USB: test program flashed, the S3 boots.']),
-    (4, 'P1 and the left middle', 'screen 1, mic, accelerometer',
-     ['Plan renders/spit_board_p1.svg. 1 × 8 right-angle header on the back of screen 1 (X1). ADXL345: straight header, INT2 removed and its cavity plugged (X2).',
+      'Solder the 28 wires on the support board side only, long enough (6–8 cm service loop + route). The other end stays bare: it is finished at the step shown.'],
+     [CAPPED, 'Controller unplugged: each wire ↔ its pin with the ohmmeter; GND isolated from 3V3 (> 1 kΩ) and from the signals; the 5V contact (A3) open.',
+      'Controller plugged in, PC USB: test program flashed, it boots.']),
+    (4, 'P1 and the left middle', 'screen 1, mic, accelerometer', '2, 3.6, 3.8',
+     ['Plan renders/spit_board_p1.svg. 1 × 8 right-angle header on the back of screen 1 (X1). ADXL345: straight header, INT2 removed and its cavity plugged (X2), power LED removed.',
       'INMP441: 5-wire pigtail (male contacts, X3); L/R bridged to GND on its board.',
-      'X2 SDA and SCL: double contact, crimp together (without folding back) the S3 wire and the one leaving for P2 (bare end, soldered at step 6).'],
-     ['Before any power-up: every still-free end capped with closed heat-shrink (shrunk, end pinched while hot).', 'S3 on USB, switch off: screen 1 displays, the mic gives I2S samples, the ADXL345 answers at 0x53 and INT1 toggles.']),
-    (5, 'Left tube: power block ↔ left middle, microSD', 'everything crossing the left tube',
-     ['Thread the left brass tube onto the listed wires BEFORE crimping the far end. The amplifier pair (step 6) and the right cell pair (step 2) also cross this tube: thread them at the same time.',
-      'microSD reader: C4 10 µF tantalum lying flat (+ on VCC; only ~6.6 mm up to the TPS63020) and C5 100 nF on its VCC / GND pins; without pull-ups on the reader, R5–R9 10 k from CMD, D0, D1, D2 and D3 to VCC (SD_3V3). Then a 5-wire pigtail (male contacts, X15).'],
-     ['Before any power-up: every still-free end capped with closed heat-shrink (shrunk, end pinched while hot).', 'Without USB, switch on: the S3 boots from the cells (3.3 V on the carrier).',
-      'VBAT/2 and USB_DET read by the S3; the microSD is read; SD_EN high cuts its 3.3 V.']),
-    (6, 'Middle tube and right middle', 'screen 2, amplifier, speaker, AM312, P2',
-     ['Plan renders/spit_board_p2.svg. Right-angle header on the back of screen 2 (X4). Amplifier: 1 × 4 (GAIN removed) + 1 × 3 headers (X5), screw terminal not fitted: the speaker pair is soldered on OUT+ / OUT−, C7 + on VIN, band (−) to GND.',
-      'AM312: 3-wire pigtail (male contacts, X7), breakout pins trimmed flush, breakout slipped into a heat-shrink sock (it passes 5 mm from the middle tube exit). Thread the middle tube before crimping.'],
-     ['Before any power-up: every still-free end capped with closed heat-shrink (shrunk, end pinched while hot).', 'Screen 2 displays; sound in the speaker; AMP_SD low cuts the amplifier; PIR rises when a hand passes.']),
-    (7, 'Right tube and right leg', 'DS3231, BME280, right cell',
-     ['DS3231: right-angle header, 32K removed, coin-cell charging resistor removed. BME280: 1 × 4 header (no LED on this board).',
-      'Thread the right tube. F2 on the right + plate, then solder the two right cell wires (step 2).',
+      'X2 SDA and SCL: double contact, crimp together (without folding back) the P3 wire and the one leaving for P2 (bare end, soldered at step 6).'],
+     [CAPPED, 'Before power, controller and modules unplugged: 3V3 ↔ GND on P1 > 1 kΩ; + of C1 (band) and of C2 on the 3V3; no short between neighbouring strips.',
+      'Controller on USB, switch off: screen 1 displays, the mic gives I2S samples, the ADXL345 answers at 0x53 and INT1 toggles.']),
+    (5, 'Left tube: power block ↔ left middle, microSD', 'everything crossing the left tube', '2, 3.6, 3.7, 3.8',
+     ['Printed columns needed from here on. Left tube glued in its fixed column, left leg and left middle joined (README.md, Assembly order), lids off. Slip the collar of the joint on the bundle before finishing the free ends.',
+      'Thread the listed wires through the tube BARE, then pull their free ends at least 5 cm out of the back to crimp them: an end with a connector or a board no longer passes the 8 mm bore. The amplifier pair (step 6) and the right cell pair (step 2) also cross this tube: thread them at the same time.',
+      'microSD reader: power LED removed; C4 10 µF tantalum lying flat (+ on VCC; only ~6.6 mm up to the TPS63020) and C5 100 nF on its VCC / GND pins; without pull-ups on the reader, R5–R9 10 k from CMD, D0, D1, D2 and D3 to VCC (SD_3V3). Then a 5-wire pigtail (male contacts, X15).'],
+     [CAPPED, 'Without USB, controller unplugged, switch on: 3.3 V on P1. Switch off, plug the controller, switch on: it boots from the cells.',
+      'VBAT/2 and USB_DET read by the controller; the microSD is read; SD_EN high cuts its 3.3 V.']),
+    (6, 'Middle tube and right middle', 'screen 2, amplifier, speaker, AM312, P2', '2, 3.6, 3.8',
+     ['Middle tube glued, right middle column joined, collar on the bundle. Thread the wires of this tube BARE, the right cell pair with them, before any crimping or soldering at their free end.',
+      'Plan renders/spit_board_p2.svg. Right-angle header on the back of screen 2 (X4). Amplifier: 1 × 4 (GAIN removed) + 1 × 3 headers (X5), screw terminal not fitted: the speaker pair is soldered on OUT+ / OUT−, C7 + on VIN, band (−) to GND.',
+      'AM312: 3-wire pigtail (male contacts, X7), breakout pins trimmed flush, breakout slipped into a heat-shrink sock (it passes 5 mm from the middle tube exit).'],
+     [CAPPED, 'Before power, modules unplugged: 3V3 ↔ GND on P2 > 1 kΩ; + of C10 on the 3V3, + of C12 on PIR_VDD; strip cut C11 open (A11 ↔ F11 = 1 kΩ, R10).',
+      'Screen 2 displays; sound in the speaker; AMP_SD low cuts the amplifier; PIR rises when a hand passes.']),
+    (7, 'Right tube and right leg', 'DS3231, BME280, right cell', '2, 3.4, 3.8',
+     ['Right tube glued, right leg joined, collar on the bundle. Thread the wires of this tube BARE, with the right cell pair of step 2. F2 on the right + plate, then solder the two right cell wires.',
+      'DS3231: right-angle header, 32K removed, power LED and coin-cell charging resistor removed (the CR2032 is not rechargeable). BME280: 1 × 4 header (no LED on this board).',
       'X9: each contact takes two wires (P2 + the continuation to X8), crimped together without folding back.',
       'Right tube: twist SDA with GND and SCL with 3V3 (long I2C bus, next to SCK / BCLK).'],
      ['I2C scan: 0x53 (ADXL345), 0x57 (DS3231 EEPROM), 0x68 (DS3231), 0x76 or 0x77 (BME280).',
-      'Before plugging in the right cell (X16): same voltage as the left one within 0.05 V.']),
+      'Before plugging in the right cell (X16): same model and age, same voltage as the left one within 0.05 V.']),
 ]
 
 
@@ -203,7 +211,7 @@ def where(e, g):
 
 
 def slack(e):
-    """service loop at an end, cm: P3 slides out with the S3 (6–8 cm), boards / modules / connectors come out of the back"""
+    """service loop at an end, cm: P3 slides out with the controller (6–8 cm), boards / modules / connectors come out of the back"""
     if e.get('board') == 's3':
         return 7
     if e['kind'] != 'S':
@@ -303,7 +311,7 @@ def end_text(e):
             return f'<b>{e["block"]}</b> {e["sub"]} · hole {e["port"]} <small>(wire {e["plan"]} of the plan)</small>'
         return f'{e["block"]} · {e["port"]}'
     title = CONNS[e['ref']][0].split(' · ')[0]
-    return f'<b>{e["ref"]}</b> {title} · case {e["port"]}'
+    return f'<b>{e["ref"]}</b> {title} · cavity {e["port"]}'
 
 
 def wire_swatch(w):
@@ -349,6 +357,14 @@ def diagrams(step, wires):
     return out
 
 
+def marks(r, x, y, s, wd):
+    """coloured band or black rings of a wire, drawn on its straight end next to the block edge (s = 1: to the right)"""
+    if isinstance(r, str):
+        return (f'<rect x="{min(x + s * 5, x + s * 15)}" y="{y - wd / 2 - 1.5}" width="10" height="{wd + 3}" fill="{KIT[r]}" '
+                'stroke="var(--ink)" stroke-width="1"/>')
+    return ''.join(f'<path d="M{x + s * (5 + 5 * k)} {y - wd / 2 - 2} v{wd + 4}" stroke="#111" stroke-width="2"/>' for k in range(r))
+
+
 def diagram(step, done, started):
     """blocks in SPIT's columns (left leg on the left), one row per wire end, wires drawn between them"""
     blocks = {}   # name -> dict(col, ports: [(port label, end, wire, side)])
@@ -365,11 +381,11 @@ def diagram(step, done, started):
     for name, b in blocks.items():
         b['lane'] = lane_of(b['col'], b['ports'][0][0]['kind'])
     lanes = sorted({b['lane'] for b in blocks.values()})
-    BW, RH, TOP = 255, 19, 64
+    BW, RH, TOP, GAP = 255, 19, 64, 96
     LX, x = {}, 120
     for i, ln_ in enumerate(lanes):
         if i:
-            x += BW + (32 if ln_ // 2 == lanes[i - 1] // 2 else 96)
+            x += BW + GAP
         LX[ln_] = x
     order = sorted(blocks, key=lambda n: (blocks[n]['lane'], blocks[n]['frame'] != 'P',
                                           int(n[1:].split()[0]) if n[0] == 'X' and n[1].isdigit() else 0, n))
@@ -391,19 +407,28 @@ def diagram(step, done, started):
         out.append(f'<text x="{x + BW - 34}" y="{y + 18}" class="tg" text-anchor="middle">{ft}</text>')
         out.append(f'<text x="{x + 10}" y="{y + 19}" class="bt">{esc(name)}</text>')
         out.append(f'<text x="{x + 10}" y="{y + 35}" class="pt m">{esc(b["sub"])}</text>')
+        px = max(len(p[0]['port']) for p in b['ports']) * 7.3 + 9      # signal column, then the stubs' step
+        ps = px + max(len(p[2]['net']) for p in b['ports']) * 6.7 + 8
         for k, p in enumerate(b['ports']):
             e, o, w, stub = p
             py = y + 52 + k * RH
             right = side(p) > 0
             y_of[(w['n'], id(e))] = (x + BW if right else x, py, right)
-            x0 = x + (12 if right else 70)
+            x0 = x + (12 if right else 62)
             out.append(f'<text x="{x0}" y="{py + 4}" class="pt">{esc(e["port"])}</text>')
-            out.append(f'<text x="{x0 + 70}" y="{py + 4}" class="pt m">{esc(w["net"])}</text>')
+            out.append(f'<text x="{x0 + px:.0f}" y="{py + 4}" class="pt m">{esc(w["net"])}</text>')
             if stub:
-                out.append(f'<text x="{x0 + 128}" y="{py + 4}" class="ps">→ st. {w["step"]}</text>')
-            out.append(f'<text x="{x + BW - 30 if right else x + 30}" y="{py + 4}" class="pw" text-anchor="{"end" if right else "start"}">W{w["n"]}</text>')
+                out.append(f'<text x="{x0 + ps:.0f}" y="{py + 4}" class="ps">→ st. {w["step"]}</text>')
+            out.append(f'<text x="{x + BW - 31 if right else x + 31}" y="{py + 4}" class="pw" text-anchor="{"end" if right else "start"}">W{w["n"]}</text>')
         lane_y[lane] = y + h + 22
-    H = max(lane_y.values()) + 10
+    # wires that pass a lane of blocks go under it, each on its own line, never behind a block
+    def passed(w):
+        lo, hi = sorted((blocks[w['A']['block']]['lane'], blocks[w['B']['block']]['lane']))
+        return [l for l in lanes if lo < l < hi]
+    under = sorted((w for w in done if passed(w)), key=lambda w: -y_of[(w['n'], id(w['A']))][1])
+    floor = max((lane_y[l] for w in under for l in passed(w)), default=0)
+    under = {w['n']: floor + 9 * k for k, w in enumerate(under)}
+    H = max([*lane_y.values(), *(y + 12 for y in under.values())]) + 10
     W = LX[lanes[-1]] + BW
     bg = []
     cols = sorted({l // 2 for l in lanes})
@@ -416,21 +441,33 @@ def diagram(step, done, started):
         bg.append(f'<rect x="{xm - 22}" y="28" width="44" height="{H - 40}" rx="8" fill="var(--tube)"/>')
         bg.append(f'<text x="{xm}" y="20" class="tl" text-anchor="middle">{esc(" + ".join(TUBE[c] for c in range(c1, c2)))}</text>')
     ln, sy = [], []
+    ST = 20
     for w in done:
         a = y_of[(w['n'], id(w['A']))]
         b = y_of[(w['n'], id(w['B']))]
         (x1, y1, r1), (x2, y2, r2) = a, b
-        if r1 == r2:   # loop on the same side of a lane
-            d1 = d2 = min(150, 40 + abs(y2 - y1) * .25) * (1 if r1 else -1)
+        s1, s2 = x1 + (ST if r1 else -ST), x2 + (ST if r2 else -ST)   # straight ends, where the bands and rings sit
+        head, tail = f'M{x1} {y1} L{s1} {y1}', f'L{x2} {y2}'
+        if w['n'] in under:
+            if x1 > x2:
+                x1, y1, s1, x2, y2, s2 = x2, y2, s2, x1, y1, s1
+                head, tail = f'M{x1} {y1} L{s1} {y1}', f'L{x2} {y2}'
+            yc, mid = under[w['n']], passed(w)
+            xa, xb = LX[mid[0]], LX[mid[-1]] + BW
+            path = (f'{head} C{(s1 + xa) / 2} {y1} {(s1 + xa) / 2} {yc} {xa} {yc} L{xb} {yc} '
+                    f'C{(xb + s2) / 2} {yc} {(xb + s2) / 2} {y2} {s2} {y2} {tail}')
+        elif r1 == r2:   # loop on the same side of a lane
+            d = min(90, 20 + abs(y2 - y1) * .25) * (1 if r1 else -1)
+            path = f'{head} C{s1 + d} {y1} {s2 + d} {y2} {s2} {y2} {tail}'
         else:
-            k = max(60, abs(x2 - x1) * .45)
-            d1, d2 = (k if r1 else -k), (k if r2 else -k)
-        path = f'M{x1} {y1} C{x1 + d1} {y1} {x2 + d2} {y2} {x2} {y2}'
+            k = abs(s2 - s1) * .5 * (1 if r1 else -1)
+            path = f'{head} C{s1 + k} {y1} {s2 - k} {y2} {s2} {y2} {tail}'
         wd = 4.2 if w['awg'] == 26 else 2.6
         ln.append(f'<path d="{path}" fill="none" stroke="var(--casing)" stroke-width="{wd + 1.6}"/>')
         ln.append(f'<path d="{path}" fill="none" stroke="{KIT[w["colr"]]}" stroke-width="{wd}"/>')
         for e, (x, y, r) in ((w['A'], a), (w['B'], b)):
             sy.append(sym(e['kind'], e.get('g', ''), x + (-15 if r else 15), y))
+            sy.append(marks(w['rings'], x, y, 1 if r else -1, wd))
     for w in started:
         e = w['A'] if w['A']['step'] == step else w['B']
         x, y, r = y_of[(w['n'], id(e))]
@@ -462,7 +499,7 @@ def table(ws, show_step=False):
 
 def page(wires):
     steps = []
-    for n, title, sub, prep, tests in STEPS:
+    for n, title, sub, bring, prep, tests in STEPS:
         done = [w for w in wires if w['step'] == n]
         started = [w for w in wires if w['start'] == n and w['step'] > n]
         crimp = sorted({(e['ref'], e['g']) for w in done for e in (w['A'], w['B']) if e['kind'] != 'S'},
@@ -475,14 +512,13 @@ def page(wires):
         steps.append(f'''
   <section class="step" id="e{n}">
     <h2><span class="num">{n}</span> {esc(title)}</h2>
-    <p class="sub">{esc(sub)} · {len(done)} wires finished · housings to fill: {crimp_txt}</p>
+    <p class="sub">{esc(sub)} · {len(done)} wires finished · housings to fill: {crimp_txt} · bench: <a href="../tests/bench/bring-up.md">bring-up.md</a> {bring}</p>
     <div class="cols">
       <div><h4>Before</h4><ol>{"".join(f"<li>{esc(p)}</li>" for p in prep)}</ol></div>
       <div><h4>Bench test</h4><ul class="tests">{"".join(f"<li>{esc(t)}</li>" for t in tests)}</ul></div>
     </div>
     {"".join(f'<div class="sheet{" portrait" if pr else ""}"><p class="cap">Step {n} · {esc(title)}: {cap}</p>{svg}</div>' for cap, svg, pr in diagrams(n, wires))}
-    <h4>Wires finished at this step ({len(done)})</h4>
-    {table(done)}
+    {f"<h4>Wires finished at this step ({len(done)})</h4>{table(done)}" if done else ""}
     {st}
   </section>''')
     conn_cards = []
@@ -560,6 +596,7 @@ td small {{ color: var(--muted); }}
 .legend {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px 28px; }}
 .legend div {{ display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: start; font-size: 14px; }}
 .legend .e {{ justify-self: start; }}
+.legend .wide {{ grid-column: 1 / -1; }}
 .cards {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }}
 .card {{ background: var(--sheet); border: 1px solid var(--rule); border-radius: 5px; padding: 10px 12px; font-size: 13.5px; }}
 .pins {{ display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }}
@@ -576,6 +613,8 @@ td small {{ color: var(--muted); }}
   body {{ padding: 0; font-size: 10pt; background: #fff; }}
   .wrap {{ display: block; max-width: none; }}
   .wrap > * {{ margin-bottom: 5mm; }}
+  .lead {{ max-width: none; }}
+  .legend.frames {{ grid-template-columns: repeat(4, 1fr); }}
   .cols {{ grid-template-columns: 1fr 1fr; gap: 2mm 8mm; }}
   .cols ol, .cols ul {{ font-size: 9pt; }}
   nav {{ display: none; }}
@@ -587,10 +626,10 @@ td small {{ color: var(--muted); }}
   .sheet.portrait svg {{ max-height: 172mm; }}
   .sheet svg {{ width: 100% !important; height: auto; max-height: 172mm; }}
   .tbl {{ overflow: visible; }}
-  table {{ font-size: 8pt; }}
-  th, td {{ padding: 2px 4px; }}
+  table {{ font-size: 8pt; line-height: 1.3; }}
+  th, td {{ padding: 1px 4px; }}
   tr, .card {{ break-inside: avoid; }}
-  h2, h4 {{ break-after: avoid; }}
+  h2, h3, h4, .small {{ break-after: avoid; }}
   #conn {{ break-before: page; }}
   #long table {{ width: auto; }}
   .cards {{ grid-template-columns: repeat(3, 1fr); }}
@@ -609,9 +648,14 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
 <div class="wrap">
   <header>
     <h1>SPIT — wiring guide</h1>
-    <p class="lead">The {len(wires)} SPIT wires ({n26} in 26 AWG, the rest in 30 AWG), in build order. Each step is tested
-    on the bench before the next; everything is done outside SPIT, fitting comes at the end. The board plans
-    (renders/spit_board_*.svg) give hole by hole, this guide gives both ends of every wire.</p>
+    <p class="lead">The {len(wires)} SPIT wires ({n26} in 26 AWG, the rest in 30 AWG), in build order. Steps 1 to 4
+    are built and tested on the bench, outside SPIT. From step 5 on the printed columns are needed: the bundles cross
+    the pivot tubes bare, with the columns already joined, and their free ends are crimped or soldered afterwards, pulled out of the open
+    backs; once both ends are finished, a bundle no longer goes in. Each step is tested before the next: its pass
+    criteria and result sheets are in <a href="../tests/bench/bring-up.md">tests/bench/bring-up.md</a>, at the step numbers given under each title. The board
+    plans (renders/spit_board_*.svg) give hole by hole, this guide gives both ends of every wire.</p>
+    <p class="lead"><b>Plug and unplug only</b> with the switch off, the charger and the controller's USB-C out.
+    <b>Never 5 V on the charger input while a bench supply replaces the cells.</b></p>
   </header>
   <section>
     <h3>Wire end code (the same on the board plans)</h3>
@@ -619,29 +663,28 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
       <div><span class="e s">●</span><span><b>Soldered</b>: on a board hole (plan shown) or on a module pad / lead. Tin the wire, solder, heat-shrink over the joint if it is exposed.</span></div>
       <div><span class="e d">DF</span><span><b>Dupont, female contact</b> crimped (SN-28B, 30 AWG folded in two; two wires in one contact: together, without folding), slid into housing Xn at the cavity shown (cavity 1 = pin 1, paint dot).</span></div>
       <div><span class="e d">DM</span><span><b>Dupont, male contact</b>: the module side of an inline pair (pigtails of X3, X7, X15).</span></div>
-      <div><span class="e x">XHF</span><span><b>JST-XH female</b> crimped, on the power block side (X10, X13, X14) or the cell side (X12).</span></div>
+      <div><span class="e x">XHF</span><span><b>JST-XH female</b> crimped, on the power block side (X10, X13, X14) or the cell side (X12, X16).</span></div>
       <div><span class="e x">XHM</span><span><b>JST-XH male</b> crimped, the other side of the pair.</span></div>
       <div><span class="sw" style="background:#f07800"><i></i><i></i></span><span><b>Wire colour</b>, thick = 26 AWG, strokes = black heat-shrink rings at both ends (1 = I2S / PIR, 2 = I2C, 3 = microSD).</span></div>
-      <div><span class="sw big" style="background:#d7262b"><i class="band" style="background:#f07800"></i></span><span><b>Power pairs</b>: red / black = battery and 5 V, white / blue = regulated 3V3. Rails sharing red / black carry a <b>coloured band</b> (10 mm of coloured heat-shrink, shrunk 2–3 cm from each end, the same on the + and on its GND): none = cell B+ / B−, <b>white</b> = TP4056 OUT+ / OUT−, <b>yellow</b> = VPATH, <b>orange</b> = VSYS, <b>purple</b> = VUSB. Slip the band on before soldering or crimping.</span></div>
+      <div class="wide"><span class="sw big" style="background:#d7262b"><i class="band" style="background:#f07800"></i></span><span><b>Power pairs</b>: red / black = battery and 5 V, white / blue = regulated 3V3. Rails sharing red / black carry a <b>coloured band</b> (10 mm of coloured heat-shrink, shrunk 2–3 cm from each end, the same on the + and on its GND): none = cell B+ / B−, <b>white</b> = TP4056 OUT+ / OUT−, <b>yellow</b> = VPATH, <b>orange</b> = VSYS, <b>purple</b> = VUSB. Slip the band on before soldering or crimping.</span></div>
     </div>
   </section>
   <section>
     <h3>Diagram blocks (frame colour)</h3>
     <div class="legend frames">
-      <div><span class="fr" style="border-color:#2f8f5b">P</span><span><b>Hand-wired board</b>: P1, P2 (stripboards), P3 S3 carrier, P4 power path (pad perfboards); plans renders/spit_board_*.svg.</span></div>
+      <div><span class="fr" style="border-color:#2f8f5b">P</span><span><b>Hand-wired board</b>: P1, P2 (stripboards), P3 controller support board, P4 power path (pad perfboards); plans renders/spit_board_*.svg.</span></div>
       <div><span class="fr" style="border-color:#8e44c4">M</span><span><b>Module or part</b> under its name: TP4056, TPS63020, INMP441, AM312, microSD reader, switch, cells, speaker…</span></div>
       <div><span class="fr" style="border-color:#2a62d6">X</span><span><b>Dupont connector</b>, one side (female or male); cavities are numbered from pin 1.</span></div>
       <div><span class="fr" style="border-color:#f07800">X</span><span><b>JST-XH connector</b>, one side (female or male).</span></div>
     </div>
   </section>
-  <nav><h3>Steps</h3><ol>{"".join(f'<li><a href="#e{n}">{n}. {esc(t)}</a></li>' for n, t, *_ in STEPS)}<li><a href="#long">Lengths</a></li><li><a href="#tous">Full list</a></li><li><a href="#conn">Connectors</a></li></ol></nav>
-  <p class="small">In the diagrams, SPIT is seen from the front (left leg on the left), one column per SPIT column, the tubes between them. A block = a board, a module or one side of a connector; each line = one wire end. A wire started at one step and finished later leaves the block with an arrow "→ st. n".</p>
+  <nav><h3>Steps</h3><ol>{"".join(f'<li><a href="#e{n}">{n}. {esc(t)}</a></li>' for n, t, *_ in STEPS)}<li><a href="#long">Lengths</a></li><li><a href="#conn">Connectors</a></li></ol></nav>
+  <p class="small">In the diagrams, SPIT is seen from the front (left leg on the left), one column per SPIT column, the tubes between them. A block = a board, a module or one side of a connector; each line = one wire end. The coloured bands and the black rings are drawn at both ends of each wire. A wire that passes a column without stopping runs under its blocks. A wire started at one step and finished later leaves the block with an arrow "→ st. n".</p>
   {"".join(steps)}
   <section class="step" id="long"><h2>Wire lengths</h2>
-    <p class="sub">Taken from the 3D model (spit.scad): route from one end to the other along the column, through the pivot (z {geo_pz:.0f}) when the wire changes column, +10 % for bends, + service loop at each end (7 cm at the P3 carrier, 4 cm at connectors, 2–3 cm at boards and modules), + 3 cm per tube (leg rotation). Length to cut = estimated + {TOL} cm; module pigtails are {PIGTAIL} cm. Cut at assembly time, after offering the wire up in SPIT if possible.</p>
+    <p class="sub">Taken from the 3D model (spit.scad): route from one end to the other along the column, through the pivot (z {geo_pz:.0f}) when the wire changes column, +10 % for bends, + service loop at each end (7 cm at P3, 4 cm at connectors, 2–3 cm at boards and modules), + 3 cm per tube (leg rotation). Length to cut = estimated + {TOL} cm; module pigtails are {PIGTAIL} cm. Cut at assembly time, after offering the wire up in SPIT if possible.</p>
     {totals}
   </section>
-  <section class="step" id="tous"><h2>Full wire list</h2><p class="sub">step where it is started → finished</p>{table(wires, True)}</section>
   <section id="conn"><h3>Connectors (harness side, cavity 1 on the left)</h3><div class="cards">{"".join(conn_cards)}</div></section>
 </div>
 '''

@@ -586,7 +586,7 @@
 <rect x="330" y="780.0" width="44" height="34" rx="3" fill="#d5d8da" stroke="#7d868b" stroke-width="1"/>
 <text x="352.0" y="801.0" font-size="9.5" text-anchor="middle" fill="#5e676d">plugged</text>
 <text x="352.0" y="828.0" font-size="9.5" text-anchor="middle" fill="#1d2226" font-family="IBM Plex Mono, monospace">—</text>
-<text x="100" y="874.0" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">COMPOSANTS</text>
+<text x="100" y="874.0" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">PARTS</text>
 <text x="100" y="892.0" font-size="12" fill="#1d2226"><tspan font-weight="600">R4 10 k</tspan><tspan x="250" font-family="IBM Plex Mono, monospace" font-size="11">1 E8 (BL_EN) · 2 E11 (GND)</tspan></text>
 <text x="250" y="907.0" font-size="11" fill="#5e676d">BL_EN → GND, lying (7.62 pitch)</text>
 <text x="100" y="923.0" font-size="12" fill="#1d2226"><tspan font-weight="600">C2 10 µF 16 V</tspan><tspan x="250" font-family="IBM Plex Mono, monospace" font-size="11">+ G9 (3V3) · - G10 (GND)</tspan></text>
@@ -610,22 +610,22 @@
 <text x="122" y="1220.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 1  A10  GND</text>
 <text x="290" y="1220.0" font-size="11.5" fill="#5e676d">blue 30 AWG</text>
 <rect x="484.5" y="1209.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1219.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1220.0" font-size="11.5" fill="#1d2226">X1 screen 1 GND  [X1 br. 1]</text>
+<text x="510" y="1220.0" font-size="11.5" fill="#1d2226">X1 screen 1 GND  [X1 pin 1]</text>
 <circle cx="108" cy="1233.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1237.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 2  B10  GND</text>
 <text x="290" y="1237.0" font-size="11.5" fill="#5e676d">blue 26 AWG</text>
 <circle cx="492" cy="1233.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
-<text x="510" y="1237.0" font-size="11.5" fill="#1d2226">S3 G (J5)</text>
+<text x="510" y="1237.0" font-size="11.5" fill="#1d2226">P3 J3</text>
 <circle cx="108" cy="1250.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1254.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 3  C10  GND</text>
 <text x="290" y="1254.0" font-size="11.5" fill="#5e676d">blue 26 AWG</text>
 <rect x="481.0" y="1243.5" width="22" height="13" rx="2" fill="#f07800"/><text x="492" y="1253.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">XHM</text>
-<text x="510" y="1254.0" font-size="11.5" fill="#1d2226">left tube → TPS63020 GND (X13)  [X13 br. 4]</text>
+<text x="510" y="1254.0" font-size="11.5" fill="#1d2226">left tube → TPS63020 GND (X13)  [X13 pin 4]</text>
 <circle cx="108" cy="1267.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1271.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 4  B11  GND</text>
 <text x="290" y="1271.0" font-size="11.5" fill="#5e676d">blue 30 AWG, 3 rings</text>
 <rect x="484.5" y="1260.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1270.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1271.0" font-size="11.5" fill="#1d2226">left tube → X15 microSD GND (twisted with CLK)  [X15 br. 5]</text>
+<text x="510" y="1271.0" font-size="11.5" fill="#1d2226">left tube → X15 microSD GND (twisted with CLK)  [X15 pin 5]</text>
 <circle cx="108" cy="1284.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1288.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 5  C11  GND</text>
 <text x="290" y="1288.0" font-size="11.5" fill="#5e676d">blue 30 AWG</text>
@@ -635,27 +635,27 @@
 <text x="122" y="1305.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 6  D11  GND</text>
 <text x="290" y="1305.0" font-size="11.5" fill="#5e676d">blue 30 AWG</text>
 <rect x="484.5" y="1294.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1304.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1305.0" font-size="11.5" fill="#1d2226">X3 mic GND (→ ADXL345)  [X3 br. 5]</text>
+<text x="510" y="1305.0" font-size="11.5" fill="#1d2226">X3 mic GND (→ ADXL345)  [X3 pin 5]</text>
 <circle cx="108" cy="1318.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1322.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 7  A9  3V3</text>
 <text x="290" y="1322.0" font-size="11.5" fill="#5e676d">white 30 AWG</text>
 <rect x="484.5" y="1311.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1321.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1322.0" font-size="11.5" fill="#1d2226">X1 screen 1 VCC  [X1 br. 2]</text>
+<text x="510" y="1322.0" font-size="11.5" fill="#1d2226">X1 screen 1 VCC  [X1 pin 2]</text>
 <circle cx="108" cy="1335.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1339.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 8  B9  3V3</text>
 <text x="290" y="1339.0" font-size="11.5" fill="#5e676d">white 26 AWG</text>
 <circle cx="492" cy="1335.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
-<text x="510" y="1339.0" font-size="11.5" fill="#1d2226">S3 3V (A4)</text>
+<text x="510" y="1339.0" font-size="11.5" fill="#1d2226">P3 A22</text>
 <circle cx="108" cy="1352.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1356.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 9  C9  3V3</text>
 <text x="290" y="1356.0" font-size="11.5" fill="#5e676d">white 26 AWG</text>
 <rect x="481.0" y="1345.5" width="22" height="13" rx="2" fill="#f07800"/><text x="492" y="1355.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">XHM</text>
-<text x="510" y="1356.0" font-size="11.5" fill="#1d2226">left tube → TPS63020 VOUT (X13)  [X13 br. 3]</text>
+<text x="510" y="1356.0" font-size="11.5" fill="#1d2226">left tube → TPS63020 VOUT (X13)  [X13 pin 3]</text>
 <circle cx="108" cy="1369.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1373.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">10  D9  3V3</text>
 <text x="290" y="1373.0" font-size="11.5" fill="#5e676d">white 30 AWG</text>
 <rect x="484.5" y="1362.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1372.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1373.0" font-size="11.5" fill="#1d2226">X3 mic VDD (→ ADXL345)  [X3 br. 4]</text>
+<text x="510" y="1373.0" font-size="11.5" fill="#1d2226">X3 mic VDD (→ ADXL345)  [X3 pin 4]</text>
 <circle cx="108" cy="1386.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1390.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">11  F9  3V3</text>
 <text x="290" y="1390.0" font-size="11.5" fill="#5e676d">white 30 AWG</text>
@@ -665,62 +665,62 @@
 <text x="122" y="1407.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">12  A8  BL_EN</text>
 <text x="290" y="1407.0" font-size="11.5" fill="#5e676d">brown 30 AWG</text>
 <circle cx="492" cy="1403.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
-<text x="510" y="1407.0" font-size="11.5" fill="#1d2226">S3 IO7 (B7)</text>
+<text x="510" y="1407.0" font-size="11.5" fill="#1d2226">P3 A17 (IO7)</text>
 <circle cx="108" cy="1420.0" r="6.5" fill="#8a5326" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1424.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">13  B8  BL_EN</text>
 <text x="290" y="1424.0" font-size="11.5" fill="#5e676d">brown 30 AWG</text>
 <rect x="484.5" y="1413.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1423.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1424.0" font-size="11.5" fill="#1d2226">X1 screen 1 BLK  [X1 br. 8]</text>
+<text x="510" y="1424.0" font-size="11.5" fill="#1d2226">X1 screen 1 BLK  [X1 pin 8]</text>
 <circle cx="108" cy="1437.0" r="6.5" fill="#8a5326" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1441.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">14  C8  BL_EN</text>
 <text x="290" y="1441.0" font-size="11.5" fill="#5e676d">brown 30 AWG</text>
 <rect x="484.5" y="1430.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1440.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1441.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 BLK  [X4 br. 8]</text>
+<text x="510" y="1441.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 BLK  [X4 pin 8]</text>
 <circle cx="108" cy="1454.0" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1458.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">15  A7  DC</text>
 <text x="290" y="1458.0" font-size="11.5" fill="#5e676d">red 30 AWG</text>
 <circle cx="492" cy="1454.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
-<text x="510" y="1458.0" font-size="11.5" fill="#1d2226">S3 IO13 (A7)</text>
+<text x="510" y="1458.0" font-size="11.5" fill="#1d2226">P3 A5 (IO13)</text>
 <circle cx="108" cy="1471.0" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1475.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">16  B7  DC</text>
 <text x="290" y="1475.0" font-size="11.5" fill="#5e676d">red 30 AWG</text>
 <rect x="484.5" y="1464.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1474.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1475.0" font-size="11.5" fill="#1d2226">X1 screen 1 DC  [X1 br. 6]</text>
+<text x="510" y="1475.0" font-size="11.5" fill="#1d2226">X1 screen 1 DC  [X1 pin 6]</text>
 <circle cx="108" cy="1488.0" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1492.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">17  C7  DC</text>
 <text x="290" y="1492.0" font-size="11.5" fill="#5e676d">red 30 AWG</text>
 <rect x="484.5" y="1481.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1491.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1492.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 DC  [X4 br. 6]</text>
+<text x="510" y="1492.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 DC  [X4 pin 6]</text>
 <circle cx="108" cy="1505.0" r="6.5" fill="#f07800" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1509.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">18  A6  RST</text>
 <text x="290" y="1509.0" font-size="11.5" fill="#5e676d">orange 30 AWG</text>
 <circle cx="492" cy="1505.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
-<text x="510" y="1509.0" font-size="11.5" fill="#1d2226">S3 IO8 (B6)</text>
+<text x="510" y="1509.0" font-size="11.5" fill="#1d2226">P3 A12 (IO8)</text>
 <circle cx="108" cy="1522.0" r="6.5" fill="#f07800" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1526.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">19  B6  RST</text>
 <text x="290" y="1526.0" font-size="11.5" fill="#5e676d">orange 30 AWG</text>
 <rect x="484.5" y="1515.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1525.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1526.0" font-size="11.5" fill="#1d2226">X1 screen 1 RES  [X1 br. 5]</text>
+<text x="510" y="1526.0" font-size="11.5" fill="#1d2226">X1 screen 1 RES  [X1 pin 5]</text>
 <circle cx="108" cy="1539.0" r="6.5" fill="#f07800" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1543.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">20  C6  RST</text>
 <text x="290" y="1543.0" font-size="11.5" fill="#5e676d">orange 30 AWG</text>
 <rect x="484.5" y="1532.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1542.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1543.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 RES  [X4 br. 5]</text>
+<text x="510" y="1543.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 RES  [X4 pin 5]</text>
 <circle cx="108" cy="1556.0" r="6.5" fill="#23964a" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1560.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">21  A5  MOSI</text>
 <text x="290" y="1560.0" font-size="11.5" fill="#5e676d">green 30 AWG</text>
 <circle cx="492" cy="1556.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
-<text x="510" y="1560.0" font-size="11.5" fill="#1d2226">S3 IO11 (C10, after R20)</text>
+<text x="510" y="1560.0" font-size="11.5" fill="#1d2226">P3 C7 (IO11, after R20)</text>
 <circle cx="108" cy="1573.0" r="6.5" fill="#23964a" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1577.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">22  B5  MOSI</text>
 <text x="290" y="1577.0" font-size="11.5" fill="#5e676d">green 30 AWG</text>
 <rect x="484.5" y="1566.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1576.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1577.0" font-size="11.5" fill="#1d2226">X1 screen 1 SDA  [X1 br. 4]</text>
+<text x="510" y="1577.0" font-size="11.5" fill="#1d2226">X1 screen 1 SDA  [X1 pin 4]</text>
 <circle cx="108" cy="1590.0" r="6.5" fill="#23964a" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1594.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">23  C5  MOSI</text>
 <text x="290" y="1594.0" font-size="11.5" fill="#5e676d">green 30 AWG</text>
 <rect x="484.5" y="1583.5" width="15" height="13" rx="2" fill="#2a62d6"/><text x="492" y="1593.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">DF</text>
-<text x="510" y="1594.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 SDA  [X4 br. 4]</text>
+<text x="510" y="1594.0" font-size="11.5" fill="#1d2226">middle tube → X4 screen 2 SDA  [X4 pin 4]</text>
 <text x="100" y="1621.0" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">NOTES</text>
 <text x="100" y="1639.0" font-size="11.5" fill="#1d2226">left and right edges (≈ 1.5 mm): front stops, and the lid ribs bearing on rows 1 and 12 (no hole used in column</text>
 <text x="100" y="1654.0" font-size="11.5" fill="#1d2226">A / I there), 2 mm off the copper side elsewhere</text>

@@ -143,7 +143,7 @@ CARRIER = dict(
         ('R13', 'Rv', '33 Ω', {'1': ('B13', 'BCLK_S3'), '2': ('C13', 'BCLK')}, 'BCLK'),
         ('R14', 'Rv', '33 Ω', {'1': ('B14', 'LRC_S3'), '2': ('C14', 'LRC')}, 'LRC'),
         ('R11', 'Rv', '33 Ω', {'1': ('I15', 'SD_CLK_S3'), '2': ('H15', 'SD_CLK')}, 'SD_CLK'),
-        ('C1', 'C', '220 µF CMS 7343', {'+': ('E21', '3V3'), '-': ('G21', 'GND'), '_fixed': True}, 'SMD tantalum 7.3 × 4.3 lying flat under the controller, band (+) on the E21 side; a lead offcut soldered on each end, through E21 / G21 (Panasonic POSCAP 10TPE220ML, 10 V polymer, ESR 25 mΩ)'),
+        ('C1', 'C', '220 µF SMD 7343', {'+': ('E21', '3V3'), '-': ('G21', 'GND'), '_fixed': True}, 'SMD tantalum 7.3 × 4.3 lying flat under the controller, band (+) on the E21 side; a lead offcut soldered on each end, through E21 / G21 (Panasonic POSCAP 10TPE220ML, 10 V polymer, ESR 25 mΩ)'),
         ('C6', 'Cc', '100 nF', {'1': ('I20', 'VBAT/2'), '2': ('H20', 'GND')}, 'GPIO1 → GND, small ceramic (no tantalum, no film: too wide)'),
         ('C8', 'Cc', '100 nF', {'1': ('I5', 'USB_DET'), '2': ('H5', 'GND'), '_fixed': True}, 'GPIO21 → GND, small ceramic (no film: too wide); one row away from the round side of Q4'),
         ('Q4', 'T', 'BC547B', {'E': ('G7', 'GND'), 'B': ('H7', 'VSENSE_B'), 'C': ('I7', 'VSENSE'), '_flat': 'N'},
@@ -204,20 +204,20 @@ P1 = dict(
     links=[('link', ['I10', 'I11'], 'GND 10–11')],
     cuts=[],
     wires=[
-        ('A10', 'GND', 'blue', 30, 0, 'X1 screen 1 GND', ['X1.GND']), ('B10', 'GND', 'blue', 26, 0, 'S3 G (J5)'),
+        ('A10', 'GND', 'blue', 30, 0, 'X1 screen 1 GND', ['X1.GND']), ('B10', 'GND', 'blue', 26, 0, 'P3 J3'),
         ('C10', 'GND', 'blue', 26, 0, 'left tube → TPS63020 GND (X13)', ['X13.GND log']),
         ('B11', 'GND', 'blue', 30, 3, 'left tube → X15 microSD GND (twisted with CLK)', ['X15.GND']),
         ('C11', 'GND', 'blue', 30, 0, 'middle tube → P2 GND'), ('D11', 'GND', 'blue', 30, 0, 'X3 mic GND (→ ADXL345)', ['X3.GND']),
-        ('A9', '3V3', 'white', 30, 0, 'X1 screen 1 VCC', ['X1.VCC']), ('B9', '3V3', 'white', 26, 0, 'S3 3V (A4)'),
+        ('A9', '3V3', 'white', 30, 0, 'X1 screen 1 VCC', ['X1.VCC']), ('B9', '3V3', 'white', 26, 0, 'P3 A22'),
         ('C9', '3V3', 'white', 26, 0, 'left tube → TPS63020 VOUT (X13)', ['X13.3V3']), ('D9', '3V3', 'white', 30, 0, 'X3 mic VDD (→ ADXL345)', ['X3.VDD']),
         ('F9', '3V3', 'white', 30, 0, 'middle tube → P2 3V3'),
-        ('A8', 'BL_EN', 'brown', 30, 0, 'S3 IO7 (B7)'), ('B8', 'BL_EN', 'brown', 30, 0, 'X1 screen 1 BLK', ['X1.BLK']),
+        ('A8', 'BL_EN', 'brown', 30, 0, 'P3 A17 (IO7)'), ('B8', 'BL_EN', 'brown', 30, 0, 'X1 screen 1 BLK', ['X1.BLK']),
         ('C8', 'BL_EN', 'brown', 30, 0, 'middle tube → X4 screen 2 BLK', ['X4.BLK']),
-        ('A7', 'DC', 'red', 30, 0, 'S3 IO13 (A7)'), ('B7', 'DC', 'red', 30, 0, 'X1 screen 1 DC', ['X1.DC']),
+        ('A7', 'DC', 'red', 30, 0, 'P3 A5 (IO13)'), ('B7', 'DC', 'red', 30, 0, 'X1 screen 1 DC', ['X1.DC']),
         ('C7', 'DC', 'red', 30, 0, 'middle tube → X4 screen 2 DC', ['X4.DC']),
-        ('A6', 'RST', 'orange', 30, 0, 'S3 IO8 (B6)'), ('B6', 'RST', 'orange', 30, 0, 'X1 screen 1 RES', ['X1.RES']),
+        ('A6', 'RST', 'orange', 30, 0, 'P3 A12 (IO8)'), ('B6', 'RST', 'orange', 30, 0, 'X1 screen 1 RES', ['X1.RES']),
         ('C6', 'RST', 'orange', 30, 0, 'middle tube → X4 screen 2 RES', ['X4.RES']),
-        ('A5', 'MOSI', 'green', 30, 0, 'S3 IO11 (C10, after R20)'), ('B5', 'MOSI', 'green', 30, 0, 'X1 screen 1 SDA', ['X1.SDA']),
+        ('A5', 'MOSI', 'green', 30, 0, 'P3 C7 (IO11, after R20)'), ('B5', 'MOSI', 'green', 30, 0, 'X1 screen 1 SDA', ['X1.SDA']),
         ('C5', 'MOSI', 'green', 30, 0, 'middle tube → X4 screen 2 SDA', ['X4.SDA']),
     ],
     strip_names={10: 'GND', 9: 'GND', 8: '3V3', 7: 'BL_EN', 6: 'DC', 5: 'RST', 4: 'MOSI'},
@@ -247,7 +247,7 @@ P2 = dict(
     links=[('jumper', ['I10', 'I5'], 'GND 10 ↔ 5')],
     cuts=['C11'],
     wires=[
-        ('A11', 'AMP_SD_S3', 'brown', 30, 1, 'middle tube → S3 IO4 (A9)'), ('F11', 'AMP_SD', 'brown', 30, 1, 'X5 amplifier SD', ['X5.SD']),
+        ('A11', 'AMP_SD_S3', 'brown', 30, 1, 'middle tube → P3 A20 (IO4)'), ('F11', 'AMP_SD', 'brown', 30, 1, 'X5 amplifier SD', ['X5.SD']),
         ('A10', 'GND', 'blue', 30, 0, 'middle tube → P1 GND'), ('B10', 'GND', 'blue', 30, 0, 'X4 screen 2 GND', ['X4.GND']),
         ('C10', 'GND', 'blue', 30, 0, 'right tube → X8 DS3231 / X9 BME280 GND', ['X9.GND', 'X8.GND']), ('D10', 'GND', 'blue', 30, 0, 'X7 AM312 GND', ['X7.GND']),
         ('A9', '3V3', 'white', 30, 0, 'middle tube → P1 3V3'), ('B9', '3V3', 'white', 30, 0, 'X4 screen 2 VCC', ['X4.VCC']),
@@ -255,7 +255,7 @@ P2 = dict(
         ('A8', 'SDA', 'green', 30, 2, 'middle tube → ADXL345 SDA', ['X2.SDA']), ('C8', 'SDA', 'green', 30, 2, 'right tube → X9 / X8 SDA', ['X9.SDA', 'X8.SDA']),
         ('A7', 'SCL', 'yellow', 30, 2, 'middle tube → ADXL345 SCL', ['X2.SCL']), ('C7', 'SCL', 'yellow', 30, 2, 'right tube → X9 / X8 SCL', ['X9.SCL', 'X8.SCL']),
         ('D6', 'PIR_VDD', 'white', 30, 0, 'X7 AM312 VIN', ['X7.VIN']),
-        ('A2', 'PIR', 'red', 30, 1, 'middle tube → S3 IO3 (B10)'), ('F4', 'PIR_OUT', 'red', 30, 1, 'X7 AM312 OUT', ['X7.OUT']),
+        ('A2', 'PIR', 'red', 30, 1, 'middle tube → P3 A11 (IO3)'), ('F4', 'PIR_OUT', 'red', 30, 1, 'X7 AM312 OUT', ['X7.OUT']),
     ],
     strip_names={10: 'AMP_SD_S3 | AMP_SD', 9: 'GND', 8: '3V3', 7: 'SDA', 6: 'SCL', 5: 'PIR_VDD', 4: 'GND', 3: 'PIR_OUT', 1: 'PIR'},
     notes=[
@@ -291,17 +291,17 @@ POWER_BOARD = dict(
         ('bridge', ['E2', 'F2'], ''), ('bridge', ['I3', 'I4'], ''), ('bridge', ['C3', 'D3'], ''),
     ],
     wires=[
-        ('E5', 'VUSB', 'red', 26, 'purple', 'TP4056 IN+ (VUSB)'), ('B4', 'OUT+', 'red', 26, 'white', 'TP4056 OUT+'),
+        ('E5', 'VUSB', 'red', 26, 'purple', 'TP4056 IN+'), ('B4', 'OUT+', 'red', 26, 'white', 'TP4056 OUT+'),
         ('A5', 'VPATH', 'red', 26, 'yellow', 'X10 → switch SW1 (VPATH)', ['X10.VPATH']),
         ('D3', 'VSYS', 'red', 26, 'orange', 'X10 ← switch SW1 (VSYS)', ['X10.VSYS']), ('C3', 'VSYS', 'red', 26, 'orange', 'TPS63020 VIN'),
         ('C3', 'VSYS', 'red', 26, 'orange', 'X13 → amplifier VIN (twisted pair)', ['X13.VSYS']),
         ('B1', 'GND', 'black', 26, 'white', 'TP4056 OUT−'), ('B1', 'GND', 'black', 26, 'orange', 'TPS63020 GND'),
         ('E1', 'GND', 'black', 26, 'orange', 'X13 → amplifier GND (twisted pair)', ['X13.GND amp']),
-        ('I3', 'VBAT/2', 'grey', 30, 0, 'TP4056 B+ pad (R2 1 MΩ in line at the pad end)', [], {'inline': ('R2', '1 MΩ', 'B+', 'far')}), ('I3', 'VBAT/2', 'grey', 30, 0, 'X14 → left tube → S3 IO1', ['X14.VBAT/2']),
+        ('I3', 'VBAT/2', 'grey', 30, 0, 'TP4056 B+', [], {'inline': ('R2', '1 MΩ', 'B+', 'far')}), ('I3', 'VBAT/2', 'grey', 30, 0, 'X14 → left tube → S3 IO1', ['X14.VBAT/2']),
         ('E2', 'USB_DET', 'orange', 30, 0, 'X14 → left tube → S3 IO21', ['X14.USB_DET']),
         ('H8', '3V3', 'white', 30, 0, 'TPS63020 VOUT'), ('I6', 'SD_3V3', 'white', 30, 3, 'X15 → microSD reader VCC', ['X15.3V3']),
         ('H5', 'SD_EN', 'brown', 30, 3, 'X14 → left tube → S3 IO42', ['X14.SD_EN']),
-        ('D3', 'VSYS', 'grey', 30, 0, 'R23 1 MΩ in line (heat-shrink, at this end) → X14 → left tube → carrier G9 (VSENSE_B)',
+        ('D3', 'VSYS', 'grey', 30, 0, 'R23 1 MΩ in line (heat-shrink, at this end) → X14 → left tube → P3 H8 (VSENSE_B)',
          ['X14.VSENSE_B'], {'inline': ('R23', '1 MΩ', 'VSENSE_B')}),
     ],
     notes=[
@@ -914,7 +914,7 @@ def render(b):
         ty = y + 92
     # tables
     lines = []
-    lines.append(('h', 'Composants'))
+    lines.append(('h', 'Parts'))
     for ref, kind, val, pins, note in b['parts']:
         if kind == 'HDR':
             hs = sorted({v[0] for v in pins.values()}, key=lambda s: (s[0], int(s[1:])))
@@ -940,7 +940,7 @@ def render(b):
     lines.append(('h', 'Wires (drawing no. · hole · signal · wire · other end: ● soldered, D Dupont, XH JST-XH, F / M · to)'))
     for i, (hole, net, colr, g, rings, to, *tg) in enumerate(b['wires'], 1):
         rg = rings_text(rings)
-        pins = ' + '.join(f'{t.split(".", 1)[0]} br. {pin_no(*t.split(".", 1))}' for t in (tg[0] if tg else []))
+        pins = ' + '.join(f'{t.split(".", 1)[0]} pin {pin_no(*t.split(".", 1))}' for t in (tg[0] if tg else []))
         t0 = tg[0][0].split('.', 1)[0] if tg and tg[0] else None
         far = ('XH' if t0 in XH else 'D', gender(t0, b['key'])) if t0 else ('S', '')
         lines.append(('w', f'{i}', f'{hole}  {net}', f'{NAME[colr]} {g} AWG{rg}', to + (f'  [{pins}]' if pins else ''), colr, far))
@@ -1054,7 +1054,7 @@ def draw_parts(b, e, hp, S):
         elif kind == 'C':
             (x1, y1), (x2, y2) = pts[0], pts[1]
             cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-            if 'CMS' in val:  # SMD chip lying flat (7343), its band on the + end
+            if 'SMD' in val:  # SMD chip lying flat (7343), its band on the + end
                 rad = 2.15 * S
                 ang = math.degrees(math.atan2(y2 - y1, x2 - x1))
                 e(f'<rect x="{cx - 3.65 * S}" y="{cy - rad}" width="{7.3 * S}" height="{2 * rad}" rx="2" fill="#e0a43a" stroke="#8a5e15" stroke-width="1" transform="rotate({ang} {cx} {cy})"/>')

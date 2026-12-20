@@ -67,10 +67,10 @@ td.n { font: 600 14px var(--f-mono); white-space: nowrap; }
 <div class="wrap">
   <header>
     <h1>SPIT — wiring, back view</h1>
-    <p>SPIT lying on its belly, lids removed. Seen from the back, the left leg is on the right of the drawing. Dimensions in mm, to scale; wires are schematic (they run behind the boards, on the lid side).</p>
+    <p>SPIT lying on its belly, lids removed. Seen from the back, the left leg is on the right of the drawing. Dimensions in mm, to scale; wires are schematic (they run behind the boards, on the lid side). This page is only the drawing: what each wire connects, how its two ends are made (soldered, Dupont, JST-XH), its length and the build order are in the <a href="spit_harness.html">wiring guide</a>; signals, power and connectors are explained in the <a href="design_notes.md">design notes</a>.</p>
   </header>
   <div class="grid">
-    <div class="sheet"><svg id="d" viewBox="-30 -20 184 292" role="img" aria-label="Back view of SPIT with cells, charger, LOLIN S3 Mini, screens, speaker, amplifier, microSD reader and wires"></svg></div>
+    <div class="sheet"><svg id="d" viewBox="-30 -20 184 292" role="img" aria-label="Back view of SPIT with cells, charger, controller, screens, speaker, amplifier, microSD reader and wires"></svg></div>
     <aside>
       <section>
         <h2>Wires: actual kit colours</h2>
@@ -89,30 +89,14 @@ td.n { font: 600 14px var(--f-mono); white-space: nowrap; }
         </ul>
       </section>
       <section>
-        <h2>Nets</h2>
-        <ul class="legend">
-          <li><i class="k b" style="background:linear-gradient(var(--k-red) 0% 50%,var(--k-blk) 50% 100%)"></i><span>Pack B+ / B−<small>2 × 18650 in parallel, twisted pair, right cell → charger through the 3 tubes</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-red) 0% 50%,var(--k-blk) 50% 100%)"></i><span>+VSYS / GND<small>cells (TP4056 OUT+ via AO3401A) or mains (micro-USB socket in the foot via D1 1N5822) → floor switch → star on the power-path board (z ≈ 171) → TPS63020 (3.3 V); dedicated twisted VSYS/GND pair → amplifier VIN. GND = TP4056 OUT− (≠ B−, the DW01 sits between them)</small></span></li>
-          <li><i class="k b" style="background:var(--k-wht)"></i><span>3V3 / logic GND<small>TPS63020 output (left leg) → P1 → S3 3V3 pin (26 AWG white / blue); screens, RTC, accelerometer, mic, sensors in 30 AWG white / blue; microSD locally</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-yel) 0% 20%,var(--k-grn) 20% 40%,var(--k-red) 40% 60%,var(--k-pur) 60% 80%,var(--k-org) 80% 100%)"></i><span>Screen SPI ×5<small>SCK, MOSI, DC, CS, RST per screen; SCK split on the S3 carrier (R12 → screen 1, R19 → screen 2, 47 Ω), no T on P1</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-yel) 0% 33%,var(--k-pur) 33% 67%,var(--k-grn) 67% 100%)"></i><span>I2S ×3 (1 ring)<small>I2S0: BCLK, LRC, DIN → amplifier (middle tube); I2S1: SCK, WS, SD ← mic, local (mic L/R to GND)</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-yel) 0% 50%,var(--k-grn) 50% 100%)"></i><span>I2C ×2 (2 rings)<small>daisy chain: S3 → ADXL345 (0x53) → middle tube → P2 → right tube → BME280 (0x76) and DS3231 (0x68, EEPROM 0x57) in the right leg; pull-ups already on the boards; SQW not wired</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-yel) 0% 33%,var(--k-pur) 33% 67%,var(--k-grn) 67% 100%)"></i><span>microSD ×3 (3 rings)<small>SDMMC 1-bit: CLK (33 Ω at the S3), CMD, D0 → reader in the left leg, + 3V3 cut in sleep by Q5 (SD_EN, GPIO42) and a dedicated GND from P1 (twisted with CLK); 10 k pull-ups (to the switched 3V3) on CMD, D0, D1, D2, D3 if the reader has none; 10 µF + 100 nF at the reader; 10 MHz</small></span></li>
-          <li><i class="k" style="background:var(--k-brn)"></i><span>BL_EN · AMP_SD<small>GPIO7 → BLK of both screens (backlight, PWM possible); GPIO4 → R10 1 k + R18 10 k on P2 → amplifier SD (off at boot and in sleep). Not the S3 EN pad (reset)</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-wht) 0% 33%,var(--k-red) 33% 67%,var(--k-blu) 67% 100%)"></i><span>Motion sensor<small>AM312 behind a Ø10 hole in the front (top of the right middle, z ≈ 233), 1.25 mm right of the column axis; R17 1 k on P2 (under screen 2), 3 wires to the sensor; PIR (active high, red 1 ring) goes back through the middle tube to GPIO3</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-gry) 0% 50%,var(--k-org) 50% 100%)"></i><span>VBAT/2 (grey) · USB_DET (orange) · VSENSE_B (grey)<small>dividers on the power-path board → GPIO1 / GPIO21, through the left tube; VSYS through R23 1 M (in line at the board) → Q4 on the carrier → GPIO47</small></span></li>
-          <li><i class="k b" style="background:linear-gradient(var(--k-yel) 0% 50%,var(--k-grn) 50% 100%)"></i><span>Weather sensor<small>BME280 (I2C 0x76) in the right leg, the coolest spot (z ≈ 190), sensor facing a Ø1.5 vent in the front; SDA / SCL / 3V3 / GND from P2 through the right tube, with the DS3231 (z ≈ 107)</small></span></li>
-        </ul>
-      </section>
-      <section>
         <h2>Boards (colour = bus)</h2>
         <ul class="legend sw">
           <li><i style="background:var(--b-pow)"></i><span>Power<small>TP4056 (+ D3, C9), power path, F1 / F2, TPS63020</small></span></li>
-          <li><i style="background:var(--b-ctrl)"></i><span>Brain<small>LOLIN S3 Mini</small></span></li>
+          <li><i style="background:var(--b-ctrl)"></i><span>Brain<small>ESP32-S3 N32R16V on its support board P3</small></span></li>
           <li><i style="background:var(--screen);outline:2px solid var(--b-spi);outline-offset:-2px"></i><span>SPI<small>screens 1 and 2 (green frame)</small></span></li>
           <li><i style="background:var(--b-i2c)"></i><span>I2C<small>DS3231, ADXL345, BME280</small></span></li>
           <li><i style="background:var(--b-i2s0)"></i><span>I2S0<small>MAX98357A (amplifier)</small></span></li>
-          <li><i style="background:var(--b-i2s1)"></i><span>I2S1<small>INMP441 (micro)</small></span></li>
+          <li><i style="background:var(--b-i2s1)"></i><span>I2S1<small>INMP441 (microphone)</small></span></li>
           <li><i style="background:var(--b-sd)"></i><span>SDMMC<small>microSD reader</small></span></li>
           <li><i style="background:var(--b-io)"></i><span>GPIO<small>AM312 (R17 on P2)</small></span></li>
           <li><i style="background:var(--b-dist)"></i><span>Distribution<small>boards P1 / P2</small></span></li>
@@ -124,46 +108,14 @@ td.n { font: 600 14px var(--f-mono); white-space: nowrap; }
         <table>
           <tr><th>Joint</th><th>Wires</th><th>Content</th></tr>
           <tr><td>left leg ↔ left middle</td><td class="n">14</td><td>B+, B−, VBAT/2 (→ GPIO1), USB_DET (→ GPIO21), SD_EN (GPIO42 → Q5), VSENSE_B (VSYS through R23 → Q4 → GPIO47), logic GND and 3V3 from the TPS63020 (→ P1), amplifier VSYS + GND, microSD: CLK, CMD, D0, GND · ~37 %</td></tr>
-          <tr><td>left middle ↔ right middle</td><td class="n">19</td><td>B+, B−, amplifier VSYS + GND, screen 2: SPI ×5 (SCK straight from R19 on the carrier), 3V3, GND, BL_EN, AMP_SD, I2S ×3, PIR (motion sensor), SDA / SCL (to the right leg) · Ø7 bore ~38 % full (4 × 26 + 15 × 30 AWG). Two GNDs: the amplifier one (VSYS/GND pair, straight back to the star) and the logic GND of screen 2 (from P1)</td></tr>
+          <tr><td>left middle ↔ right middle</td><td class="n">19</td><td>B+, B−, amplifier VSYS + GND, screen 2: SPI ×5 (SCK straight from R19 on P3), 3V3, GND, BL_EN, AMP_SD, I2S ×3, PIR (motion sensor), SDA / SCL (to the right leg) · Ø7 bore ~38 % full (4 × 26 + 15 × 30 AWG). Two GNDs: the amplifier one (VSYS/GND pair, straight back to the star) and the logic GND of screen 2 (from P1)</td></tr>
           <tr><td>right middle ↔ right leg</td><td class="n">6</td><td>B+, B−, SDA, SCL, 3V3, GND (DS3231 + BME280) · ~14 %</td></tr>
         </table>
       </section>
-      <section>
-        <h2>Connectors (everything comes apart: bench test first, no soldering to redo)</h2>
-        <table>
-          <tr><th>Ref.</th><th>Module ↔ harness</th><th>Type · keying</th><th>Where (z in mm)</th></tr>
-          <tr><td class="n">socket</td><td>LOLIN S3 Mini ↔ its carrier</td><td>2 female 2 × 8 headers</td><td>left middle, 8–43: S3 + carrier come out from the back on their wire loop, then the S3 is unplugged</td></tr>
-          <tr><td class="n">X1</td><td>screen 1</td><td>Dupont 1 × 8 on a <b>right-angle</b> header on the back, pins down · 1 mm rib glued on the lid-side face of the housing</td><td>left middle, flat on the back of the screen, 205–223</td></tr>
-          <tr><td class="n">X2</td><td>ADXL345</td><td>Dupont 1 × 8 (5 wires) · INT2 pin removed, cavity plugged</td><td>left middle, left edge, 103–124</td></tr>
-          <tr><td class="n">X3</td><td>INMP441</td><td>pigtail + inline Dupont 1 × 6 (5 wires) · 6<sup>th</sup> cavity plugged on the female side, empty on the male side</td><td>left middle, against the lid, 103–131</td></tr>
-          <tr><td class="n">X4</td><td>screen 2</td><td>as X1</td><td>right middle, 205–223</td></tr>
-          <tr><td class="n">X5</td><td>MAX98357A</td><td>two housings: 1 × 4 (LRC, BCLK, DIN, GAIN removed and plugged) + 1 × 3 (SD, GND, VIN; reversed: SD and VIN swap through R10, no damage)</td><td>right middle, top edge of the amplifier, ~93</td></tr>
-          <tr><td class="n">X7</td><td>AM312</td><td>pigtail + inline Dupont 1 × 4 (3 wires) · empty cavity plugged</td><td>right middle, against the lid next to the screen, 191–225</td></tr>
-          <tr><td class="n">X8</td><td>DS3231</td><td>Dupont 1 × 6 on its right-angle pins (4 wires) · 32K pin removed, cavity plugged</td><td>right leg, above the board, 145–166</td></tr>
-          <tr><td class="n">X9</td><td>BME280</td><td>Dupont 1 × 4 on its pins · unkeyed: reversed, nothing breaks (I2C bus stuck)</td><td>right leg, top edge, ~204</td></tr>
-          <tr><td class="n">X10</td><td>J1 + SW1 ↔ power block (VUSB, GND, VPATH, VSYS)</td><td>inline JST-XH 4 (keyed): the charge port cable and the switch cable in one housing</td><td>left leg, parked above the TP4056, front row, 144–166</td></tr>
-          <tr><td class="n">X12</td><td>left cell ↔ power block</td><td>inline JST-XH 2 (female on the cell side)</td><td>left leg, above the TP4056, 144–166</td></tr>
-          <tr><td class="n">X16</td><td>right cell ↔ power block (through the 3 tubes)</td><td>inline JST-XH 2 (female on the cell side); both cells joined on the TP4056 B+ / B− pads</td><td>left leg, above the power-path board, 180–202</td></tr>
-          <tr><td class="n">X13</td><td>power block ↔ tubes (amplifier VSYS / GND, 3V3, logic GND)</td><td>inline JST-XH 4</td><td>left leg, above the TP4056, 144–166</td></tr>
-          <tr><td class="n">X14</td><td>power block ↔ tubes (VBAT/2, USB_DET, SD_EN, VSENSE_B)</td><td>inline JST-XH 4</td><td>left leg, above the TP4056, its own row in front of X10, 144–166</td></tr>
-          <tr><td class="n">X15</td><td>microSD reader</td><td>pigtail + inline Dupont 1 × 6 (5 wires) · empty cavity plugged</td><td>left leg, front corridor, 107–141</td></tr>
-        </table>
-        <p class="note">The harness is soldered once (P1, P2, S3 carrier, power-path board, cell plates, tube wires); every module plugs into it. TP4056 + power path + TPS63020 make a power block soldered and tested on the bench, linked by X10–X14, parked in the free cavity above the TP4056 (visible from the back, lid open); the boards slide in one by one with a 4–5 cm loop. Female side of the inline pairs = powered harness side. Plug / unplug only with the switch off, charger and S3 USB-C unplugged. 3 to 5 cm loop at each module to pull it out from the back before unplugging it. Volumes checked in the model and drawn in orange in the sections (renders/spit_column_sections.svg).</p>
-      </section>
-      <section class="notes"><h2>Notes</h2>
-      <p class="note">Power: TPS63020 (buck-boost, 3.3 V, EN to VIN, PS/SYNC to GND) in the left leg, 3.3 V straight to the S3 3V3 pin. Software cut-off at 3.3 V on B+ (VBAT/2 on GPIO1). The S3 internal regulator is only used on USB. Firmware: ignore the cut-off if B+ &lt; 2.5 V or if USB_DET is high (S3 powered from the PC USB, switch off), and keep BL_EN and AMP_SD low until the supply is validated.</p>
-      <p class="note">Resettable fuses F1, F2 (PPTC 30 V, 1.6 A) on the + of each cell, flat on the upper shelf of each leg (z 100.5–103.7); D3 (TVS) and C9 (22 µF) on the TP4056 IN pads, R_PROG 1.2 k (1 A charge, factory); twisted pairs B+/B−, amplifier VSYS/GND and microSD CLK/GND; tubes deburred, heat-shrink at the tube exits.</p>
-      <p class="note">BL_EN (GPIO7) only drives the backlight (BLK) of both screens: PWM possible. R4 10 k holds it low at boot; PWM at ~20 kHz. The AM312 has its own filter on P2 (R21 100 Ω + C12 10 µF tantalum), and P2 its decoupling (C10 10 µF + C11 100 nF). AMP_SD (GPIO4) has its own wire: R10 1 k in series and R18 10 k to GND on P2, the amplifier stays off at boot and in sleep; high → left channel: send the same sample on both channels.</p>
-      <p class="note">Mains: a USB charger on the micro-USB socket of the left foot powers SPIT (≈ 4.7 V on VSYS) while the cells charge on their own.</p>
+      <section class="notes"><h2>Safety</h2>
+      <p class="note">Plug / unplug a module only with the switch off, the charger and the controller's USB-C unplugged.</p>
       <p class="note">Before joining the two cells: same model, same age, voltages equal within 0.05 V.</p>
-      <p class="note">The S3 VBUS pin only gets its own USB-C: the PC 5 V never goes back to the cells, flash with the switch on or off.</p>
-      <p class="note">ADXL345 and mic in the controller column, wired locally; DS3231 and BME280 in the right leg, through the right tube (I2C ×2, 3V3, GND from P2). Every module plugs in through a connector (see the table above).</p>
       <p class="note">DS3231 ZS-042 with a CR2032 (not rechargeable): remove the charging resistor (200 Ω) or the diode near the coin-cell holder, otherwise the board tries to charge the cell.</p>
-      <p class="note">ADXL345 on I2C: CS → 3V3, SDO → GND (address 0x53); INT1 → GPIO2 for wake on tap. Pins cut flush on the wall side.</p>
-      <p class="note">INMP441 mic: chip side against the wall, the hole of the metal can facing the Ø1 hole drilled in the vertical groove. Adhesive foam gasket around it, never glue on the hole.</p>
-      <p class="note">microSD: 3.3 V reader without regulator, flat in the left leg (z ≈ 117), under the TPS63020 and the TP4056 (z ≈ 125 / 136), socket towards the lid; the card goes in through the slot of the left leg lid (part lid_leg_sd), without opening. ~30 cm of wire from the S3: SDMMC at 10 MHz, R11 33 Ω on CLK. Free GPIOs of your choice (the ESP32-S3 matrix routes SDMMC anywhere). Its 3V3 goes through Q5 (AO3401A, R22 100 k on the gate) on the power-path board: cut in sleep, GPIO42 (SD_EN) low = on; set CLK / CMD / D0 as inputs before cutting.</p>
-      <p class="note">Switch recessed in the floor, lever 0.5 mm back: flip it with a pen tip through the slot.</p>
-      <p class="note">Screen 2 RST goes through the tube (forgotten in the old count of 6 SPI wires).</p>
       </section>
     </aside>
   </div>
@@ -182,10 +134,11 @@ function box(x0, z0, w, h, fill, stroke = 'var(--col-edge)', sw = .25, dash) {
   if (dash) a['stroke-dasharray'] = dash;
   return el('rect', a);
 }
+const labels = [];   // drawn last, above the wires
 function text(x, z, s, size = 2.6, cls = 't', anchor = 'middle', rot) {
   const a = { x: X(x), y: Y(z), 'font-size': size, 'text-anchor': anchor, class: cls, 'dominant-baseline': 'middle' };
   if (rot) a.transform = `rotate(${rot} ${X(x)} ${Y(z)})`;
-  el('text', a).textContent = s;
+  labels.push(() => { el('text', a).textContent = s; });
 }
 // Wires are drawn in the real colours of the wire kits (30 AWG: 8 colours, one per signal role; 26 AWG power), each
 // on a dark casing so white / yellow stay visible; a bundle is its wires side by side. Heat-shrink rings (bus marks)
@@ -247,13 +200,13 @@ el('line', { x1: X(124) - 2.75, x2: X(124) - 2.75, y1: Y(0), y2: Y(250), stroke:
 // columns, interiors, lid bosses, splints
 const legRows = [25.7, 103, 186, 210.8], midRows = [4.6, 99.2, 135.9];
 const seam = [158.7, 66.2, 66.2, 158.7];
-const names = ['jambe gauche', 'milieu gauche', 'milieu droit', 'jambe droite'];
+const names = ['left leg', 'left middle', 'right middle', 'right leg'];
 cx.forEach((x0, i) => {
   const mid = i === 1 || i === 2;
   box(x0, 0, cw, H, 'var(--col)', 'var(--col-edge)', .4);
   box(x0 + wall, wall, cw - 2 * wall, H - 2 * wall, 'var(--sheet)', 'var(--rule)', .2);
   box(x0 + wall + .15, seam[i] - 10, cw - 2 * wall - .3, 20, 'var(--splint)', 'none');
-  text(x0 + c, seam[i] - 7.5, 'splint · seam ' + seam[i], 1.9, 't m');
+  text(x0 + c, seam[i] + (i === 1 ? 7.5 : -7.5), 'splint · seam ' + seam[i], 1.9, 't m');
   const bosses = [[c, 243.4], ...[4.6, 25.8].flatMap(bx => (mid ? midRows : legRows).map(z => [bx, z]))];
   bosses.forEach(([bx, z]) => el('circle', { cx: X(x0 + bx), cy: Y(z), r: 3.5, fill: 'var(--col)', stroke: 'var(--col-edge)', 'stroke-width': .2 }));
   text(x0 + c, 255.5, names[i], 2.5, 't h');
@@ -271,22 +224,23 @@ cx.forEach((x0, i) => {
   text(cx[i] + c, 91.5, '+', 3); text(cx[i] + c, 33, '−', 3);
 });
 // power leg: charge port in the foot, buck-boost / TP4056 / power-path board lying flat higher up (seen edge-on)
-box(cx[0] + c - 7.5, 2.6, 15, 13, 'var(--b-pow)'); text(cx[0] + c, 10.5, 'micro-USB', 1.8, 't h'); text(cx[0] + c, 7.2, 'charge', 1.4, 't m');
+box(1.8, 3.1, 1.5, 14.3, 'var(--b-pow)'); box(3.3, 6.4, 2.5, 7.85, 'var(--part)');   // J1 on the outer side wall, receptacle at the heel
+text(9.4, 19.4, 'J1 micro-USB', 1.5, 't h'); text(9.4, 17.2, 'charge, heel', 1.2, 't m');
+box(13.3, 5.5, 9.75, 5.8, 'var(--part)'); text(18.2, 8.4, 'SW1', 1.7, 't h');
 box(cx[0] + c - 13.1, 124.7, 26.2, 1.6, 'var(--b-pow)'); box(cx[0] + c - 4, 126.3, 8, 4, 'var(--part)');
-text(cx[0] + c, 121.7, 'TPS63020 → 3,3 V', 1.6, 't h');
+text(cx[0] + c, 121.7, 'TPS63020 → 3.3 V', 1.6, 't h');
 box(cx[0] + c - 13, 135.9, 26, 1.6, 'var(--b-pow)'); box(cx[0] + c - 9, 137.5, 7, 3.3, 'var(--part)');
 text(cx[0] + c + 4, 145.4, 'TP4056 + DW01', 1.7, 't h'); text(cx[0] + c + 4, 142.6, 'D3 + C9 · R_PROG 1.2 k', 1.2, 't m');
 box(cx[0] + c - 13.3, 170.8, 26.6, 1.6, 'var(--b-pow)'); box(cx[0] + c - 5, 172.4, 10, 6, 'var(--part)');
 text(cx[0] + c, 182, 'power path', 1.6, 't h'); text(cx[0] + c, 179.6, 'ground star', 1.3, 't m');
-box(cx[1] + c - 12.8, 8.1, 25.6, 34.4, 'var(--b-ctrl)'); text(cx[1] + c, 26, 'LOLIN', 2.6, 't h'); text(cx[1] + c, 22.5, 'S3 Mini', 2.6, 't h'); text(cx[1] + c, 18, 'single brain', 1.8, 't m');
+box(cx[1] + c - 12.75, 1.6, 25.5, 63.4, 'var(--b-ctrl)'); text(cx[1] + c, 38, 'ESP32-S3', 2.6, 't h'); text(cx[1] + c, 34.5, 'N32R16V', 2.6, 't h'); text(cx[1] + c, 30, 'on support board P3', 1.8, 't m');
 box(cx[1] + c - 6.7, 76.7, 13.4, 18, 'none', 'var(--col-edge)', .3, '1 .8'); text(cx[1] + c, 85.7, 'free slot', 1.8, 't m');
 // AM312 motion sensor at the top of the right middle column, above the screen, 1.25 right of the axis (R17 on P2)
 el('circle', { cx: X(cx[2] + c + 1.25), cy: Y(232.9), r: 6, fill: 'var(--b-io)', stroke: 'var(--col-edge)', 'stroke-width': .3 });
 text(cx[2] + c + 1.25, 232.4, 'AM312', 2, 't h');
 [1, 2].forEach((i, k) => {
   box(cx[i] + c - 13.5, 182.1, 27, 42, 'var(--screen)', 'var(--b-spi)', 1.2);
-  el('text', { x: X(cx[i] + c), y: Y(203), 'font-size': 2.6, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#e5e8e6', 'font-family': 'var(--f-mono)' }).textContent = 'screen ' + (k + 1);
-  el('text', { x: X(cx[i] + c), y: Y(199), 'font-size': 1.8, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#9aa3a8', 'font-family': 'var(--f-mono)' }).textContent = '1.3" CS';
+  text(cx[i] + c, 203, 'screen ' + (k + 1), 2.6); text(cx[i] + c, 199, '1.3" CS', 1.8, 't m');
 });
 // sensors on the inner front wall of col1, each just above a lid screw row
 box(cx[1] + c - 5, 127.7, 10, 10, 'var(--b-i2s1)'); text(cx[1] + c, 132.7, 'INMP441', 1.6, 't m');
@@ -295,7 +249,7 @@ box(cx[2] + c - 6.9, 30, 13.8, 25.3, 'var(--b-spk)'); text(cx[2] + c, 45, 'SPK',
 box(cx[2] + c - 8.85, 76.7, 17.7, 18.8, 'var(--b-i2s0)'); text(cx[2] + c, 86.1, 'MAX98357A', 2.2, 't h');
 // right leg (the cool one): RTC above the top cell shelf, weather sensor above the third screw row
 box(cx[3] + c - 11.09, 107, 22.18, 38.33, 'var(--b-i2c)'); text(cx[3] + c, 129, 'DS3231', 2.6, 't h'); text(cx[3] + c, 125, 'RTC + CR2032', 1.8, 't m');
-box(cx[3] + c - 5.75, 190, 11.5, 15, 'var(--b-i2c)'); text(cx[3] + c, 198.5, 'BME280', 1.9, 't h'); text(cx[3] + c, 195, 'vent Ø1.5', 1.3, 't m');
+box(cx[3] + c - 5.75, 190, 11.5, 15, 'var(--b-i2c)'); text(cx[3] + c, 198.5, 'BME280', 1.9, 't h'); text(cx[3] + c, 195, 'vent Ø2', 1.3, 't m');
 
 // distribution boards P1 / P2 below the screens (the bus splits happen there, see the schematic)
 [[1, 'P1 distribution'], [2, 'P2 · AMP_SD, 3V3, GND, I2C, PIR']].forEach(([i, l]) => { box(cx[i] + c - 12, 139.9, 24, 32, 'var(--b-dist)', 'var(--col-edge)', .35, '1 .7').setAttribute('fill-opacity', .4); text(cx[i] + c, 137.6, l, 1.5, 't m'); });
@@ -310,14 +264,12 @@ for (let k = 0; k < 3; k++) {
   const a = cx[k] + cw - wall - 5, b = cx[k + 1] + wall + 5;
   box(a, P - 4, b - a, 8, 'none', '#b8902a', .45);
 }
-text(30.8, 246.5, '12', 2.4, 't h'); text(62, 246.5, '19', 2.4, 't h'); text(93.2, 246.5, '6', 2.4, 't h');
+text(30.8, 246.5, '14', 2.4, 't h'); text(62, 246.5, '19', 2.4, 't h'); text(93.2, 246.5, '6', 2.4, 't h');
 
 // floor items (below z = 0)
-box(cx[0] + c - 5.8, -4.5, 11.6, 2.6, 'var(--pcb)'); text(cx[0] + c, -3.2, 'µUSB', 1.7);
-box(cx[0] + c - 6.5, -11, 13, 3.6, 'var(--part)'); text(cx[0] + c, -9.2, 'switch', 1.7);
-text(cx[0] + c, -14.5, 'floor: charge + switch (pen)', 1.8, 't m');
+box(14.8, -3.6, 6.8, 1.6, 'var(--part)'); text(cx[0] + c, -8, 'floor: switch slot (pen)', 1.8, 't m');
 box(cx[1] + c - 5.8, -4.5, 11.6, 2.6, 'var(--pcb)'); text(cx[1] + c, -3.2, 'USB-C', 1.7);
-text(cx[1] + c, -8, 'floor: flash (switch either way)', 1.8, 't m');
+text(cx[1] + c, -8, 'floor: flash, BOOT, RESET', 1.8, 't m');
 box(cx[3] + c - 6, -4.5, 12, 2.6, 'none', 'var(--rule)', .25, '1 .8'); text(cx[3] + c, -8, 'floor: nothing', 1.8, 't m');
 
 // wires (26 AWG: red B+ / VUSB / VPATH / VSYS with black B− / GND, rails told apart by a coloured band, white 3V3 /
@@ -325,21 +277,23 @@ box(cx[3] + c - 6, -4.5, 12, 2.6, 'none', 'var(--rule)', .25, '1 .8'); text(cx[3
 // 30 AWG: white 3V3 (VCC is white, as in industry) / blue GND of the screens and sensors, signals by role, see the legend)
 const L = { pP: P + 3.3, pN: P + 2.2, sys: P + 1.1, gnd: P, v33: P - 1.1, spi: P - 2.2, i2s: P - 3.3 };
 // VUSB (red, purple band): charge port → TP4056 IN+ and the power-path board (Q1 gate, D1, R1, R15 / R16)
-wire([[11, 15.6], [11, 18], [3.6, 18], [3.6, 170.8]], K('red'), A26, K('pur')); wire([[3.6, 137.5], [5, 137.5]], K('red'), A26); dot(3.6, 137.5, K('red'));
-text(2.6, 60, 'VUSB', 1.3, 't', 'middle', -90);
+wire([[3.6, 17.4], [3.6, 170.8]], K('red'), A26, K('pur')); wire([[3.6, 137.5], [5, 137.5]], K('red'), A26); dot(3.6, 137.5, K('red'));
+wire([[2.6, 17.4], [2.6, 137.5]], K('blk'), A26, K('pur'));   // its GND, to IN−
+text(5, 60, 'VUSB', 1.3, 't', 'middle', -90);
 // pack B+: TP4056 B+ → left cell + (F1) and through the three tubes to the right cell + (F2)
-wire([[21, 96.5], [21, 135.9]], K('red'), A26);
-wire([[21, 128], [28, 128], [28, L.pP], [95.6, L.pP], [95.6, 101], [103, 101], [103, 96.5]], K('red'), A26); dot(21, 128, K('red'));
-box(19.8, 100.5, 2.4, 3.2, 'var(--b-pow)', 'var(--w-pos)', .3); text(17.2, 102.1, 'F1', 1.4, 't h');
-box(101.8, 98, 2.4, 2.4, 'var(--b-pow)', 'var(--w-pos)', .3); text(99.6, 99.2, 'F2', 1.4, 't h');
+[[7.7, 21, 10], [101.3, 102, 112]].forEach(([x, , lead], i) => {   // F1, F2 standing on the inner front wall, in front of the cell
+  box(x, 69.2, 15, 16, 'none', 'var(--w-pos)', .3, '1 .6'); text(x + 7.5, 73, 'F' + (i + 1), 1.8, 't h'); wire([[lead, 85.2], [lead, 95.3]], K('red'), A26);
+});
+wire([[21, 85.2], [21, 135.9]], K('red'), A26);
+wire([[21, 128], [28, 128], [28, L.pP], [95.6, L.pP], [95.6, 87.5], [102, 87.5], [102, 85.2]], K('red'), A26); dot(21, 128, K('red'));
 // pack B−: bottom contacts → TP4056 B−
 wire([[c, 24.5], [c, 23.4], [19.5, 23.4], [19.5, 135.9]], K('blk'), A26);
 wire([[19.5, 120], [27, 120], [27, L.pN], [96.8, L.pN], [96.8, 120], [105, 120], [105, 23.4], [cx[3] + c, 23.4], [cx[3] + c, 24.5]], K('blk'), A26); dot(19.5, 120, K('blk'));
 // TP4056 OUT+ / OUT− → power-path board (Q1, star): red / black, white band
 wire([[25, 137.5], [25, 170.8]], K('red'), A26, K('wht')); wire([[26.5, 137.5], [26.5, 170.8]], K('blk'), A26, K('wht'));
 // VPATH (red, yellow band) down to the floor switch, VSYS (red, orange band) back up to the star
-wire([[7.6, 170.8], [7.6, -9.2], [cx[0] + c - 6.5, -9.2]], K('red'), A26, K('yel'));
-wire([[cx[0] + c + 6.5, -9.2], [23, -9.2], [23, 170.8]], K('red'), A26, K('org'));
+wire([[7.6, 170.8], [7.6, 13], [15.7, 13], [15.7, 11.3]], K('red'), A26, K('yel'));
+wire([[18.2, 11.3], [18.2, 14.5], [23, 14.5], [23, 170.8]], K('red'), A26, K('org'));
 // star → TPS63020 (its own VSYS / GND pair)
 wire([[22, 170.8], [22, 126.3]], K('red'), A26, K('org')); wire([[24, 170.8], [24, 126.3]], K('blk'), A26, K('org'));
 // star → amplifier VIN (own twisted VSYS / GND pair through the left and middle tubes; orange band ≠ the cell's B+ / B−)
@@ -347,29 +301,32 @@ wire([[22, 178.4], [22, 180], [26, 180], [26, L.sys], [65.3, L.sys], [65.3, 97.5
 wire([[24, 178.4], [24, 179], [27.3, 179], [27.3, L.gnd], [66.4, L.gnd], [66.4, 99], [82, 99], [82, 94.7]], K('blk'), A26, K('org'));
 // 3V3: TPS63020 → left tube → P1 → S3 3V pin (26 AWG white); screens and sensors in 30 AWG white
 wire([[16.5, 126.3], [16.5, L.v33], [55.2, L.v33]], K('wht'), A26);
-wire([[55.2, L.v33], [55.2, 54.5], [46, 54.5], [46, 42.5]], K('wht'), A26);
+wire([[55.2, L.v33], [55.2, 77.2], [47.7, 77.2], [47.7, 65]], K('wht'), A26);
 wire([[55.2, L.v33], [69.5, L.v33], [69.5, 224.1]], K('wht'));
 wire([[55.2, 180], [54, 180], [54, 182.1]], K('wht')); dot(55.2, 180, K('wht')); dot(55.2, L.v33, K('wht'));
 // logic GND: TPS63020 GND pad → left tube → P1 → S3 G (26 AWG blue); screens and sensors in 30 AWG blue
 wire([[14.5, 126.3], [14.5, P - 3.9], [34.6, P - 3.9]], K('blu'), A26);
-wire([[34.6, P - 3.9], [34.6, 48], [38, 48], [38, 42.3]], K('blu'), A26);
+wire([[34.6, P - 3.9], [34.6, 70.7], [38, 70.7], [38, 65]], K('blu'), A26);
 wire([[34.6, P - 3.9], [67.8, P - 3.9], [67.8, 224.1]], K('blu'));
 wire([[34.6, 179], [36.5, 179], [36.5, 182.1]], K('blu')); dot(34.6, 179, K('blu')); dot(34.6, P - 3.9, K('blu'));
 // VBAT/2 (B+ divider R2 / R3) and USB_DET (R15 / R16) from the power-path board → GPIO1 / GPIO21
-wire([[12.6, 172.4], [13.6, 172.4], [13.6, P + 3.9], [41.5, P + 3.9], [41.5, 42.5]], K('brn')); text(41.5, 92, 'VBAT/2', 1.4, 't', 'middle', -90);
-// VSENSE_B: VSYS through R23 1 M (in line at the power-path board) → Q4 / R24 on the carrier → GPIO47
-wire([[12.6, 173.4], [14.4, 173.4], [14.4, P + 4.7], [43.1, P + 4.7], [43.1, 42.5]], K('brn')); text(43.1, 120, 'VSENSE_B', 1.4, 't', 'middle', -90);
-wire([[12.6, 174.5], [12.3, 174.5], [12.3, P + 4.6], [42.2, P + 4.6], [42.2, 42.5]], K('org')); text(42.2, 100, 'USB_DET', 1.3, 't', 'middle', -90);
+wire([[12.9, 172.4], [12.9, P + 3.9], [41, P + 3.9], [41, 65]], K('gry')); text(41, 87, 'VBAT/2', 1.4, 't', 'middle', -90);
+wire([[12.3, 172.4], [12.3, P + 4.5], [41.6, P + 4.5], [41.6, 65]], K('org')); text(41.6, 98, 'USB_DET', 1.3, 't', 'middle', -90);
+// VSENSE_B: VSYS through R23 1 M (in line at the power-path board) → Q4 / R24 on P3 → GPIO47
+wire([[13.5, 172.4], [13.5, P + 5.1], [42.2, P + 5.1], [42.2, 65]], K('gry')); text(42.2, 128, 'VSENSE_B', 1.4, 't', 'middle', -90);
+// SD_EN (brown, 3 rings): GPIO42 → Q5 gate on the power-path board; INT1 (red): ADXL345 → GPIO2
+wire([[11.7, 172.4], [11.7, P + 5.7], [45.9, P + 5.7], [45.9, 65]], K('brn'), A30, 3); text(45.9, 148, 'SD_EN', 1.3, 't', 'middle', -90);
+wire([[46.7, 65], [46.7, 103.2]], K('red')); text(46.7, 98.5, 'INT1', 1.3, 't', 'middle', -90);
 // SPI ×5 (SCK yellow, MOSI green, DC red, CS purple, RST orange): screen 1 locally, screen 2 through the middle tube
 const SPI = [K('yel'), K('grn'), K('red'), K('pur'), K('org')];
-bundle([[52, 42.3], [52, 50], [56.6, 50], [56.6, 182.1]], SPI);
-bundle([[55, 42.3], [55, 51.5], [58.4, 51.5], [58.4, L.spi], [72, L.spi], [72, 224.1]], SPI);
+bundle([[52, 65], [52, 72.7], [56.6, 72.7], [56.6, 182.1]], SPI);
+bundle([[55, 65], [55, 74.2], [58.4, 74.2], [58.4, L.spi], [72, L.spi], [72, 224.1]], SPI);
 // I2S0 to the amp (BCLK yellow, LRC purple, DIN green, 1 ring)
 const I2S = [K('yel'), K('pur'), K('grn')];
-bundle([[49, 42.3], [49, 53], [59.6, 53], [59.6, L.i2s], [64.2, L.i2s], [64.2, 96], [72.5, 96], [72.5, 94.7]], I2S, 1);
+bundle([[49, 65], [49, 75.7], [59.6, 75.7], [59.6, L.i2s], [64.2, L.i2s], [64.2, 96], [72.5, 96], [72.5, 94.7]], I2S, 1);
 // I2C chain (SCL yellow, SDA green, 2 rings): S3 → ADXL345 → middle tube → P2 → right tube → BME280 and DS3231
 const I2C = [K('yel'), K('grn')];
-bundle([[40, 42.3], [40, 123.5]], I2C, 2); dot(40, 113);
+bundle([[40, 65], [40, 123.5]], I2C, 2); dot(40, 113);
 bundle([[40, 123.5], [40, 186], [47.4, 186], [47.4, P - 5.6], [73.6, P - 5.6], [73.6, 171.9]], I2C, 2);
 bundle([[76, 171.9], [76, P - 6.3], [100.8, P - 6.3], [100.8, 145.3]], I2C, 2); dot(100.8, 197.5);
 bundle([[100.8, 197.5], [103, 197.5]], I2C);
@@ -380,38 +337,39 @@ wire([[34.6, 115], [38.725, 115]], K('blu')); dot(34.6, 115, K('blu'));
 wire([[88, 165], [88, P - 1.1], [99.4, P - 1.1], [99.4, 145.3]], K('wht')); wire([[99.4, 196], [103, 196]], K('wht')); dot(99.4, 196, K('wht'));
 wire([[89.2, 163], [89.2, P], [98.2, P], [98.2, 145.3]], K('blu')); wire([[98.2, 194.5], [103, 194.5]], K('blu')); dot(98.2, 194.5, K('blu'));
 // microphone on I2S1 (MIC_BCLK yellow, MIC_WS purple, MIC_SD green, 1 ring; local), power from the lanes
-bundle([[50.5, 42.3], [50.5, 127.7]], I2S, 1);
+bundle([[50.5, 65], [50.5, 127.7]], I2S, 1);
 wire([[55.2, 135], [51.4, 135]], K('wht')); dot(55.2, 135, K('wht'));
 wire([[34.6, 133], [41.4, 133]], K('blu')); dot(34.6, 133, K('blu'));
 // BL_EN (brown): one GPIO → BLK of screen 1 (local) and of screen 2 (through the middle tube)
-wire([[58, 42.3], [58, 44], [61.4, 44], [61.4, P - 4.4], [63.6, P - 4.4], [63.6, 180]], K('brn'));
+wire([[58, 65], [58, 66.7], [61.4, 66.7], [61.4, P - 4.4], [63.6, P - 4.4], [63.6, 180]], K('brn'));
 wire([[61.4, 180], [59.4, 180], [59.4, 182.1]], K('brn')); dot(61.4, 180, K('brn'));
 wire([[63.6, 180], [64.8, 180], [64.8, 182.1]], K('brn')); dot(63.6, 180, K('brn'));
 // AMP_SD (brown, 1 ring): GPIO4 → middle tube → P2 (R10 in series, R18 to GND) → amplifier SD
-wire([[53.5, 42.3], [53.5, 45.5], [60.5, 45.5], [60.5, P + 4.3], [81, P + 4.3], [81, 171.9]], K('brn'), A30, 1);
+wire([[53.5, 65], [53.5, 68.2], [60.5, 68.2], [60.5, P + 4.3], [81, P + 4.3], [81, 171.9]], K('brn'), A30, 1);
 wire([[81, 139.9], [81, 101], [70.5, 101], [70.5, 94.7]], K('brn'), A30, 1); text(81, 120, 'AMP_SD', 1.2, 't', 'middle', -90);
 // motion sensor: 3 wires from P2 (R17) up to the AM312 (3V3 white, OUT red 1 ring, GND blue), PIR back through the middle tube to GPIO3
 bundle([[83.6, 168], [86.4, 168], [86.4, 228], [83.6, 228]], [K('wht'), K('red'), K('blu')], [0, 1, 0]); text(87.8, 200, '3 wires → AM312', 1.3, 't', 'middle', -90);
-wire([[71.6, 160], [70.8, 160], [70.8, P - 4.9], [45.2, P - 4.9], [45.2, 42.5]], K('red'), A30, 1);
-text(45.2, 64, 'PIR → GPIO3', 1.3, 't', 'middle', -90);
-// amp → speaker (the speaker's own leads)
-wire([[75, 76.7], [75, 69]], K('gry')); wire([[80, 76.7], [80, 69]], K('gry'));
+wire([[71.6, 160], [70.8, 160], [70.8, P - 4.9], [45.2, P - 4.9], [45.2, 65]], K('red'), A30, 1);
+text(45.2, 86, 'PIR → GPIO3', 1.3, 't', 'middle', -90);
+// amp → speaker (26 AWG, soldered at both ends)
+wire([[75, 76.7], [75, 55.3]], K('gry'), A26); wire([[80, 76.7], [80, 55.3]], K('gry'), A26);
 
-// microSD (3 rings): CLK yellow, CMD purple, D0 green up the left middle column and through the left tube; 3V3 local
-// from the TPS63020 (white), GND blue from P1, twisted with CLK
-bundle([[43, 42.3], [43, P - 2.2], [20.5, P - 2.2], [20.5, 120.1]], [K('yel'), K('pur'), K('grn')], 3);
-wire([[18, 124.7], [18, 120.1]], K('wht'));
+// microSD (3 rings): CLK yellow, CMD purple, D0 green up the left middle column and through the left tube; 3V3 from
+// the TPS63020 through Q5 on the power-path board (white, 3 rings after Q5), GND blue from P1, twisted with CLK
+bundle([[43.4, 65], [43.4, P - 2.2], [20.5, P - 2.2], [20.5, 120.1]], [K('yel'), K('pur'), K('grn')], 3);
+wire([[10.6, 126.3], [10.6, 170.8]], K('wht')); wire([[9.4, 170.8], [9.4, 118.1]], K('wht'), A30, 3); text(9.4, 152, 'SD 3V3 (Q5)', 1.3, 't', 'middle', -90);
 wire([[44.5, 171.9], [44.5, P - 3.3], [21.8, P - 3.3], [21.8, 120.1]], K('blu'), A30, 3);
-text(43, 70, 'SD ×3', 1.8, 't', 'middle', -90);
+text(43.4, 92, 'SD ×3', 1.8, 't', 'middle', -90);
 
 // bundle labels
 text(56.6, 120, 'SPI ×5 → screen 1', 1.8, 't', 'middle', -90);
 text(58.4, 150, 'SPI ×5 → screen 2', 1.8, 't', 'middle', -90);
 text(59.6, 110, 'I2S ×3', 1.8, 't', 'middle', -90);
-text(40, 75, 'I2C ×2', 1.8, 't', 'middle', -90);
+text(40, 92, 'I2C ×2', 1.8, 't', 'middle', -90);
 text(27.5, 210, 'B+ B− · amplifier pair', 1.8, 't', 'middle', -90);
 text(96.2, 215, 'B+ B− · I2C · 3V3 · GND', 1.6, 't', 'middle', -90);
 
 // orientation note
 text(62, -18.5, '← SPIT right · back view · SPIT left →', 2, 't m');
+labels.forEach(draw => draw());
 </script>

@@ -8,7 +8,7 @@ Requirement: [PERF-POWER-PATH-001](../../requirements/performance.md#perf-power-
 - A multimeter (V range, and mA / 10 A ranges for currents).
 - A 33 Ω ≥ 1 W resistor (≈ 110 mA on VSYS) with crocodile leads.
 - A 5 V ≥ 2 A USB charger and a micro-USB cable.
-- For step 3: one half-empty cell (3.6–3.8 V) in place of the bench supply.
+- For steps 2 and 3: one half-empty cell (3.6–3.8 V) in place of the bench supply (the charger would push its charge current into the supply).
 
 ## Setup
 1. Power block on the bench, nothing on the 3V3. Bench supply on the TP4056 B+ / B− pads.
@@ -17,7 +17,7 @@ Requirement: [PERF-POWER-PATH-001](../../requirements/performance.md#perf-power-
 
 ## Steps
 1. On battery: read B+ and VSYS; drop = B+ − VSYS.
-2. Plug the charger: read VUSB (TP4056 IN+ / IN− pads) and VSYS; drop = VUSB − VSYS.
+2. Bench supply removed, the cell on B+ / B−. Plug the charger: read VUSB (TP4056 IN+ / IN− pads) and VSYS; drop = VUSB − VSYS.
 3. Step 3.4, cells in: the half-empty cell alone (the other one unplugged), the meter in series in its B+ on the **10 A socket** (A socket on the board side, COM on the cell side: positive = into the cell), SW1 on, the 33 Ω load on VSYS. Plug the charger; after 1 min read the cell current.
 
 ## Pass criteria

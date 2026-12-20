@@ -297,25 +297,25 @@ VU, PATH = 35.56, 55.88            # VUSB line, power path line (OUTP -> Q1 -> V
 note("POWER — ground star on the power-path board (left leg)", 15.24, 17.78, 2)
 note("VUSB (J1: micro-USB charging socket at the heel of the left leg; D3 + C9 on the TP4056 IN pads)", 12.7, 33.02, 1.27)
 place("Device:D_Zener", "D3", "SMAJ5.0A (TVS)", 20.32, 46.99, {"1": "VUSB", "2": "GND"}, rot=270, txt=((20.32, 62.23), (20.32, 64.77)))
-place("Device:C_Polarized", "C9", "22µ 16V", 12.7, 46.99, {"1": "VUSB", "2": "GND"}, txt=((12.7, 57.15), (12.7, 59.69)))
+place("Device:C_Polarized", "C9", "22µ 16V", 50.8, 46.99, {"1": "VUSB", "2": "GND"})
 place("Device:R", "R1", "4.7k", 30.48, 46.99, {"1": "VUSB", "2": "GND"})
 mod(usb, usbh, "J1", "USB charging socket", 22.86, 80.01, {"VBUS": "VUSB", "GND": "GND"})
 place("Device:R", "R15", "68k", 40.64, 46.99, {"1": "VUSB", "2": "USB_DET"})
 place("Device:R", "R16", "100k", 40.64, 62.23, {"1": "USB_DET", "2": "GND"})
-mod(tp, tph, "U1", "TP4056 + DW01, R_PROG 1,2k", 73.66, PATH + 7.62,
+mod(tp, tph, "U1", "TP4056 + DW01, R_PROG 1.2k", 73.66, PATH + 7.62,
     {"IN+": "VUSB", "IN-": "GND", "OUT+": "OUTP", "OUT-": "GND", "B+": "BAT+", "B-": "BAT-"})
 place("Device:Q_PMOS", "Q1", "AO3401A", 101.6, PATH - 2.54, {"D": "OUTP", "G": "VUSB", "S": "VPATH"}, rot=90, mirror="x",
       txt=((95.25, 48.26), (101.6, 60.96)))
 place("Device:D_Schottky", "D1", "1N5822", 116.84, 46.99, {"1": "VPATH", "2": "VUSB"}, rot=90,
       txt=((110.49, 45.72), (110.49, 48.26)))
-place("Switch:SW_SPST", "SW1", "inter. ≥ 1 A", 132.08, PATH, {"1": "VPATH", "2": "VSYS"}, dy=-5.08)
-mod(bk, bkh, "U9", "TPS63020 3,3 V", 170.18, PATH + 7.62, {"VIN": "VSYS", "EN": "VSYS", "PS": "GND", "GND": "GND", "VOUT": "+3V3"})
-place("Device:R", "R2", "1M (harness, B+ pad)", 142.24, 62.23, {"1": "BAT+", "2": "VBAT_2"})
+place("Switch:SW_SPST", "SW1", "slide switch, 3 A", 132.08, PATH, {"1": "VPATH", "2": "VSYS"}, dy=-5.08)
+mod(bk, bkh, "U9", "TPS63020 3.3 V", 170.18, PATH + 7.62, {"VIN": "VSYS", "EN": "VSYS", "PS": "GND", "GND": "GND", "VOUT": "+3V3"})
+place("Device:R", "R2", "1M (harness)", 142.24, 62.23, {"1": "BAT+", "2": "VBAT_2"})
 place("Device:R", "R3", "1M", 142.24, 74.93, {"1": "VBAT_2", "2": "GND"})
 place("Device:Polyfuse", "F1", "PPTC 1.6A", 104.14, 91.44, {"1": "BAT+", "2": "BT1P"})
 place("Device:Polyfuse", "F2", "PPTC 1.6A", 124.46, 91.44, {"1": "BAT+", "2": "BT2P"})
-place("Device:Battery_Cell", "BT1", "18650 G", 104.14, 104.14, {"1": "BT1P", "2": "BAT-"})
-place("Device:Battery_Cell", "BT2", "18650 D", 124.46, 104.14, {"1": "BT2P", "2": "BAT-"})
+place("Device:Battery_Cell", "BT1", "18650 left", 104.14, 104.14, {"1": "BT1P", "2": "BAT-"})
+place("Device:Battery_Cell", "BT2", "18650 right", 124.46, 104.14, {"1": "BT2P", "2": "BAT-"})
 
 # VUSB line on top: TVS, R1, R15, TP4056 IN+, Q1 gate, D1 anode
 drops = [stub("U1.IN+", 5.08), pt("C9.1"), pt("D3.1"), pt("R1.1"), pt("R15.1"), pt("Q1.G"), pt("D1.2"), stub("J1.VBUS", 2.54)]
@@ -370,7 +370,7 @@ mod(s3, s3h, "U2", "ESP32-S3-DEV-KIT-N32R16V", S3X, S3Y, {
     "39": "SD_CLK_S3", "43": "NC", "47": "VSENSE", "44": "NC", "38": "MIC_WS", "42": "SD_EN", "40": "SD_CMD", "41": "SD_D0",
     "21": "USB_DET", "18": "BCLK_S3", "17": "LRC_S3", "16": "DIN", "G1": "GND", "G2": "GND", "15": "MIC_SD", "V": "NC"})
 row = lambda r: r2(S3Y - 22.86 + 5.08 * r)      # r = 0: first row of the pins in use (IO39)
-# 33 ohm series resistors right at the S3 pins; SCK split on the carrier: R12 -> screen 1, R19 -> screen 2 (own wire
+# 33 ohm series resistors right at the S3 pins; SCK split on P3: R12 -> screen 1, R19 -> screen 2 (own wire
 # through the middle tube, no T at P1)
 place("Device:R", "R12", "47 (carrier)", S3X - 24.13, row(6), {"1": "SCK_S3", "2": "SCK1"}, rot=270, dy=2.54)
 W("U2.12", "R12.1")
@@ -479,8 +479,8 @@ PW("GND", pt("R4.2"))
 QX, QY = 436.88, 71.12
 note("VSYS SENSE — R23 in the harness at P4, R24 + Q4 on the support board P3: GPIO47 (1.8 V) low = VSYS present", 411.48, 50.8, 1.27)
 place("Device:R", "R23", "1M (harness, P4 end)", QX - 12.7, QY - 3.81, {"1": "VSYS", "2": "VSENSE_B"}, txt="l")
-place("Device:R", "R24", "330k (carrier)", QX - 12.7, QY + 7.62, {"1": "VSENSE_B", "2": "GND"}, txt="l")
-place("Device:Q_NPN", "Q4", "BC547B (carrier)", QX, QY, {"B": "VSENSE_B", "C": "VSENSE", "E": "GND"},
+place("Device:R", "R24", "330k (P3)", QX - 12.7, QY + 7.62, {"1": "VSENSE_B", "2": "GND"}, txt="l")
+place("Device:Q_NPN", "Q4", "BC547B (P3)", QX, QY, {"B": "VSENSE_B", "C": "VSENSE", "E": "GND"},
       txt=((QX + 8.89, QY - 1.27), (QX + 15.24, QY + 1.27)))
 W("R23.2", "R24.1")
 T((QX - 12.7, QY)); W((QX - 12.7, QY), "Q4.B")             # R23.2 is at the base row
@@ -527,24 +527,24 @@ place("Device:C", "C5", "0.1µ", PXJ - 15.24, 314.96, {"1": "SD_3V3", "2": "GND"
 rail(["C4.1", "C5.1"], 2.54, net="SD_3V3", left=None)
 rail(["C4.2", "C5.2"], 2.54, "GND", left=None)
 # P1 decoupling (on the 3V3 strip, next to the S3 wires)
-place("Device:C_Polarized", "C1", "220µ tant. CMS", 40.64, 190.5, {"1": "+3V3", "2": "GND"})
+place("Device:C_Polarized", "C1", "220µ tant. SMD", 40.64, 190.5, {"1": "+3V3", "2": "GND"})
 place("Device:C_Polarized", "C2", "10µ tant. (P1)", 66.04, 190.5, {"1": "+3V3", "2": "GND"})
 place("Device:C", "C3", "0.1µ (P1)", 91.44, 190.5, {"1": "+3V3", "2": "GND"})
 place("Device:C_Polarized", "C10", "10µ tant. (P2)", 116.84, 190.5, {"1": "+3V3", "2": "GND"})
 place("Device:C", "C11", "0.1µ (P2)", 142.24, 190.5, {"1": "+3V3", "2": "GND"})
 rail(["C1.1", "C2.1", "C3.1", "C10.1", "C11.1"], 2.54, "+3V3", left=None)
 rail(["C1.2", "C2.2", "C3.2", "C10.2", "C11.2"], 2.54, "GND", left=None)
-note("C1 (SMD 7343 tantalum lying under the S3) on its carrier, C2 / C3 on the P1 3V3 strip, C10 / C11 on P2; plans renders/spit_board_*.svg.", 30.48, 203.2, 1.27)
+note("C1 (SMD 7343 tantalum lying under the controller) on P3, C2 / C3 on the P1 3V3 strip, C10 / C11 on P2; plans renders/spit_board_*.svg.", 30.48, 203.2, 1.27)
 
 NY = 365.76
 for i, t in enumerate([
         "Q1 + D1 + R1: power path (mains / battery). R2 / R3 (1M, on B+: the real cell voltage, even on mains): R2 in line in the harness at the TP4056 B+ pad, R3 on the power-path board; C6 (GPIO1) and C8 (GPIO21) at the S3 pins. Q5 + R22 on the power-path board: microSD cut in sleep (GPIO42 low = on).",
         "U9: EN tied to VIN, PS/SYNC to GND (never drive it high). Its VSYS/GND pair leaves from the star; the logic GND to P1 leaves from its GND pad.",
-        "S3: 5V = its own USB-C only, contact removed from the header. GPIO35–37: its memory. GPIO47 / 48: 1.8 V. EN = S3 reset (≠ BL_EN). 33 Ω series at the S3 (R20 on MOSI); SCK split on the carrier: R12 → screen 1, R19 → screen 2 (direct wire in the tube), 47 Ω (up to 100 if the image jitters).",
+        "S3: 5V = its own USB-C only, contact removed from the header. GPIO35–37: its memory. GPIO47 / 48: 1.8 V. EN = S3 reset (≠ BL_EN). 33 Ω series at the S3 (R20 on MOSI); SCK split on P3: R12 → screen 1, R19 → screen 2 (direct wire in the tube), 47 Ω (up to 100 if the image jitters).",
         "BL_EN (GPIO7): backlight of both screens only (PWM possible). AMP_SD (GPIO4): R10 1k + R18 10k on P2 → amplifier SD (off at boot and in sleep). P1 / P2: stripboards under the screens. I2C chain: S3 → ADXL345 → middle tube → P2 → right tube → DS3231 + BME280 (right leg); sensor supply P1 → mic → ADXL345, P2 → right leg.",
         "LEDs: remove every status LED fed by the battery (ZS-042, TPS63020, GY-291, microSD reader…); keep the TP4056 charge LEDs. Controller board: power LED and RGB LED removed (the RGB LED is on GPIO38 = MIC_WS).",
         "Silicone wire: power in 26 AWG (B+/B−, amplifier pair, 3V3 and GND to P1), signals and screen / sensor supply in 30 AWG. Tubes: 14 / 19 / 6 wires.",
-        "Connectors X1–X16 (keyed Dupont / JST) between each module and the harness, S3 plugged into a carrier: not drawn, see spit_wiring.html. D3: unidirectional TVS (Zener symbol). A crossing without a dot is not a connection. Generated by tools/kicad_sch_gen.py (netlist checked at every generation)."]):
+        "Connectors X1–X16 (keyed Dupont / JST) between each module and the harness, controller plugged into its support board P3: not drawn, see Connectors in hardware/design_notes.md. D3: unidirectional TVS (Zener symbol). A crossing without a dot is not a connection. Generated by tools/kicad_sch_gen.py (netlist checked at every generation)."]):
     note(t, 15.24, NY + 5.08 * i, 1.5 if i < 6 else 1.27)
 
 finish()
