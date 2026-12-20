@@ -56,7 +56,7 @@ wire ~33 cm, not ~16), to submit to the user separately. Its third section lists
 Reference files are untracked in the main working copy (`references/`): Waveshare drawing PDF, board photos
 (`esp32-wroom-1.avif`), WROOM-1 datasheet. The WROOM-2 one is at
 https://documentation.espressif.com/esp32-s3-wroom-2_datasheet_en.pdf. The drawing is the N8R8 board's: the N32R16V
-board has the same outline (measured 2026-12-20); its pinout is still to check against the silkscreen. Decide whether to commit them (the datasheet is Espressif's) or link them.
+board has the same outline (measured 2026-12-20); its pinout, from the N8R8 schematic, is still to compare with the silkscreen. Decide whether to commit them (the datasheet is Espressif's) or link them.
 
 | Item | Value | Source |
 |---|---|---|
@@ -91,19 +91,25 @@ LEDs.
 - Validated 2026-12-20: SD_CLK 33 → **39**, SD_CMD 34 → **40**, SD_D0 35 → **41**, SD_EN 36 → **42**, VSENSE 37 → **47**.
   VSENSE on 47 is safe at 1.8 V: Q4 only pulls the line to GND, the internal pull-up feeds it. GPIO 43 / 44 stay free:
   they go to the board's USB-UART chip, which could fight a signal there.
-- **To check before drawing the support**: the order of the 44 pins and the GPIO of the RGB LED (38 is MIC_WS). Waveshare
-  says the board has the ESP32-S3-DevKitC-1 pinout, in an image only; read the schematic:
-  https://files.waveshare.com/wiki/ESP32-S3-DEV-KIT-N8R8/ESP32-S3-DEV-KIT-N8R8-schematic.pdf (also the LDO, the 5 V pin
-  and what stays powered on battery), or a photo of the silkscreen.
+- Pin order, read 2026-12-20 in the N8R8 schematic
+  (https://files.waveshare.com/wiki/ESP32-S3-DEV-KIT-N8R8/ESP32-S3-DEV-KIT-N8R8-schematic.pdf), pin 1 first; numbers are GPIOs:
+  - P1: 3V3, 3V3, EN, 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, 5V, GND.
+  - P2: GND, 43 (TX), 44 (RX), 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 48, 47, 21, 20, 19, GND, GND.
+  - **To compare with the silkscreen of the N32R16V before soldering**: no N32R16V schematic was read. Which physical end
+    pin 1 is at is not in the schematic either.
+- The RGB LED (LED1, WS2812B) is on **GPIO 38 = MIC_WS**, through R5 (0 Ω): removing the LED, already validated, frees
+  the line.
 - Wake sources stay on RTC GPIOs (0–21): USB_DET on 21, PIR on 3. Strapping pins 0, 45, 46 stay free.
 - Everything else keeps its GPIO (1–18, 21, 38).
 
 ## Power / sleep
 
-- Feed 3V3 to the board's 3V3 pin as now (TPS63020 → P1 → board). The board's 5 V → 3.3 V regulator is then
-  back-fed: check its reverse leakage.
-- Remove the power LED and the RGB LED (~0.6–1 mA idle if it is a WS2812, to check) before measuring sleep current.
-- Check the USB hub / UART chip is powered from VBUS only (off on battery).
+- Feed 3V3 to the board's 3V3 pin as now (TPS63020 → P1 → board). The board's 5 V → 3.3 V regulator (U2, SGM2212-3.3 or
+  AMS1117) is then back-fed and lifts the 5V pin: check its reverse leakage.
+- Remove the power LED (LED2, 10 kΩ on 3V3) and the RGB LED (LED1, WS2812B on 3V3) before measuring sleep current.
+- The USB hub (CH334F) and the UART chip (CH343P) take 3V3 through a P-MOSFET switched by VBUS: off on battery by design.
+  Bench: with no USB cable, VBUS stays near 0 V although the 5V pin is back-fed (Schottky D1 leaking into R14 + R32,
+  100 kΩ), otherwise that MOSFET starts to conduct.
 - Dual-core load: Lokutor reports a 3.3 V supply collapse on a DevKitC under dense dual-core load. Bench: 3V3 at the
   board under full dual-core load + Wi-Fi TX (C1 220 µF close to the 3V3 pin, ~35 cm from the TPS63020).
 
@@ -125,7 +131,7 @@ LEDs.
 
 1. Free disk space first: C: was full on 2026-12-20 (0 byte, then 1.5 GB; ~10 GB wanted). Run **one** check or push at a
    time: two in parallel exhausted the virtual memory (KiCad error 1455).
-2. Read the pinout (above), then the requirements A, then the steps below; the documentation B goes with them, so that the
+2. Pinout read (above). The requirements A, then the steps below; the documentation B goes with them, so that the
    generated files are rebuilt once.
 3. This branch is not pushed since the merge (9b90e76).
 4. Parts: two 1 × 22 female headers (or 1 × 40 to cut) are needed; the project's list only has 2 × 8. Asked, not answered.

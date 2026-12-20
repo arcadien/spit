@@ -193,6 +193,16 @@
 
 **Description:** Each hand-wired board described in `tools/boards.py` (P1, P2, the S3 carrier P3, the power-path board P4) is laid out to minimise its assembly effort, counted by `tools/boards.py` as a score: 1 per solder bridge between two neighbouring holes, 1 per strip cut, 2 per insulated jumper, 2 per bare bus or bare link. The board may be enlarged up to the room the model leaves for it (`hub_b`, `pp_b` within their columns; the carrier stays the size of the S3); the parts, nets, harness wires and their colours do not change, and every existing check of `tools/boards.py` keeps passing (net connectivity, no shared hole, power-net isolation on the pad boards, schematic cross-check, keep-out holes). Each layout is a local minimum: no single move of one part or one wire end to a free hole, on a board of the same size, lowers its score; and the score of each board is no higher than its score when this requirement was validated (commit 757b539): P1 2, P2 4, P3 28, P4 20.
 
+### TECH-STORAGE-MEMORY-001
+
+**Title:** Controller with 32 MB of program memory and 16 MB of working memory, on a removable board
+
+**Status:** validated
+
+**Dependencies:** none
+
+**Description:** The controller has 32 MB of program memory and 16 MB of working memory, on a board that can be unplugged and replaced without soldering. No signal uses a pin reserved for that memory. A pin that works at 1.8 V never receives 3.3 V: a line on such a pin is only pulled to ground from outside.
+
 ### TECH-MECH-MOUNT-001
 
 **Title:** Boards lying flat in a leg are located by their grooves

@@ -14,6 +14,21 @@ def s3_pin(sch, gpio):
     return sch.net(sch.refs('LOLIN_S3_Mini')[0], str(gpio))
 
 
+@pytest.mark.req('TECH-STORAGE-MEMORY-001')
+@pytest.mark.xfail(strict=True, reason='TECH-STORAGE-MEMORY-001 not implemented')
+def test_tech_storage_memory_001_memory_pins_free_and_1v8_pins_never_driven_high(sch):
+    # Given the controller board U2, its pins numbered by GPIO
+    # When reading its value and the nets of its pins
+    # Then it is the 32 MB flash / 16 MB PSRAM version
+    assert 'N32R16V' in sch.values['U2']
+    used = {p: sch.nets[n] - {('U2', p)} for p, n in sch.part_nets('U2').items()}
+    # And nothing is wired to the pins of its octal memories
+    assert [p for p in map(str, range(26, 38)) if used.get(p)] == []
+    # And the 1.8 V pins see only NPN collectors (pulled to ground, never to 3.3 V)
+    for p in ('47', '48'):
+        assert all(sch.parts[r] == 'Q_NPN' and pin == 'C' for r, pin in used.get(p, ())), p
+
+
 @pytest.mark.req('PLAT-POWER-CHARGE-001')
 def test_plat_power_charge_001_breakout_feeds_the_charger_in_pads(sch):
     # Given the protected TP4056 module and the micro-USB charging socket J1 (usbb in spit.scad)
