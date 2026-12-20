@@ -11,7 +11,9 @@ The branch name dates from the first choice (N16R8).
 ## State
 
 **Active since 2026-12-20**: the user decided not to wait for the merge of `mech-pivot-bore` (blocked by AU1). That branch
-(7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. The requirements A
+(7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. Its first part (audit of
+2026-11-24, pivots, lids, screens) went to main with #38 on 2026-12-20, E-M8 and E-M11 still pending there (user's
+decision); what is left here, PR #37, is the audio, the collar and the controller swap. The requirements A
 are committed; schematic, P3 plan (10 × 24 holes, assembly score 19, was 28), wire list and pin numbers in the documents are
 done (2026-12-20). The model (PLAT-MECH-S3MOUNT-001, PLAT-MECH-LIDSTOP-001 amended) is
 done too, support approved by the user on its preview. The documentation B is done (2026-12-20).
