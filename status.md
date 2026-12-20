@@ -17,8 +17,8 @@ below in RBD order. Nothing here is validated yet: each requirement below is a d
 
 ## Decisions taken with the user (2026-12-10 to 2026-12-12)
 
-- Board: **N32R16 version ordered** (user, 2026-12-12; replaces the N16R8 first chosen). Check the marking of the
-  module on arrival: the shop photo shows an N8R8. Rejected: the
+- Board: **N32R16 version ordered** (user, 2026-12-12; replaces the N16R8 first chosen). Received 2026-12-20,
+  marking N32R16V checked on the module. Rejected: the
   ESP32-S3-DevKitC-1 clone (28.2 wide, does not fit the 27.2 inner width of a column).
 - Speech: **English only** (no on-device French model exists). Candidate stacks: Lokutor Ito (TTS) + Oído (STT),
   or Babytalk (Citrinet STT + sanoTTS). Both ask for 16 MB flash and 8 MB PSRAM, and were
@@ -35,16 +35,16 @@ below in RBD order. Nothing here is validated yet: each requirement below is a d
 
 Reference files are untracked in the main working copy (`references/`): Waveshare drawing PDF, board photos
 (`esp32-wroom-1.avif`), WROOM-1 datasheet. The WROOM-2 one is at
-https://documentation.espressif.com/esp32-s3-wroom-2_datasheet_en.pdf. The drawing is the N8R8 board's: that the N32R16V
-board has the same outline and pinout is assumed, to check on arrival. Decide whether to commit them (the datasheet is Espressif's) or link them.
+https://documentation.espressif.com/esp32-s3-wroom-2_datasheet_en.pdf. The drawing is the N8R8 board's: the N32R16V
+board has the same outline (measured 2026-12-20); its pinout is still to check against the silkscreen. Decide whether to commit them (the datasheet is Espressif's) or link them.
 
 | Item | Value | Source |
 |---|---|---|
-| Board | 63.3 × 25.4, PCB 1.6 | drawing |
+| Board | 63.36 × 25.5, PCB 1.6 | measured |
 | Mounting holes | 4 × Ø2, 1.8 from the edges; 59.7 apart along the length, 21.8 across | drawing |
-| BOOT / RESET | at the USB end, 14.9 apart across, centred; axis ~3.1 from the USB edge (to confirm) | drawing |
-| USB-C | one receptacle, centred on the short edge (native USB + UART through an on-board hub) | drawing, photo |
-| Header pins | 8.5 long, on the side opposite the components | drawing |
+| BOOT / RESET | at the USB end, 14.88 apart across; axis 2.60 from the USB edge; caps 2.1 above the PCB | measured |
+| USB-C | one receptacle, centred on the short edge (native USB + UART through an on-board hub); flush with the edge, 3.2 above the PCB | drawing, photo, measured |
+| Header pins | 2 × 22, rows 22.81 apart (9 × 2.54), 2.4 spacer; 8.5 long, on the side opposite the components | measured; length from the drawing |
 | Module | 18 × 25.5 × 3.1, PCB antenna at the far end (inside the 63.3 outline) | datasheet |
 | Unavailable pins | module pins 28–30 (GPIO 35, 36, 37 on the WROOM-1) are NC; GPIO 26–34 not on the module | datasheet |
 | GPIO 47, 48 | **1.8 V** logic (VDD_SPI domain) | datasheet |
@@ -52,16 +52,16 @@ board has the same outline and pinout is assumed, to check on arrival. Decide wh
 | Deep sleep | 8 µA (7 µA with RTC peripherals off); PSRAM unpowered in deep sleep | datasheet |
 | Ambient temperature | −40 … 65 °C (85 °C with the PSRAM ECC on, which takes 1/16 of it) | datasheet |
 
-To measure on the board in hand → `hardware/measurements.md`: component height (USB-C, module), header spacer height,
-button axis from the USB edge, button cap height, pin-row spacing, sleep current after removing the LEDs.
+Measured 2026-12-20, recorded in `hardware/measurements.md` on main. Still to measure: sleep current after removing the
+LEDs.
 
 ## Fit (checked against the current model, D = 31)
 
-- Width: 25.4 in a 27.2 inner width → ~0.9 per side. Short side ribs (off the pin rows) can guide it.
+- Width: 25.5 in a 27.2 inner width → 0.85 per side. Short side ribs (off the pin rows) can guide it.
 - Length: z 1.6 → 64.9 in the left middle column; first screw row above it at z 99. The Ender seam splint sits at
   z 56–76 against the **front** wall: no clash expected, check in the model.
-- Depth (front wall 1.6 → lid 29.4, 27.8 inside): components ~3.2 + PCB 1.6 + header spacer ~2.5 + female socket
-  ~8.5 + support perfboard 1.5 + 6 for wires ≈ 23.3 → ~4.5 spare. Use ≥ 3 of it in front of the buttons (tool access).
+- Depth (front wall 1.6 → lid 29.4, 27.8 inside): components 3.2 + PCB 1.6 + header spacer 2.4 + female socket
+  8.4 + support perfboard 1.5 + 6 for wires (assumed) = 23.1 → 4.7 spare. Use ≥ 3 of it in front of the buttons (tool access).
 - Support perfboard ~63 × ≤ 26.8 with two 1 × 22 female headers (or cut 1 × 40 strips); it carries what the S3
   carrier carries now (C1, Q4, R24, R12 / R19, C6, C8, series resistors).
 
@@ -100,7 +100,7 @@ button axis from the USB edge, button cap height, pin-row spacing, sleep current
 
 ## Steps after the rebase (RBD order, one requirement at a time)
 
-1. Measure the board (list above) → `hardware/measurements.md` (`docs:` on main).
+1. Measure the board → `hardware/measurements.md` (`docs:` on main): done 2026-12-20.
 2. Validate the drafts above with the user → `req(...)` commits with their tests (red, xfail strict).
 3. Hardware: pin remap in `tools/kicad_sch_gen.py` (netlist, ERC, PDF), `tools/boards.py` (new support board plan,
    net check), `tools/harness.py` (wires, lengths), `hardware/design_notes.md`, `bom.md`, `power_budget.md`
