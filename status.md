@@ -33,8 +33,8 @@ Voice and plugins are left out: the swap does not depend on them (drafts 1 and 2
 
 B. Documentation (**done 2026-12-20**): the findings of [the wiring review](audits/2026-12-20-wiring-docs-review.md) are fixed,
 `hardware/spit_wiring.html` is reduced to the drawing, its legend, the wires per tube and the safety notes, and the guide no longer repeats
-the full wire list. Findings 1 to 4 being fixed, the wiring guide can be followed. Left out: finding 16 in
-`requirements/technical.md` (question below).
+the full wire list. Findings 1 to 4 being fixed, the wiring guide can be followed. Finding 16 in
+`requirements/technical.md` (~33 cm of wire from J1) amended with the user on 2026-12-20.
 
 ## Decisions taken with the user (2026-12-10 to 2026-12-12)
 
@@ -156,8 +156,6 @@ side arms cut back for the board: it holds less.
 
 ## Open questions of this branch
 
-- TECH-POWER-HOTPLUG-001 (validated) describes "~16 cm of wire from the charge port"; the harness gives ~33 cm (24 + 9). Amend
-  the description? The limits do not change, the bench sheet already says 33 cm.
 - Voice stack: Lokutor (streaming STT, better TTS, models non-commercial) or Babytalk (lighter PSRAM, MIT code,
   TTS under GPL-3.0)?
 - Plugin interpreter: MicroPython or Berry? Signed plugins or not (anyone with a card runs code)?
