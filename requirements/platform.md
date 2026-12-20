@@ -97,7 +97,7 @@ derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
 derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
-**Description:** A TPS63020 buck-boost module (U9, left leg) is fed from VSYS on its own pair, with EN tied to VIN (always on after SW1). Its output goes to P1 and then the S3 Mini's 3V3 pin. With nothing on its output, VOUT is 3.3 V ± 3 % (never 5 V) and its input idle current is < 0.1 mA (see [power_budget.md](../hardware/power_budget.md)); a few mA means it is stuck in PWM.
+**Description:** A TPS63020 buck-boost module (U9, left leg) is fed from VSYS on its own pair, with EN tied to VIN (always on after SW1). Its output goes to P1 and then the controller board's 3V3 pin. With nothing on its output, VOUT is 3.3 V ± 3 % (never 5 V) and its input idle current is < 0.1 mA (see [power_budget.md](../hardware/power_budget.md)); a few mA means it is stuck in PWM.
 
 ### PLAT-POWER-REG-002
 
@@ -109,11 +109,11 @@ derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
 derives_from: [TECH-POWER-REG-002](technical.md#tech-power-reg-002)
 
-**Description:** The TPS63020's PS/SYNC pin is tied to GND (power-save mode) and is never pulled high: forced PWM could sink current from the 3.3 V rail when the S3's ME6211 LDO drives it too.
+**Description:** The TPS63020's PS/SYNC pin is tied to GND (power-save mode) and is never pulled high: forced PWM could sink current from the 3.3 V rail when the controller board's own regulator drives it too.
 
 ### PLAT-POWER-REG-003
 
-**Title:** C1 220 µF low-ESR polymer capacitor at the S3 3V pin
+**Title:** C1 220 µF low-ESR polymer capacitor at the controller's 3V3 pin
 
 **Status:** validated
 
@@ -121,7 +121,7 @@ derives_from: [TECH-POWER-REG-002](technical.md#tech-power-reg-002)
 
 derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
-**Description:** C1, a 220 µF 10 V low-ESR polymer capacitor (ESR ≤ 25 mΩ), sits at the S3 Mini's 3V pin on the carrier, with + on 3V3. The fitted part and why it is needed: [design_notes.md](../hardware/design_notes.md) (*Parts*).
+**Description:** C1, a 220 µF 10 V low-ESR polymer capacitor (ESR ≤ 25 mΩ), sits at the controller board's 3V3 pin on its support board, with + on 3V3. The fitted part and why it is needed: [design_notes.md](../hardware/design_notes.md) (*Parts*).
 
 ### PLAT-POWER-DIST-001
 

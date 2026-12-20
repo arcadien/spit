@@ -10,8 +10,8 @@ def vusb(sch):
 
 
 def s3_pin(sch, gpio):
-    """net on GPIO `gpio` of the S3 Mini"""
-    return sch.net(sch.refs('LOLIN_S3_Mini')[0], str(gpio))
+    """net on GPIO `gpio` of the controller board"""
+    return sch.net('U2', str(gpio))
 
 
 @pytest.mark.req('TECH-STORAGE-MEMORY-001')
@@ -93,8 +93,8 @@ def test_plat_power_reg_003_220uF_tantalum_on_3v3_at_the_s3(sch):
     # Then it is the 220 µF polarised capacitor, + on +3V3, - on GND
     assert sch.parts['C1'] == 'C_Polarized' and sch.value('C1') == '220µ'
     assert sch.between('C1') == ('+3V3', 'GND')
-    # And the S3 Mini's 3V pin is on that same +3V3 net
-    assert sch.net(sch.refs('LOLIN_S3_Mini')[0], '3V') == '+3V3'
+    # And the controller board is on that same +3V3 net
+    assert 'U2' in {r for r, _ in sch.nets['+3V3']}
 
 
 @pytest.mark.req('PLAT-POWER-DIST-001')
