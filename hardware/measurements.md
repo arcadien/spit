@@ -36,6 +36,7 @@ re-centred in its band (asymmetric extents), `active_dz` −1.1. Tube bores merg
 | LOLIN S3 Mini | RST-side notch at the USB end: depth, height | `d1_notch` [1.2, 7] | **[2, 7]** (approx.) | the front rib at z = `d1_btn` reaches 2 mm further on the RST side |
 | LOLIN S3 Mini | buttons: top edge above the USB end; depth in front of the PCB; **which side BOOT sticks out** (high x = right seen from the front, per the LOLIN drawing) | `d1_btn` 4.5, `d1_btn_y` 3 | BOOT on the right (confirmed); 3 high in front of the PCB (below the USB-C); sticks out **1.3** → `d1_boot_out` 1.3; z extent not measured (drawing: 1–3.9, `d1_btn` stays 4.5) | still 0.4 into the wall: window kept |
 | S3 headers | female header body height | `s3_sock_h` 8.5 | **8.4** | male header (11.10 = 3.1 tail + 2.4 spacer + 5.6 pin) is not this one |
+| S3 headers | 1 × 22 female header body height (N32R16V board) | `s3_sock_h` 8.4 | **8.4** | confirmed by the user 2026-12-20 |
 | S3 headers | plastic spacer of the male headers on the S3 | `s3_pin_base` 2.5 | **2.40** | |
 | S3 carrier (pad perfboard) | thickness | `s3_carrier_t` 1.6 | **1.5** | S3 sits 0.1 closer to the lid |
 | 18650 cells | length, Ø | `bat` [18.6, 65] | length **65** (= model); Ø **18.3** → keep 18.6 (0.3 extra play absorbs the printed-hole shrink) | ≤ 65.5 long or the cell won't go in |
