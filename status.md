@@ -11,13 +11,13 @@ The branch name dates from the first choice (N16R8).
 ## State
 
 **Active since 2026-12-20**: the user decided not to wait for the merge of `mech-pivot-bore` (blocked by AU1). That branch
-(7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. No requirement, document or
-model change for the swap is made yet.
+(7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. The requirements A
+are committed (2026-12-20), their pytests red (xfail strict); no schematic, document or model change is made yet.
 
 **Validated by the user on 2026-12-20 ("ok pour l'ensemble"): do not ask again.**
 
-A. Requirements (to write in English, one `req(ID):` commit each with its test red, then the change):
-1. New TECH (ID to choose): the controller has 32 MB of program memory and 16 MB of working memory, on a removable
+A. Requirements (**committed 2026-12-20**; the change itself is still to do):
+1. TECH-STORAGE-MEMORY-001 (new): the controller has 32 MB of program memory and 16 MB of working memory, on a removable
    board; no signal uses the pins reserved for its memory; a 1.8 V pin never receives 3.3 V.
 2. PLAT-MECH-S3MOUNT-001: the board plugs into female headers on a support board held in the left middle column, USB-C
    down; nothing bears on its solder joints; BOOT and RESET are reached with a thin tool through the widened USB-C
@@ -129,17 +129,19 @@ LEDs.
 
 ## Next step
 
-1. Free disk space first: C: was full on 2026-12-20 (0 byte, then 1.5 GB; ~10 GB wanted). Run **one** check or push at a
-   time: two in parallel exhausted the virtual memory (KiCad error 1455).
-2. Pinout read (above). The requirements A, then the steps below; the documentation B goes with them, so that the
-   generated files are rebuilt once.
-3. This branch is not pushed since the merge (9b90e76).
+1. Compare the pin order (above) with the silkscreen of the board, and note at which end pin 1 is (USB or antenna): a photo
+   of both sides is enough. Blocks the support board plan, not the schematic.
+2. Schematic: step 3 below (each red test loses its xfail in the commit that implements it), then the model, then the
+   documentation B, so that the generated files are rebuilt once. The requirement A7 only renames; the documents that
+   name the S3 Mini are in B.
+3. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
 4. Parts: two 1 × 22 female headers (or 1 × 40 to cut) are needed; the project's list only has 2 × 8. Asked, not answered.
 
 ## Steps (RBD order, one requirement at a time)
 
 1. Measure the board → `hardware/measurements.md` (`docs:` on main): done 2026-12-20.
-2. Validate the drafts above with the user → `req(...)` commits with their tests (red, xfail strict).
+2. Validate the drafts above with the user → `req(...)` commits with their tests (red, xfail strict): done 2026-12-20
+   for A; voice and plugins stay drafts.
 3. Hardware: pin remap in `tools/kicad_sch_gen.py` (netlist, ERC, PDF), `tools/boards.py` (new support board plan,
    net check), `tools/harness.py` (wires, lengths), `hardware/design_notes.md`, `bom.md`, `power_budget.md`
    (row for the new board), `shopping_list.md` (1 × 22 headers if not in stock), `tests/bench/` (sleep current,
