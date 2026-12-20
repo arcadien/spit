@@ -339,3 +339,22 @@ def test_plat_mech_speaker_001_speaker_geometry_asserts_hold(model):
     _, warnings = model
     # Then it prints no WARNING / ERROR at all (make check clean)
     assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-SPEAKER-001')
+@pytest.mark.xfail(strict=True, reason='no four-sided cradle until the PLAT-MECH-SPEAKER-001 change')
+def test_plat_mech_speaker_001_four_sided_cradle_plug_carries_nothing(model):
+    # Given the model
+    src = source()
+    mount = re.search(r'module sound_mount\(\) \{(.*?)\n\}', src, re.S).group(1)
+    ledge = re.search(r'module low_panel_ledge\(\) \{(.*?)\n\}', src, re.S).group(1)
+    plugs = re.search(r'module inserts\(.*?\) \{(.*?)\n\}', src, re.S).group(1)
+    # Then the cradle has its stops, one slotted for the nub and one for the wires, between the two side rails
+    assert re.search(r'^spk_stop_h = ', src, re.M)
+    assert 'spk_nub_y' in mount and 'spk_wire' in mount and mount.count('spk_rail();') == 2
+    # And the pad of the upper tab is the column's crossbar, not the black plug
+    assert 'spk_pad' in ledge and 'spk_pad' not in plugs
+    # And the amplifier's side supports stop short of its pin row
+    assert 'gap_skip = amp_pins_clr' in mount
+    # And the model is clean
+    assert model[1] == []
