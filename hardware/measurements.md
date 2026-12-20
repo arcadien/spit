@@ -39,6 +39,22 @@ re-centred in its band (asymmetric extents), `active_dz` −1.1. Tube bores merg
 | S3 carrier (pad perfboard) | thickness | `s3_carrier_t` 1.6 | **1.5** | S3 sits 0.1 closer to the lid |
 | 18650 cells | length, Ø | `bat` [18.6, 65] | length **65** (= model); Ø **18.3** → keep 18.6 (0.3 extra play absorbs the printed-hole shrink) | ≤ 65.5 long or the cell won't go in |
 
+## Next controller board (not in the model yet)
+
+Waveshare ESP32-S3-DEV-KIT-N32R16V, marking checked on the module, measured 2026-12-20. It replaces the LOLIN S3 Mini on
+branch `mech-s3-n16r8`.
+
+| Part | Dimension | Measured | Notes |
+|---|---|---|---|
+| Board | length × width | **63.36 × 25.5** | 0.85 of play per side in a 27.2 interior |
+| Board | PCB thickness | **1.6** | |
+| Headers | pins, distance between the rows | 2 × 22, **22.81** | 9 × 2.54 = 22.86: on the perfboard grid |
+| Headers | plastic spacer under the board | **2.4** | |
+| Module | height above the PCB | **3.2** | 4.8 measured with the PCB |
+| USB-C | height above the PCB; overhang past the board edge | **3.2**; **0** | flush with the edge |
+| BOOT / RESET | centre to centre; centres from the USB edge | **14.88**; **2.60** | |
+| BOOT / RESET | cap height above the PCB | **2.1** | 1.1 below the top of the USB-C |
+
 ## Power leg modules
 
 | Part | Parameter | Current | Measured | Notes |
