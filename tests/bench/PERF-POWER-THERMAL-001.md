@@ -18,7 +18,7 @@ Requirement: [PERF-POWER-THERMAL-001](../../requirements/performance.md#perf-pow
 
 ## Setup
 1. Find the spot on the outer wall of the left leg right next to the TP4056; mark it with a pencil. NTC: taped flat on the mark with Kapton tape, a square of folded paper over it so the room air does not cool it.
-2. **Start voltage**: discharge the pack to 3.30 V under load (see [PERF-POWER-CHARGE-001](PERF-POWER-CHARGE-001.md), *Setup*), then let it rest 30 min: B+ rested **3.4–3.6 V**, noted in *Results*. From there a 2 × 2500 mAh pack stays in constant current (full charge current, the hottest phase) for over 3 h at 1 A, so the whole test runs at full current. A fuller pack (> 3.8 V rested) gives too low a reading.
+2. **Start voltage**: discharge the pack to 3.30 V under load (see [PERF-POWER-CHARGE-001](PERF-POWER-CHARGE-001.md), *Setup*), then let it rest 30 min: B+ rested **3.4–3.6 V**, noted in *Results*. From there a 2 × 2500 mAh pack stays in constant current (full charge current, the hottest phase) for over 3 h at 1 A, so the whole test runs at full current. A fuller pack (> 3.8 V rested) gives too low a reading. An emptier one (2.5 V at least) first charges at about a tenth of the current, up to ~2.9 V: start the clock when the current passes 0.9 A. **Never plug in two cells more than 0.05 V apart**: the fuller one discharges into the other, limited only by F1 and F2; a pre-test on one cell is run with the other one out.
 3. The leg at room temperature (wall = room ± 1 °C) before each case.
 
 ## Steps
