@@ -13,7 +13,8 @@ The branch name dates from the first choice (N16R8).
 **Active since 2026-12-20**: the user decided not to wait for the merge of `mech-pivot-bore` (blocked by AU1). That branch
 (7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. The requirements A
 are committed; schematic, P3 plan (10 × 24 holes, assembly score 19, was 28), wire list and pin numbers in the documents are
-done (2026-12-20). Still to do: the model (PLAT-MECH-S3MOUNT-001, its test is red), then the documentation B.
+done (2026-12-20). The model (PLAT-MECH-S3MOUNT-001, PLAT-MECH-LIDSTOP-001 amended) is
+done too, support approved by the user on its preview. Still to do: the documentation B.
 
 **Validated by the user on 2026-12-20 ("ok pour l'ensemble"): do not ask again.**
 
@@ -130,15 +131,15 @@ LEDs.
 
 ## Next step
 
-1. Waiting for the user: how far the USB-C receptacle sticks out of the PCB edge (the photo shows it past the edge, the table
-   above says flush): the plug recess in the bottom wall depends on it. And which perfboard makes P3 (below).
-2. Model: step 4 below. The two bottom lid posts (Ø7, z 1.1–8.1) reach over the first pin row of P3 (z 6.6): they must stop
-   ~2 mm behind it, the lid tabs bear on the bare rows 1 and 24 instead. Preview render to the user first.
-3. Documentation B (the documents that name the S3 Mini are listed there). The drawing of Q4 on the P3 plan had its flat
-   face on the wrong side (collector and emitter swapped for whoever followed it): fixed with the new plan.
-5. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
-4. Parts: the two 1 × 22 female headers are in stock (user, 2026-12-20). P3 needs a perfboard of 10 × 24 holes: the boards of
-   the parts inventory (28 × 6, 20 × 14 holes) are too small in one piece.
+1. User, in Orca (`mechanical/3mf/spit_cr10.3mf` **of this worktree**): delete the two former button plugs
+   (`spit_s3_plugs.stl_1` and `_2`), check the place of the wider USB-C plug (`_3`, 21.2 × 10.7), save. Until then the
+   `meshes` check, so the push, fails on purpose ("objects with no STL").
+2. User: measure the body height of the 1 × 22 female headers (D-M9) before printing the left middle column.
+3. Documentation B (the documents that name the S3 Mini are listed there).
+4. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
+
+Printer: the columns come from the CR-10, in one piece (user, 2026-12-20). In the Ender version, the left middle splint has its
+side arms cut back for the board: it holds less.
 
 ## Steps (RBD order, one requirement at a time)
 
