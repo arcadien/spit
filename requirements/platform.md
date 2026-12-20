@@ -173,7 +173,7 @@ derives_from: [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001)
 
 ### PLAT-POWER-VBUS-001
 
-**Title:** S3 Mini VBUS contact removed from the carrier header
+**Title:** Controller board's 5 V contact removed from its support's header
 
 **Status:** draft
 
@@ -181,7 +181,7 @@ derives_from: [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001)
 
 derives_from: [TECH-POWER-VBUS-001](technical.md#tech-power-vbus-001)
 
-**Description:** The S3 Mini's VBUS pin reaches only its own USB-C connector: the matching contact is pulled out of the carrier's female header, so VBUS touches no carrier net.
+**Description:** The controller board's 5 V pin is connected only on that board (its USB-C receptacle and its own regulator): the matching contact is pulled out of the support board's female header, so the 5 V pin touches no net of the support board.
 
 ### PLAT-POWER-GATE-001
 
