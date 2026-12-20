@@ -134,9 +134,8 @@ LEDs.
 1. User, in Orca (`mechanical/3mf/spit_cr10.3mf` **of this worktree**): delete the two former button plugs
    (`spit_s3_plugs.stl_1` and `_2`), check the place of the wider USB-C plug (`_3`, 21.2 × 10.7), save. Until then the
    `meshes` check, so the push, fails on purpose ("objects with no STL").
-2. User: measure the body height of the 1 × 22 female headers (D-M9) before printing the left middle column.
-3. Documentation B (the documents that name the S3 Mini are listed there).
-4. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
+2. Documentation B (the documents that name the S3 Mini are listed there).
+3. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
 
 Printer: the columns come from the CR-10, in one piece (user, 2026-12-20). In the Ender version, the left middle splint has its
 side arms cut back for the board: it holds less.
@@ -154,7 +153,7 @@ side arms cut back for the board: it holds less.
    (~19 wide) and its single plug; USB support re-placed on the new receptacle; short bottom posts on the support
    board's corners; side button holes and plugs removed; parts in `tools/build4.sh`, `update_orca_project.py`
    mapping, `CONTRIBUTING.md`; renders; no new overhang > 45° unflagged.
-5. `open_questions.md`: sleep current with the new board (E-M7 restarts), 3V3 under dual-core load, D-M9 (S3 pin
+5. `open_questions.md`: sleep current with the new board (E-M7 restarts), 3V3 under dual-core load. D-M9 (S3 pin
    row position) obsolete once the new board is measured.
 6. README (parts table), firmware notes (pin plan, voice stack choice, plugin API) when the firmware starts.
 
