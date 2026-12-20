@@ -23,11 +23,11 @@ plug, rails with play, nothing behind it, nub notch on the wrong face: the nub i
 membrane face). Lower plug printed on the Ender 3 in carbon PLA: 27.38 x 33.50 for a 27.08 x 33.18 hole (0.30
 interference): reprint on the CR-10 before judging `insert_clr`.
 
-**Uncommitted in `spit.scad` (draft of PLAT-MECH-SPEAKER-001 to write, not validated):** four-sided speaker cradle
-(full-thickness bottom stop slotted for the nub, top stop behind the splint plane slotted for the solder block, rails
-0.2 play), crossbar across the lower panel hole (top ledge of the plug and top pad of the speaker; plug pad removed),
-amplifier edge strips stop 4 mm above its pin row (`gap_skip`). Test slice (column 2, z 24 to the seam, 12 deep,
-with the new plug) printing on the CR-10.
+**Speaker cradle** ([PLAT-MECH-SPEAKER-001](requirements/platform.md#plat-mech-speaker-001), validated 2026-12-20):
+four-sided cradle, crossbar across the lower panel hole (top ledge of the plug, pad of the speaker's upper tab),
+amplifier edge strips stopping above its pin row. The speaker fits in the printed test slice (column 2, user report
+2026-12-20). Not checked yet: the amplifier in its slot once its wires are soldered; the lower black plug from the
+CR-10 on its four sides.
 
 **Open questions:**
 - Q3: a PLA carbon-fibre trial print seems to hold the drawn bores (unlike PLA Silk): which part, measured values?
@@ -44,8 +44,8 @@ PR: measured 4 Ω speaker and amplifier housings, speaker tabs gone from the mid
 (PLAT-MECH-COLLAR-001, ported by hand: that branch predates the SPIT rename); mech-audio's older
 screwed-switch requirement was dropped, the seated pocket of PLAT-MECH-SWITCH-001 replaced it).
 
-**Next step:** check the speaker test slice (speaker slides in from the back, nub in its slot, corners on the top
-stop, no side play; plug on four sides, its fit), then draft PLAT-MECH-SPEAKER-001 for validation and commit the
-cradle. Pivot bores 8.00 / 8.02 confirmed on that column (no play, measurements.md). Then open the PR (base
-`audit-2026-11-24`; still blocked by AU1) and print a middle lid for the S3 tabs and #31's ribs; rounded floor edges
-(PLAT-MECH-FEET-001) still to judge with the silicone.
+**Next step:** dry-fit the cut boards and parts in the printed legs, then a charger heat pre-test in the left leg
+before anything is glued (E-M8 stays open until the leg is wired). Amplifier and plug fits above. Then open the PR
+(base `audit-2026-11-24`; still blocked by AU1) and print a middle lid for #31's ribs (its S3 tabs go away with the
+controller swap: the N32R16V board arrived 2026-12-20, see `mech-s3-n16r8`; do not cut the S3 Mini carrier);
+rounded floor edges (PLAT-MECH-FEET-001) still to judge with the silicone.
