@@ -218,7 +218,7 @@ the other documents link to it.
 | Branch | Content |
 |---|---|
 | `main` | the design (model, hardware docs, requirements) |
-| `bench-tests` | bench test firmware for the D1 mini and the S3 Mini (`d1mini/`, `s3mini/`, `bench_assets/`), not merged |
+| `bench-tests` | bench test firmware for the controller and the D1 mini (`s3/`, `d1mini/`, `bench_assets/`), not merged |
 
 ## Rebuild
 

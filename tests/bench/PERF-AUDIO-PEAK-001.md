@@ -11,8 +11,8 @@ value (MEASURE): write it in [measurements.md](../../hardware/measurements.md) a
   (−12 dB to 0 dB), screens at full backlight (PWM 100 %) and Wi-Fi connected while it plays, a boot counter printed
   on the serial port. Until the screens are fitted: the 33 Ω resistor from 3V3 to GND (P1) in their place (≈ 100 mA,
   their full-backlight estimate in power_budget.md); once they are fitted, rerun step 1 at the cap.
-  The `bench-tests` S3 firmware has the amplifier, an MP3 and 3 coarse volumes only: add the tones, the 1 dB steps and
-  the boot counter first.
+  The `bench-tests` firmware (`s3/bench_test`) does it: `5` Wi-Fi on, `+` / `-` volume by 1 dB, `1` 400 Hz, `2` 1 kHz,
+  `m` the MP3 in place of the voice file; the boot counter is printed at start-up.
 - A scope, or a multimeter with min-hold, on the amplifier VIN (X13 VSYS / GND amp contacts).
 - A true-RMS multimeter for case B (class D output: read across the speaker terminals, speaker connected).
 - The 6.8 Ω 10 W resistor with crocodile leads; a 5 V ≥ 2 A USB charger and a micro-USB cable.

@@ -7,7 +7,7 @@ Requirement: [PERF-POWER-REG-002](../../requirements/performance.md#perf-power-r
 - The power block, the controller and the amplifier with its speaker wired.
 - A bench supply set to **3.4 V**, current limit 2 A, in place of the cells.
 - An oscilloscope (10× probe, short ground spring).
-- A test firmware that transmits Wi-Fi continuously and plays a full-scale tone at the same time.
+- A test firmware that transmits Wi-Fi continuously and plays a full-scale tone at the same time: `6` of the `bench-tests` firmware (`s3/bench_test`), volume raised to 0 dB with `+`; it also loads both cores.
 
 ## Setup
 1. Bench supply on the TP4056 B+ / B− pads. SW1 on.

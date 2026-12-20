@@ -5,7 +5,7 @@ Requirement: [PERF-POWER-SLEEP-001](../../requirements/performance.md#perf-power
 
 ## Equipment
 - A multimeter with a µA range.
-- The firmware with its deep-sleep entry (every wake source armed, card supply cut).
+- The firmware with its deep-sleep entry (every wake source armed, card supply cut): `7` of the `bench-tests` firmware (`s3/bench_test`) sleeps 15 s later, time to unplug the USB-C, and wakes after 3 min.
 
 ## Setup
 1. Whole robot, cells in, SW1 on, no external supply.
