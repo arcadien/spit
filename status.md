@@ -14,7 +14,7 @@ The branch name dates from the first choice (N16R8).
 (7bfb444) is merged in here (9b90e76): work on this branch, in the worktree `../spit-s3-n16r8`. The requirements A
 are committed; schematic, P3 plan (10 × 24 holes, assembly score 19, was 28), wire list and pin numbers in the documents are
 done (2026-12-20). The model (PLAT-MECH-S3MOUNT-001, PLAT-MECH-LIDSTOP-001 amended) is
-done too, support approved by the user on its preview. Still to do: the documentation B.
+done too, support approved by the user on its preview. The documentation B is done (2026-12-20).
 
 **Validated by the user on 2026-12-20 ("ok pour l'ensemble"): do not ask again.**
 
@@ -31,11 +31,10 @@ A. Requirements (**committed 2026-12-20**; the change itself is still to do):
 7. Rename only ("S3 Mini" → the new board): PLAT-POWER-REG-001, -002 (its ME6211 is the S3 Mini's regulator), -003.
 Voice and plugins are left out: the swap does not depend on them (drafts 1 and 2 below stay drafts).
 
-B. Documentation: fix the 24 findings of [the wiring review](audits/2026-12-20-wiring-docs-review.md), and two cuts of
-its second table: `hardware/spit_wiring.html` reduced to the drawing with links (its rows 1, 2, 5; safety notes kept),
-and the duplicate "Full wire list" of the guide (row 3). Not included: finding 16 in `requirements/technical.md` (real J1
-wire ~33 cm, not ~16), to submit to the user separately. Its third section lists every place that names the S3 Mini.
-**Nothing is to be soldered from the wiring guide before findings 1 to 4 are fixed.**
+B. Documentation (**done 2026-12-20**): the findings of [the wiring review](audits/2026-12-20-wiring-docs-review.md) are fixed,
+`hardware/spit_wiring.html` is reduced to the drawing, its legend, the wires per tube and the safety notes, and the guide no longer repeats
+the full wire list. Findings 1 to 4 being fixed, the wiring guide can be followed. Left out: finding 16 in
+`requirements/technical.md` (question below).
 
 ## Decisions taken with the user (2026-12-10 to 2026-12-12)
 
@@ -131,8 +130,9 @@ LEDs.
 
 ## Next step
 
-1. Documentation B (the documents that name the S3 Mini are listed there).
-2. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
+1. Reprint the left middle column and the middle lids (CR-10), dry fit of the board on P3.
+2. Bench: the items of *Power / sleep* above.
+3. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
 
 Printer: the columns come from the CR-10, in one piece (user, 2026-12-20). In the Ender version, the left middle splint has its
 side arms cut back for the board: it holds less.
@@ -156,6 +156,8 @@ side arms cut back for the board: it holds less.
 
 ## Open questions of this branch
 
+- TECH-POWER-HOTPLUG-001 (validated) describes "~16 cm of wire from the charge port"; the harness gives ~33 cm (24 + 9). Amend
+  the description? The limits do not change, the bench sheet already says 33 cm.
 - Voice stack: Lokutor (streaming STT, better TTS, models non-commercial) or Babytalk (lighter PSRAM, MIT code,
   TTS under GPL-3.0)?
 - Plugin interpreter: MicroPython or Berry? Signed plugins or not (anyone with a card runs code)?
