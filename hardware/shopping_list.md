@@ -15,7 +15,7 @@ links were found on 2026-10-21, price and stock not guaranteed.
 | Insulated **30 AWG** wire-wrap wire (Kynar), small reel | 1 | Q1 / Q5 legs on the power-path board (instead of bare strands), signal jumpers (power jumpers in 26 AWG offcuts) | [Amazon (search)](https://www.amazon.fr/s?k=fil+wrapping+30+AWG+kynar) |
 | Bare tinned copper wire 0.5–0.6 mm | ~0.5 m | GND bus (carrier column E, power-path board row 1); resistor lead offcuts are enough | [Amazon (search)](https://www.amazon.fr/s?k=fil+cuivre+etame+0.6mm) |
 | Cyanoacrylate or 5 min epoxy glue | — | female headers glued on the single-sided S3 carrier | probably already in stock |
-| Male header 1 × 40 (breakable), straight + **right-angle** | 1 + 1 | X6 (amplifier speaker output); 1 × 8 right-angle headers on the back of both screens (X1, X4); pins for modules shipped without | [Amazon (search)](https://www.amazon.fr/s?k=barrette+male+secable+2.54+droite+coudee) |
+| Male header 1 × 40 (breakable), straight + **right-angle** | 1 + 1 | 1 × 8 right-angle headers on the back of both screens (X1, X4); pins for modules shipped without | [Amazon (search)](https://www.amazon.fr/s?k=barrette+male+secable+2.54+droite+coudee) |
 | Heat-shrink 1.5 / 2 / 3 mm, **colour assortment** (at least black, white, yellow, orange, purple) | 1 assortment | under the contacts' insulation wings (30 AWG too thin), solder joints, tube exits; black rings of the signal buses (1 / 2 / 3); **coloured bands of the power rails** on red / black, Ø2–3 mm (white OUT+, yellow VPATH, orange VSYS, purple VUSB: ~40 bands of 10 mm) | [Amazon (search)](https://www.amazon.fr/s?k=gaine+thermoretractable+assortiment+1.5mm) |
 
 ## 2. Wire
@@ -29,7 +29,7 @@ links were found on 2026-10-21, price and stock not guaranteed.
 
 | Item | Qty | Role | Links |
 |---|---|---|---|
-| **2.4 kΩ** resistor, through-hole 1/4 W or 1/8 W (or SMD 0805 / 1206) | 1 (+ spare) | TP4056 R_PROG (0.5 A charge): original SMD removed, through-hole one lying on the board, legs soldered to its two pads; often already in a 1/4 W resistor assortment (else 2.2 k + 220 Ω in series) | [Amazon (search, 1/4 W assortment)](https://www.amazon.fr/s?k=assortiment+resistances+1%2F4W+1%25) |
+| **2.4 kΩ** resistor, through-hole 1/4 W or 1/8 W (or SMD 0805 / 1206) | 1 (+ spare) | only if E-M8 fails at 1 A: TP4056 R_PROG (0.5 A charge), original SMD removed, through-hole one lying on the board, legs soldered to its two pads; often already in a 1/4 W resistor assortment (else 2.2 k + 220 Ω in series) | [Amazon (search, 1/4 W assortment)](https://www.amazon.fr/s?k=assortiment+resistances+1%2F4W+1%25) |
 | **22 µF 16 V** electrolytic | 1 | C9, TP4056 input: **in stock** (Ø5.15, lying; `charger_h` raised to 6) | — |
 | Through-hole 1/4 W resistors: **1 kΩ** ×2, **10 kΩ** ×1, **47 Ω** ×2, **33 Ω** ×1, **100 Ω** ×1, **100 kΩ** ×1 | — | R17, R18; R12 / R19 (split SCK); R20 (MOSI); R21 (AM312 filter); R22 (Q5 gate); not needed if the assortment is already there |
 | **AO3401A** P-MOSFET (SOT-23) | 1 more | Q5, cuts the microSD 3V3 in sleep (already ordered for Q1: check one is left) |
@@ -49,7 +49,6 @@ links were found on 2026-10-21, price and stock not guaranteed.
 
 | Item | Qty | For | Links |
 |---|---|---|---|
-| 2.2 kΩ resistor | 1 | R18 if the amplifier has a 100 k pull-up on SD (E-M1) | in the assortment |
 | 4.7 kΩ resistor | 1 | R1 (power path, MOSFET gate pull-down) | in the assortment |
 | USB charger **5 V ≥ 2 A** + micro-USB cable | 1 | running on mains while charging (if you don't have one already) | [Amazon (search)](https://www.amazon.fr/s?k=chargeur+usb+5V+2A) |
 
@@ -69,8 +68,8 @@ links were found on 2026-10-21, price and stock not guaranteed.
 
 ## Reminder: already in stock or ordered (don't buy again)
 
-LOLIN S3 Mini, 2 × 1.3" screens, 2 × 18650, protected TP4056, micro-USB breakout, switch, DS3231, ADXL345, INMP441,
-BME280, AM312, MAX98357A, 39 × 22 × 10 speaker, TPS63020, AO3401A, 1N5822, microSD reader, contact plates, 8/7 brass
+LOLIN S3 Mini, 2 × 1.3" screens, 2 × 18650, protected TP4056, micro-USB breakout, switch TRU Components TC-R13-603C-05 (3 A), DS3231, ADXL345, INMP441,
+BME280, AM312, 3 × MAX98357A clone breakout (purple, 17.7 × 18.8, SD / GAIN pins: 1 fitted, 2 spare), 25.3 × 13.8 × 7.2 4 Ω 2 W speaker, TPS63020, AO3401A, 1N5822, microSD reader, contact plates, 8/7 brass
 tubes, M2.5 screws, feet, 26 AWG wire, 2 × XF160 polyfuses (F1, F2). To check in the 2026-10-20 order: TVS, resistors.
 
 ## Sources

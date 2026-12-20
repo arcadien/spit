@@ -1,6 +1,6 @@
 """Refresh the meshes of an Orca/Bambu project 3MF from the current STLs, keeping plates, positions and settings.
 
-usage: update_orca_project.py project.3mf [--check] [--out other.3mf]
+usage: update_orca_project.py project.3mf [--check]
 
 Each object file 3D/Objects/<name>_<n>.model is matched to an STL through NAME_TO_STL. Orca stores each object's
 mesh centred on its own bounding box (the plate position lives in the build item transform), so the new mesh is
@@ -34,6 +34,11 @@ NAME_TO_STL = {
     "cr10_leg_left": "spit_cr10_col0", "cr10_mid_left": "spit_cr10_col1", "cr10_mid_right": "spit_cr10_col2",
     "cr10_leg_right": "spit_cr10_col3", "cr10_lid_leg_left": "spit_cr10_lid_leg_sd", "cr10_lid_mid_left": "spit_cr10_lid_mid_left",
     "cr10_lid_mid_right": "spit_cr10_lid_mid", "cr10_lid_leg_right": "spit_cr10_lid_leg",
+    # black parts in the CR-10 project: each inserts STL split by Orca into its screen plug (_1) and its lower plug (_2)
+    "spit_inserts.stl_1": "spit_insert_screen", "spit_inserts.stl_2": "spit_insert_low",
+    "spit_inserts_speaker.stl_1": "spit_insert_screen", "spit_inserts_speaker.stl_2": "spit_insert_low_speaker",
+    # the S3 plugs, split by Orca: two button plugs (_1, _2) and the USB-C plug (_3)
+    "spit_s3_plugs.stl_1": "spit_s3_plug_btn", "spit_s3_plugs.stl_2": "spit_s3_plug_btn", "spit_s3_plugs.stl_3": "spit_s3_plug_usb",
 }
 
 
@@ -55,11 +60,7 @@ def mesh_xml(verts, tris):
 def main():
     args = sys.argv[1:]
     check = "--check" in args
-    out = None
-    if "--out" in args:
-        out = args[args.index("--out") + 1]
-        args = [a for a in args if a not in ("--out", out)]
-    args = [a for a in args if a != "--check"]
+    args =[a for a in args if a != "--check"]
     proj = args[0]
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # repo root
     stl_dir = os.path.join(root, "mechanical", "stl")
@@ -79,7 +80,8 @@ def main():
             problems.append(f"{name}: no STL mapped, left unchanged")
             continue
         old = zin.read(info.filename).decode()
-        old_v = [tuple(map(float, t)) for t in re.findall(r'<vertex x="(\S+)" y="(\S+)" z="(\S+)"/>', old)]
+        part_mesh = re.search(r"<mesh>.*?</mesh>", old, re.S).group(0)   # the part only, not its modifier meshes
+        old_v = [tuple(map(float, t)) for t in re.findall(r'<vertex x="(\S+)" y="(\S+)" z="(\S+)"/>', part_mesh)]
         verts, tris = read_stl(os.path.join(stl_dir, stl + ".stl"))
         # keep the stored mesh's long axis: X in the Ender 3 project, Y in the CR-10 one (stl2_3mf at 90 deg)
         olo, ohi = bbox(old_v)
@@ -111,27 +113,25 @@ def main():
         if oid in z_of_item and z_of_item[oid] is not None:
             tr[11] = f"{z_of_item[oid]:.6g}"
         return mo.group(0).replace(mo.group(2), " ".join(tr))
-    model = re.sub(r'<item objectid="(\d+)"[^>]*transform="([^"]+)"', fix_item, model)
+    new_files["3D/3dmodel.model"] = re.sub(r'<item objectid="(\d+)"[^>]*transform="([^"]+)"', fix_item, model)
+    rewrite_3mf(proj, zin, new_files)
 
-    if out is None:
-        os.makedirs(os.path.join(root, "backups"), exist_ok=True)
-        bak = os.path.join(root, "backups", os.path.basename(proj) + time.strftime(".bak-%Y%m%d-%H%M%S"))
-        shutil.copy2(proj, bak)
-        print("backup:", bak)
-        out = proj
-    tmp = out + ".tmp"
+
+def rewrite_3mf(proj, zin, new_files):
+    """Copy the project to backups/, then rewrite it in place with new_files (entry name -> text); closes zin."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    os.makedirs(os.path.join(root, "backups"), exist_ok=True)
+    bak = os.path.join(root, "backups", os.path.basename(proj) + time.strftime(".bak-%Y%m%d-%H%M%S"))
+    shutil.copy2(proj, bak)
+    print("backup:", bak)
+    tmp = proj + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for info in zin.infolist():
-            if info.filename == "3D/3dmodel.model":
-                data = model.encode()
-            elif info.filename in new_files:
-                data = new_files[info.filename].encode()
-            else:
-                data = zin.read(info.filename)
-            zout.writestr(info, data)
+            text = new_files.get(info.filename)
+            zout.writestr(info, text.encode() if text is not None else zin.read(info.filename))
     zin.close()
-    os.replace(tmp, out)
-    print("written:", out)
+    os.replace(tmp, proj)
+    print("written:", proj)
 
 
 if __name__ == "__main__":

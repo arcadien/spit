@@ -11,9 +11,9 @@ cells in the legs. Model: OpenSCAD `mechanical/scad/spit.scad`, fully parametric
 | Size (W × D × H) | **124 × 31 × 248 mm** (1 : 4 : 8) |
 | Brain | 1 × LOLIN S3 Mini (ESP32-S3, 2 MB PSRAM, Wi-Fi, BLE, USB-C) |
 | Screens | 2 × 1.3" IPS 240×240 ST7789 with CS (square) |
-| Sound | MAX98357A I2S amplifier + speaker behind the lower black panel; INMP441 microphone |
+| Sound | MAX98357A I2S amplifier + 4 Ω 2 W 25.3 × 13.8 × 7.2 speaker behind the lower black panel; INMP441 microphone |
 | Sensors | ADXL345 accelerometer, AM312 motion sensor, BME280 weather sensor, DS3231 clock, microSD |
-| Power | 2 × 18650 in parallel, one protected TP4056 (0.5 A), power path for mains use, TPS63020 3.3 V buck-boost |
+| Power | 2 × 18650 in parallel, one protected TP4056 (1 A), power path for mains use, TPS63020 3.3 V buck-boost |
 | Joints | brass tubes 8 / 7 mm at the top of each joint, wires inside, a detent click every 15° |
 
 Lying face down, lids off (`part="open"`): pivots and screens at the top of the image, cells at the bottom of the legs.
@@ -114,8 +114,8 @@ priority of the design: everything derives from `D` (depth).
 | Leg lid, bottom / top | `mechanical/stl/spit_lid_leg_bottom.stl` (right leg), `mechanical/stl/spit_lid_leg_sd_bottom.stl` (left leg: microSD slot), `mechanical/stl/spit_lid_leg_top.stl` | 1 + 1 + 2 | 196.5 / 47.7 | split at 198.4, above the column seam: the bottom lid bridges it; vents at z 141–149 and 217–230 |
 | Middle lid, bottom / top | `mechanical/stl/spit_lid_mid_bottom.stl`, `mechanical/stl/spit_lid_mid_top.stl` (right middle), `mechanical/stl/spit_lid_mid_left_bottom.stl`, `mechanical/stl/spit_lid_mid_left_top.stl` (left middle, no speaker tabs) | 1 + 1 each | 112.2 / 132.0 | split at 0.46·H; bottom: controller lug, 4 tabs behind the controller, speaker tabs (right only), 45° gussets; top: two continuous screen ribs |
 | Splints | `mechanical/stl/spit_splint.stl` | 1 set of 4 | 20 tall | glued inside across each seam |
-| Black plugs | `mechanical/stl/spit_inserts.stl` (left middle), `mechanical/stl/spit_inserts_speaker.stl` (right middle, grille) | 1 + 1 set | | screen panel (with window) + lower panel, **black filament** |
-| Tube collars | `mechanical/stl/spit_collar.stl` | 1 set of 3 | | glued on the pivot tubes, PETG |
+| Black plugs | `mechanical/stl/spit_inserts.stl` (left middle), `mechanical/stl/spit_inserts_speaker.stl` (right middle, grille), `mechanical/stl/spit_s3_plugs.stl` (left middle); one plug per file: `spit_insert_screen.stl`, `spit_insert_low.stl`, `spit_insert_low_speaker.stl` | 1 + 1 set + 3 plugs | | screen panel (with window) + lower panel; plugs for the S3's two button holes and its USB-C opening, **black filament** |
+| Tube collars | `mechanical/stl/spit_collar.stl` | 1 set of 3 | | glued on the pivot tubes, PETG, bore Ø8.25 (`collar_clr`: [measurements.md](hardware/measurements.md)) |
 
 Overhangs: none needs support (45° slopes, teardrop pads, short bridges ≤ 11.6 mm, 8 mm tube bores): supports off.
 
@@ -175,11 +175,11 @@ crisp fine lines / braille / text, hides layer lines), **matte black PLA** for t
 
 - **One pivot per joint, at the top** (238.4 mm, as high as the bosses allow so it clears the screen board): the
   two-legged walk. The wires run through the tubes, so there is no centre pivot (no crutch walk / wheel).
-- Tube: **brass 8 / 7 mm** (`tube_od = 7.93` measured), ~20 mm long per joint. Glued into the left-hand column of the
-  joint (teardrop hole 8.00), turning in the right-hand one (teardrop hole 8.05, PLAT-MECH-PIVOT-001) on a Ø16 bearing ring with 2 detent bumps; 24 dimples on the fixed side
-  → a click every 15°. A printed collar (Ø13 × 2, `collar`) glued on the tube inside the turning column holds the joint
+- Tube: **brass 8 / 7 mm** (`tube_od = 7.93` measured), 16.5 mm long per joint (2 × (wall 1.6 + boss 5) + gap 0.8 + collar 2 +
+  0.5 out). Glued into the left-hand column of the joint (teardrop hole 8.00), turning in the right-hand one (teardrop hole 8.02, PLAT-MECH-PIVOT-001) on a Ø16 bearing ring with 2 detent bumps; 24 dimples on the fixed side
+  → a click every 15°. A printed collar (Ø13 × 2, `collar`, its own bore `collar_clr`) glued on the tube inside the turning column holds the joint
   together; the tube sticks out 0.5 past it (`tube_over`). Bosses Ø14 × 5 inside the walls; nothing else at that height.
-- Swinging back and forth is fine; endless rotation would need a Ø12.5 slip ring.
+- Swinging back and forth over ±45° is fine (FUNC-MECH-JOINT-001); endless rotation would need a Ø12.5 slip ring.
 
 ## Assembly order
 
@@ -193,10 +193,11 @@ crisp fine lines / braille / text, hides layer lines), **matte black PLA** for t
 
 ## Feet and stability
 
-- **Feet**: flat column floors; a dab of liquid silicone on each floor corner keeps SPIT from sliding.
-- **Stability** (echoed by the model): ~400 g, centre of gravity ~112 mm high → standing straight, SPIT tips over past
-  only **~8°** front/back (31 mm deep base). Display it in the **walking pose** (legs swung 10–15°) or keep the
-  detents firm; the silicone corners help against sliding, not tipping.
+- **Feet**: flat column floors, front and back edges rounded (2 mm deep): paint a thin band of liquid silicone on both
+  rounded edges of each column, it keeps SPIT from sliding at any leg angle.
+- **Stability** (echoed by the model): ~400 g, centre of gravity ~110 mm high → standing straight, SPIT tips over past
+  only **~7°** front/back (31 mm deep base, 27 mm flat). Display it in the **walking pose** (legs swung 10–15°) or keep the
+  detents firm; the silicone bands help against sliding, not tipping.
 
 ## Bring-up
 

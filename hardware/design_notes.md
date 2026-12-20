@@ -10,7 +10,7 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 
 | Ref | Part | Why / where |
 |---|---|---|
-| U1 | TP4056 + DW01 + FS8205A | 0.5 A charge: its R_PROG (1.2 k, "122") is replaced by 2.4 k ("242"); at 1 A it would dissipate 1–1.8 W in the closed leg. Cell protection. |
+| U1 | TP4056 + DW01 + FS8205A | 1 A charge: factory R_PROG (1.2 k, "122") kept until E-M8; it dissipates 1–1.8 W in the closed leg, so a wall > 45 °C swaps it for 2.4 k ("242", 0.5 A). Cell protection. |
 | BT1, BT2 | 18650, in parallel | same model, voltages equal within ±0.05 V before joining them; each cell comes through its XH connector (X12 left, X16 right), joined on the TP4056 B+ / B− pads |
 | F1, F2 | PPTC 30 V, 1.6 A hold (~3.2 A trip), XF160 | on the + of each cell, right after the + plate; standing on the inner front wall in front of each cell (15 mm wide: too wide for the top shelf) |
 | J1 | micro-USB breakout (`usbb` in the model) | the charge port, at the heel of the left leg; its VBUS / GND go to the TP4056 IN pads |
@@ -19,7 +19,7 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 | Q1 | AO3401A, logic-level P-MOSFET | power path: cells → VSYS, off on mains (gate on VUSB) |
 | D1 | 1N5822, 3 A Schottky, through-hole | VUSB → VPATH on mains; band on the VPATH side, before the switch |
 | R1 | 4.7 k | Q1 gate → GND: fast switch-over when unplugged (~50 ms); a warm D1 leaking 50 µA leaves the gate < 0.25 V |
-| SW1 | slide switch, ≥ 1 A | after the merge point; rating to check (often only 0.3–0.5 A) |
+| SW1 | slide switch, ≥ 2 A | after the merge point; rating to check (often only 0.3–0.5 A) |
 | U9 | TPS63020 module, 3.3 V | buck-boost in the left leg, 3.3 V to the S3 3V3 pin; EN to VIN, PS/SYNC to GND (solder bridge, never high). Its own VSYS / GND pair from the star; the logic GND to P1 leaves from its GND pad, along its 3V3 wire |
 | C1 | 220 µF 10 V polymer tantalum 7343 (Panasonic 10TPE220ML, ESR 25 mΩ), band = + | mandatory: 3V3 → GND as close as possible to the S3 3V pin, flat on the carrier under the S3, ~35 cm of wire from the TPS63020 |
 | R15, R16 | 68 k + 100 k | on the power-path board: VUSB → USB_DET (GPIO21), ~3 V with the charger plugged in, 30 µA on USB only; switch off with the charger in, ~60 µA flow from this ~40 k divider into the unpowered 3V3 through GPIO21's protection diode (harmless, well below the pin's injection limit) |
@@ -41,8 +41,8 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 | R21, C12 | 100 Ω + 10 µF 16 V tantalum (+ on PIR_VDD) | on P2 (fc 160 Hz, ~40 dB at 20 kHz): filters the AM312 supply against the backlight PWM ripple on the shared 3V3 |
 | C10, C11 | 10 µF 16 V tantalum (+ to 3V3) + 0.1 µF ceramic | on P2, between the 3V3 and GND strips |
 | U10 | AM312 PIR | top of the right middle column, dome flush in a Ø11.5 front hole (cap glued from the inside), 1.25 mm right of the axis to clear the middle tube; 2.7–12 V, ~15 µA, push-pull output held ~2 s, active high |
-| U11 | BME280 (GY-BME280, 3.3 V) | right leg, the coolest spot, sensor against the wall facing a Ø1.5 vent; I2C 0x76 / 0x77; SDA / SCL / 3V3 / GND from P2 through the right tube |
-| LS1 | speaker, 4–8 Ω | on OUT+ / OUT− (no ground); size not settled (branch `mech-audio`) |
+| U11 | BME280 (GY-BME280, 3.3 V) | right leg, the coolest spot, sensor against the wall facing a Ø2 vent; I2C 0x76 / 0x77; SDA / SCL / 3V3 / GND from P2 through the right tube |
+| LS1 | speaker, 4 Ω 2 W, 25.3 × 13.8 × 7.2 | on OUT+ / OUT− (no ground) |
 | P1, P2 | stripboards 24 × 32 | distribution: P1 left middle under screen 1, P2 right middle under screen 2 |
 | U2 socket | 2 female 2 × 8 headers on the 25.6 × 34.4 carrier (P3) | the S3 plugs in; all its wires are soldered on the back of the carrier |
 | X1–X16 | keyed Dupont (X1–X9, X15), JST-XH (X10, X12, X13, X14, X16) | one connector between each module and the harness, nothing to re-solder to test or swap a module; list and keying in the wiring plan |
@@ -75,27 +75,27 @@ TP4056 OUT+ (cells)   ──► AO3401A P-MOSFET Q1 (D → S) ──┘
                            gate → IN+, R1 4.7 kΩ gate → GND
 ```
 
-- The switch sits after the merge: off = robot off, charging still works. Use a 5 V ≥ 2 A charger (0.5 A charge + up to
+- The switch sits after the merge: off = robot off, charging still works. Use a 5 V ≥ 2 A charger (1 A charge + up to
   ~1 A for the robot on mains: a PC port is not enough).
 - The battery is read on the cells, not on VSYS: on mains VSYS is the USB rail (~4.7 V) and says nothing about the
   battery. B− needs no wire (it differs from GND only by the DW01 switches, < 50 mV).
 
 ### Battery thresholds
 
-Defaults of the configuration constants of [CONF-POWER-THRESH-001](../requirements/configuration.md#conf-power-thresh-001)
-(used by FUNC-POWER-MONITOR-002, FUNC-POWER-CUTOFF-001 / 002, FUNC-POWER-DETECT-002), from the cell datasheet and the
-TPS63020 input range; the bench measurements may move them (record the measured value in
+Why each default of the configuration constants of [CONF-POWER-THRESH-001](../requirements/configuration.md#conf-power-thresh-001)
+(the values are there; used by FUNC-POWER-MONITOR-002, FUNC-POWER-CUTOFF-001 / 002, FUNC-POWER-DETECT-002): from the
+cell datasheet and the TPS63020 input range; the bench measurements may move them (record the measured value in
 [measurements.md](measurements.md)).
 
-| Constant | Default | Why |
-|---|---|---|
-| Level bounds fed / peckish / hungry | 3.90 / 3.70 / 3.50 V | hunger levels; to check against the cells' discharge on the bench |
-| Cut-off (empty) | 3.30 V | ~5–10 % left (*Sleep and wake-up*); the TPS63020 holds 3.3 V down to ~2.5 V in, so the cut-off only spares the cells |
-| No-battery limit | 2.50 V | GPIO1 < 1.25 V: no cells, the S3 runs from a PC's USB: the cut-off is ignored |
-| Averaging window | 60 s | longer than any Wi-Fi / amplifier peak: the only hysteresis of the levels |
-| Charge full | peak ≥ 4.10 V, then 20 mV below the peak | end of charge deduced from B+ while USB_DET stays high (*Signals*; audit D5) |
-| Empty-lockout release | 3.50 V | = the hungry bound: the robot wakes up hungry, not starving |
-| Lockout re-check interval | 10 min | timer wake on the supply only; no wake on battery alone |
+| Constant | Why |
+|---|---|
+| Level bounds fed / peckish / hungry | hunger levels; to check against the cells' discharge on the bench |
+| Cut-off (empty) | ~5–10 % left (*Sleep and wake-up*); the TPS63020 holds 3.3 V down to ~2.5 V in, so the cut-off only spares the cells |
+| No-battery limit | GPIO1 < 1.25 V: no cells, the S3 runs from a PC's USB: the cut-off is ignored |
+| Averaging window | longer than any Wi-Fi / amplifier peak: the only hysteresis of the levels |
+| Charge full | end of charge deduced from B+ while USB_DET stays high (*Signals*; audit D5) |
+| Empty-lockout release | = the hungry bound: the robot wakes up hungry, not starving |
+| Lockout re-check interval | timer wake on the supply only; no wake on battery alone |
 
 ## Signals
 
@@ -169,16 +169,18 @@ PSRAM** (full frame buffers for both screens), SPI with DMA, native I2S, native 
 USB end.
 - Vertical in the left middle column, components facing the front, **plugged into a carrier** (`s3_socket`): two
   2 × 8 female headers on a perfboard of the same outline, 6 mm in front of the lid; every wire is soldered on the
-  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **standing on the bottom lid screw posts**
-  (`d1_z0` = 8.1), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide). Lay
-  SPIT down to flash, then OTA.
-- Held by strips on the side walls (0.15 play) from 4.5 mm above the bottom (`d1_btn`, clear of the buttons), 2.5 mm
-  ribs in front and tabs on the lid behind, in the two pad-free bands (4.5–7 and 27.9–30.4), 2 mm on the RST side where
-  the edge is stepped in (`d1_notch`); the lid lug keeps it down. Values from the LOLIN drawing
+  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **1 mm above the bottom wall**
+  (`d1_z0` = 2.6), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide), in a
+  half-wall recess closed by a black plug. Lay SPIT down to flash, then OTA.
+- Held by strips on the side walls (0.2 play per side) behind the S3 only, along its carrier (its edges and solder
+  joints stay free), 2.5 mm ribs in front in the two pad-free bands (4.5–7 and 27.9–30.4, 2 mm on the RST side where
+  the edge is stepped in, `d1_notch`), behind by the column's two short bottom lid posts (M2.5 × 6) bearing on the
+  carrier's bottom corners and a lid tab at each side of the top band; the lid lug keeps it down. Each button (0, RST)
+  has a hole in its side wall (paper clip), in a half-wall recess closed by a black plug. Values from the LOLIN drawing
   (`references/s3_mini_dimensions.png`): check on arrival.
 - Carrier wires: a **6–8 cm service loop**; every wire, including those on the edge columns A / J (x 3.8 / 26.6), first
-  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies outside x 5–25 in the
-  lid-tab bands 4.5–7 and 27.9–30.4; nothing over the S3's top band (antenna). The BOOT button is reached with the S3 pulled out of its socket.
+  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies within 6 mm of the bottom
+  corners (bottom lid posts) nor outside x 5–25 in the lid-tab band 27.9–30.4; nothing over the S3's top band (antenna).
 - **The S3's VBUS pin is only its USB-C** (its contact is pulled out of the carrier's female header, so it never reaches
   the carrier, where it would sit between GND and MIC_SD): the PC's 5 V reaches only the S3's LDO, never VSYS
   or the cells → **flash / debug with the switch on or off**.
@@ -257,16 +259,20 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
 
 ![spit, front right: speaker grille](../renders/spit_sound_three_quarter.png)
 
-- **Speaker** 39 × 22 × 10 mm facing the front behind the lower panel (z 30–69): held at the front by two stops
-  (bottom) and the splint's front plate (top), guided by side rails, pressed forward by two tabs on the right middle lid
-  (`lid_mid`; the left one, `lid_mid_left`, has none: they would sit in the S3's wire loop). Insert it after gluing the
-  halves (it crosses the seam).
+- **Speaker** 4 Ω 2 W, 25.3 × 13.8 × 7.2 mm, membrane forward, long axis vertical, just under the splint (z 30–55,
+  bottom half only). Its membrane is flush with its face and its long edges have no rim: it bears only on two 1.5 mm
+  pads under its short-end tabs (the membrane keeps ~1 mm in front of it): the lower one on the column wall, the upper
+  one on a crossbar of the column across the panel hole, on which the black plug rests too (the plug carries nothing).
+  It slides in from the lid side into a four-sided cradle: side rails rising at 45° from the side walls, a stop under
+  it slotted for its lower nub, a stop over it slotted for the solder block and its wires. It is **glued**: hot glue on both tabs and a bead along the long sides (it also seals the front from
+  the back; the closed column is the enclosure). Never cyanoacrylate near the membrane. Nothing on the lid touches it
+  (`lid_mid` and `lid_mid_left` are now the same). To replace it, release the hot glue with a drop of isopropyl alcohol.
 - **Grille**: horizontal slots (1.2 mm every 3 mm) in that column's black plug → `mechanical/stl/spit_inserts_speaker.stl`.
-- **Amplifier** MAX98357A (~19.4 × 18) in a slot on the inner front wall just above the splint (z 76.7–94.7). I2S0
+- **Amplifier** MAX98357A clone breakout (17.7 along its 7-pin header × 18.8, measured) in a slot on the inner front wall just above the splint (z 76.7–95.5). I2S0
   BCLK / LRC / DIN, VIN / GND on their own pair, C7 470 µF (Ø8 × 12) soldered on VIN / GND and lying across behind the
-  board, between X6 and X5 (`c7`). GAIN default (9 dB); SD on AMP_SD (see *Signals*).
+  board, below X5 (`c7`); the speaker pair is soldered on OUT+ / OUT− (no screw terminal, no X6). GAIN default (9 dB); SD on AMP_SD (see *Signals*).
 - **Microphone** INMP441 (10 × 10, castellated) in the left middle column between the upper screw posts, just under
-  P1, far from the speaker: top-port MEMS, **chip side against the wall**, the sound hole facing a Ø1 hole in the
+  P1, far from the speaker: top-port MEMS, **chip side against the wall**, the sound hole facing a Ø2 hole in the
   vertical decor groove (invisible). Seal with a ring of foam tape, never glue on it. Own I2S1 (GPIO 14, 38, 15, local
   wires), L/R to GND.
 
@@ -304,7 +310,7 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
   on the board; INT1 → GPIO2 for tap / motion wake-up.
 - **BME280** (purple GY-BME280, 3.3 V, no regulator: check) in the **right leg** above its third screw row
   (z ≈ 190–205), the coolest place (far from the S3, the TPS63020 and the charger): board in a slot on the inner front
-  wall, sensor side against the wall, facing a Ø1.5 vent (`bme_b`, `bme_port_dz` MEASURE). Read it right after waking
+  wall, sensor side against the wall, facing a Ø2 vent (`bme_b`, `bme_port_dz` MEASURE). Read it right after waking
   up and calibrate an offset. Uses: weather trend from the pressure, comments on the room's humidity.
 - **DS3231** RTC (ZS-042, CR2032) in the **right leg** above the top cell shelf (z ≈ 107–145), CR2032 holder against
   the wall, its 6-pin right-angle header kept and pointing **up** through a notch in the slot's top stop (X8). With a
@@ -524,7 +530,6 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
 | X3 | INMP441 | pigtail + inline Dupont 1 × 6 (SCK WS SD VDD GND + 1 empty; L/R bridged to GND on the board) · empty position plugged on the female side · VDD / GND female contacts carry **two wires** (from P1 + on to X2), so unplugging the mic keeps the ADXL345 powered | left middle, parked against the lid, 103–131 |
 | X4 | screen 2 | as X1 | right middle, 205–223 |
 | X5 | MAX98357A | **two housings**: 1 × 4 (LRC BCLK DIN GAIN) with the **GAIN pin pulled**, cavity plugged, + 1 × 3 (SD GND VIN) · the 3-way reversed only swaps SD and VIN through R10 1 k (harmless); mark the 4-way's side | right middle, top edge of the amp, ~93 |
-| X6 | speaker | Dupont 1 × 2 on a 2-pin header in place of the screw terminal · no key (reversed = polarity swap, harmless) | right middle, bottom edge of the amp, ~78 |
 | X7 | AM312 | pigtail + inline Dupont 1 × 4 (VIN OUT GND + 1 empty) · empty position plugged | right middle, parked against the lid beside the screen, 191–225 |
 | X8 | DS3231 (ZS-042) | Dupont 1 × 6 on its right-angle header (32K SQW SCL SDA VCC GND; 4 wires) · **32K pin pulled**, cavity plugged | right leg, above the board, 145–166 |
 | X9 | BME280 | Dupont 1 × 4 (VCC GND SCL SDA) · no key: reversed, the I2C bus just hangs (no supply short) · all 4 contacts carry **two wires** (from P2 + on to X8) | right leg, top edge, ~204 |
@@ -544,7 +549,7 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
   (z 144–166, y 18–29). The boards go into their flat slots **one by one** from the back, bottom-up, on their loops;
   the through-wires (microSD, right cell) run in the front channel.
 - **S3 carrier**: **single-sided perfboard with separate pads** (not stripboard: the S3's pins sit in two double rows), cut to
-  25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs. Wires on its back in the 6 mm gap with a
+  25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs, bottom corners free for the lid posts. Wires on its back in the 6 mm gap with a
   **6–8 cm service loop**; C1, R11–R14, R19, R20, C6 and C8 stand on its component side under the S3
   (`../renders/spit_board_s3.svg`).
 - **Two wires in one contact** (X2 SDA / SCL, X3 VDD / GND, X9 VCC / GND / SCL / SDA: 8 contacts): crimp both 30 AWG

@@ -18,7 +18,7 @@ Conventions:
 | LOLIN S3 Mini (ESP32-S3 + PSRAM) | 3V3 | 80–120 mA average with Wi-Fi | ~400 mA Wi-Fi TX burst | ~10–20 µA (S3) + board LDO quiescent, to check | C1 sizing ([design notes](design_notes.md)) | | |
 | ST7789 1.3" screen × 2, logic | 3V3 | a few mA each, to check | | ~10 µA each in SLPIN, to check | | | |
 | ST7789 backlight × 2 (BLK) | 3V3 | 20–30 mA each if BLK drives an on-board transistor; 40–60 mA each if BLK feeds the LEDs | | 0 (BL_EN low); ~0.66 mA if an on-board BLK pull-up exists (remove it) | [design notes](design_notes.md) *Signals* (BL_EN), checklist E-M2 | | |
-| MAX98357A amplifier | VSYS | ~2.5 mA idle (SD high, no sound), to check | several hundred mA at full volume (speaker dependent) | < 1 µA (SD low), to check | own VSYS pair, C7 470 µF | | |
+| MAX98357A amplifier | VSYS | ~2.5 mA idle (SD high, no sound), to check | 4 Ω speaker at full volume: ~1 A peak on battery (4.2 V), ~1.2 A on the external supply (4.7 V); capped by [PERF-AUDIO-PEAK-001](../requirements/performance.md#perf-audio-peak-001) | ~4 µA (SD low): the breakout's 1 MΩ SD pull-up into R18, chip < 1 µA; ≤ 10 µA ([TECH-AUDIO-SHUTDOWN-001](../requirements/technical.md#tech-audio-shutdown-001)) | own VSYS pair, C7 470 µF | | |
 | INMP441 microphone | 3V3 | ~1.4 mA, to check | | no clock = power-down, µA range, to check | | | |
 | AM312 PIR | 3V3 (R21) | ~15 µA | | ~15 µA (always on, wakes the S3) | [design notes](design_notes.md) *Motion sensor* | | |
 | ADXL345 accelerometer | 3V3 | 40–140 µA (rate dependent), to check | | ~25 µA in activity-detect mode at low rate, to check | wake source INT1 | | |
@@ -28,7 +28,7 @@ Conventions:
 | ZS-042 EEPROM (AT24C32) | 3V3 | µA range idle | | µA range, to check | | | |
 | microSD card + reader | 3V3 (Q5) | 20–100 mA reading / writing, card dependent | ~100 mA+ at insertion / writes | 0 (cut by Q5) | [FUNC-POWER-GATE-001](../requirements/functional.md#func-power-gate-001), E-M7 | | |
 | TPS63020 buck-boost (U9) | VSYS | efficiency ~85–90 % on the 3V3 load | | ~25–50 µA idle (PS/SYNC to GND) | [design notes](design_notes.md) *Parts* (U9) | | |
-| TP4056 + DW01 module | B+ | charging: 0.5 A in (R_PROG 2.4k) | | < 10 µA from the cells, USB out | checklist 3.1 | | |
+| TP4056 + DW01 module | B+ | charging: 1 A in (R_PROG 1.2k) | | < 10 µA from the cells, USB out | checklist 3.1 | | |
 | D1 1N5822 (power path) | B+ | | | reverse leakage up to tens of µA, warm | E-M3 | | |
 | VBAT/2 divider R2 / R3 1 M / 1 M | B+ | ~2 µA | | ~2 µA (before SW1: also when off) | [design notes](design_notes.md) *Parts* (R2, R3) | | |
 | USB_DET divider R15 / R16 | VUSB | ~30 µA, only on the external supply | | 0 on battery | | | |

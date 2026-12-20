@@ -18,7 +18,7 @@ What is left to buy: [shopping_list.md](../../hardware/shopping_list.md). Open q
       26.3 × 17.15 × 0.9, on 0.5 ledges (end pads centred 1.43 from the edge), no side grooves. Cells 65 × 18.3 (fit).
       - [ ] contact plates, switch body.
 - [x] Micro-USB breakout 14.3 × 16 × 1.5, plug overmold 7.9 × 5.5 (fits). - [ ] USB-C plug
-      overmold ≤ 11.5 wide (S3 floor opening); speaker 39 × 22 × 10 and MAX98357A sizes.
+      overmold ≤ 11.5 wide (S3 floor opening). - [x] Speaker 25.27 × 13.80 × 7.15, MAX98357A 17.7 × 18.8 (fit).
 - [x] Power-path perfboard 1.5 thick (26.6 × 20, 10 × 8 holes); D1 lying 5.2 (`pp_parts` 6).
 - [ ] Every board soldered on the wall side (ADXL345, MAX98357A, micro-USB, spare): solder tails ≤ 1 mm (`pcb_gap` 1.2).
 - [x] Screens' backs: parts 3 high from 8.7 below the pad row, clear of the right-angle header + housings (dry fit,
@@ -41,10 +41,10 @@ What is left to buy: [shopping_list.md](../../hardware/shopping_list.md). Open q
       tied to VIN, cut the trace.
 - [ ] D1 (1N5822) reverse leakage at 4.2 V, at 35 °C (hot room; D1 only blocks on battery, the charger is off then and does not heat the leg): > 50 µA → a lower-leakage Schottky (R1 is already 4.7 k).
 - [ ] AM312 output high level at 3.3 V > 2.5 V; DW01: does it switch on by itself when the cells are first connected?
-- [ ] TP4056 R_PROG 2.4 k → [PLAT-POWER-CHARGE-002](PLAT-POWER-CHARGE-002.md)
+- [ ] TP4056 R_PROG 1.2 k (factory, kept) → [PLAT-POWER-CHARGE-002](PLAT-POWER-CHARGE-002.md)
 - [ ] Battery-fed LEDs removed → [PLAT-POWER-SLEEP-001](PLAT-POWER-SLEEP-001.md), [TECH-POWER-SLEEP-001](TECH-POWER-SLEEP-001.md)
-- [ ] TPS63020 output and idle current → [PLAT-POWER-REG-001](PLAT-POWER-REG-001.md)
-- [x] Slide switch current rating (≥ 1 A): 3 A 125 V marking (TC-R13-603C-05).
+- [ ] TPS63020 output and idle current → [PLAT-POWER-REG-001](PLAT-POWER-REG-001.md); PS/SYNC to GND (continuity).
+- [x] Slide switch current rating (≥ 2 A): 3 A 125 V marking (TC-R13-603C-05).
 - [ ] ZS-042: CR2032 charging resistor removed.
 - [ ] Cells matched → [TECH-POWER-CELL-002](TECH-POWER-CELL-002.md)
 
@@ -59,15 +59,15 @@ cells until step 3.5; nothing goes on the 3V3 before step 3.6 is green)
 
 *3.2 Power path (Q1, D1, R1) + SW1, VSYS loaded with 33 Ω (~110 mA)*
 - [ ] Power-path drops → [PERF-POWER-PATH-001](PERF-POWER-PATH-001.md); USB out: VUSB < 0.5 V within ~1 s.
-- [ ] Switch off → [FUNC-POWER-SWITCH-001](FUNC-POWER-SWITCH-001.md). SW1 on with a 1 A load (3.9 Ω ≥ 10 W; the bench supply limit raised to 1.5 A for this check): Q1 and SW1 barely warm.
+- [ ] Switch off → [FUNC-POWER-SWITCH-001](FUNC-POWER-SWITCH-001.md). SW1 on with a 2 A load (2 Ω ≥ 10 W; the bench supply at 4.0 V, limit 3 A, for this check): Q1 barely warm, SW1 → [PLAT-POWER-SWITCH-001](PLAT-POWER-SWITCH-001.md).
 
 *3.3 Dividers on the power-path board*
 - [ ] VBAT/2 with the switch on **and** off, and with the charger plugged in: a 10 MΩ multimeter loads the 500 kΩ node,
       so expect **0.476 × B+ ± 2 %** (or check R2 / R3 unpowered); compare with GPIO1 later.
-- [ ] USB_DET ≈ 3.0 V with USB in (never > 3.3 V), < 0.2 V with USB out.
+- [ ] USB_DET 2.8–3.3 V with USB in (never > 3.3 V), < 0.2 V within 1 s of unplugging.
 
 *3.4 Polyfuses, cells, star ground*
-- [ ] Polyfuses → [PLAT-POWER-FUSE-001](PLAT-POWER-FUSE-001.md)
+- [ ] Polyfuses → [PLAT-POWER-FUSE-001](PLAT-POWER-FUSE-001.md); each one in its cell bay, next to the cell's + contact.
 - [ ] Cell charge current on mains, switch on (Q1 the right way round) → [PERF-POWER-PATH-001](PERF-POWER-PATH-001.md) step 3
 - [ ] Cells in: the load does not draw from the cells on the supply, plug / unplug under load → [FUNC-POWER-PATH-001](FUNC-POWER-PATH-001.md), [FUNC-POWER-PATH-002](FUNC-POWER-PATH-002.md)
 - [ ] Star ground → [TECH-POWER-GROUND-001](TECH-POWER-GROUND-001.md)
@@ -81,14 +81,17 @@ cells until step 3.5; nothing goes on the 3V3 before step 3.6 is green)
 
 *3.7 S3 Mini alone on the 3V3*
 - [ ] Boots from the TPS (no USB-C): idle current on VSYS.
-- [ ] VBAT/2 read by GPIO1 = multimeter value ± 3 % (ADC calibration); USB_DET on GPIO21 follows the charger.
+- [ ] VBAT/2 read by GPIO1 = multimeter value ± 3 % (ADC calibration) → [PERF-POWER-MONITOR-001](PERF-POWER-MONITOR-001.md); USB_DET on GPIO21 follows the charger.
+- [ ] VSYS sense: GPIO37 low at VSYS 3.0 V and 5.0 V, high at 0 V (internal pull-up on while reading).
+- [ ] Before the S3 goes on the carrier: its VBUS pin has no continuity to any carrier pad (its header contact pulled).
 - [ ] S3's USB-C in a PC that is **off**, on battery: current from the cells into its VBUS ≈ 0; with the PC on,
-      flashing works with SW1 on or off; second 3V3 source → [TECH-POWER-REG-002](TECH-POWER-REG-002.md)
+      flashing works with SW1 on or off → [TECH-POWER-VBUS-001](TECH-POWER-VBUS-001.md); second 3V3 source → [TECH-POWER-REG-002](TECH-POWER-REG-002.md)
 
 *3.8 Peripherals, one at a time, measuring the 3V3 current added by each*
 - [ ] Screen 1, then screen 2 (backlight off at boot unless BLK has a pull-up; PWM dimming works); total BLK current at
       GPIO7 < 10 mA (else Q2 / Q3).
-- [ ] MAX98357A: off at boot and with GPIO4 low (SD < 0.1 V), VIN = VSYS, C7 + to VIN; Wi-Fi + loud sound → [PERF-POWER-REG-002](PERF-POWER-REG-002.md)
+- [ ] MAX98357A ([PLAT-AUDIO-AMP-001](PLAT-AUDIO-AMP-001.md)): off at boot and with GPIO4 low (SD < 0.1 V), VIN = VSYS, C7 + to VIN; Wi-Fi + loud sound → [PERF-POWER-REG-002](PERF-POWER-REG-002.md)
+- [ ] Volume cap (AU1) → [PERF-AUDIO-PEAK-001](PERF-AUDIO-PEAK-001.md): pack at 3.30 V, VIN ≥ 3.0 V, no reset; ≤ 2.83 V RMS on the external supply; then sound level → [FUNC-AUDIO-SPEAK-001](FUNC-AUDIO-SPEAK-001.md)
 - [ ] INMP441: I2S1 data present. DS3231: 0x68 through both tubes, CR2032 not charged. ADXL345: 0x53, INT1 toggles.
 - [ ] microSD: CMD / D0–D3 read 10 kΩ to SD_3V3, init at 10 MHz 1-bit, 3V3 dip at insertion < 0.1 V; GPIO36 high →
       SD_3V3 < 0.1 V (and held in reset → [FUNC-POWER-GATE-001](FUNC-POWER-GATE-001.md)); sleep current with and without the card.
@@ -99,15 +102,16 @@ cells until step 3.5; nothing goes on the 3V3 before step 3.6 is green)
 
 *3.9 Whole robot*
 - [ ] Hot-plug overshoot at the charger and at the amplifier VIN → [TECH-POWER-HOTPLUG-001](TECH-POWER-HOTPLUG-001.md)
-- [ ] Deep-sleep current from the cells (target above; LEDs removed, DS3231 32 kHz off, pins held); wake by USB_DET,
+- [ ] Deep-sleep current from the cells (LEDs removed, DS3231 32 kHz off, pins held) → [PERF-POWER-SLEEP-001](PERF-POWER-SLEEP-001.md); wake by USB_DET,
       ADXL INT1, PIR and the S3 timer.
+- [ ] Battery drain with the switch off → [PERF-POWER-OFF-001](PERF-POWER-OFF-001.md)
 - [ ] Charge from the heel, switch on / off, time, wall temperature, supply voltage → [FUNC-POWER-CHARGE-001](FUNC-POWER-CHARGE-001.md), [FUNC-POWER-SWITCH-002](FUNC-POWER-SWITCH-002.md), [PERF-POWER-CHARGE-001](PERF-POWER-CHARGE-001.md), [PERF-POWER-THERMAL-001](PERF-POWER-THERMAL-001.md), [PERF-POWER-MAINS-001](PERF-POWER-MAINS-001.md); TP4056, Q1, D1, TPS63020 finger-warm at most.
 - [ ] Note every measured value here (it feeds the `MEASURE` values and the firmware thresholds).
 
 **4. Print** (`mechanical/3mf/spit.3mf`, or the CR-10 plate)
 - [ ] bed levelling (`part="print_test_level"`) and screen fit (`part="print_test_screen"`), exported by hand from the scad if needed, then the plates; PETG collars, black PLA plugs.
 - [ ] Check the lid slot / microSD, the TPS63020 and P1 / P2 grooves on the printed parts before gluing the splints.
-- [ ] Charge port in the left leg, first pivot joint → [PLAT-MECH-CHARGEPORT-001](PLAT-MECH-CHARGEPORT-001.md), [PLAT-MECH-SWITCH-001](PLAT-MECH-SWITCH-001.md), [PLAT-MECH-CONTACT-001](PLAT-MECH-CONTACT-001.md), [PLAT-MECH-PIVOT-001](PLAT-MECH-PIVOT-001.md), [PLAT-MECH-SDSLOT-001](PLAT-MECH-SDSLOT-001.md) (microSD grooves), [PLAT-MECH-LIDSTOP-001](PLAT-MECH-LIDSTOP-001.md) (lid stops)
+- [ ] Charge port in the left leg, first pivot joint → [PLAT-MECH-CHARGEPORT-001](PLAT-MECH-CHARGEPORT-001.md), [PLAT-MECH-SWITCH-001](PLAT-MECH-SWITCH-001.md), [PLAT-MECH-CONTACT-001](PLAT-MECH-CONTACT-001.md), [PLAT-MECH-PIVOT-001](PLAT-MECH-PIVOT-001.md), collars → [PLAT-MECH-COLLAR-001](PLAT-MECH-COLLAR-001.md), [PLAT-MECH-SDSLOT-001](PLAT-MECH-SDSLOT-001.md) (microSD grooves), [PLAT-MECH-LIDSTOP-001](PLAT-MECH-LIDSTOP-001.md) (lid stops), speaker → [PLAT-MECH-SPEAKER-001](PLAT-MECH-SPEAKER-001.md)
 
 **5. Firmware**
 - [ ] GPIO map from the *Signals* table of `hardware/design_notes.md` and the carrier plan (`renders/spit_board_s3.svg`); SPI 26.7 MHz first (scope SCK at screen 2 if possible), then 40 MHz;
@@ -117,4 +121,5 @@ cells until step 3.5; nothing goes on the 3V3 before step 3.6 is green)
 - [ ] Battery: cut-off 3.3 V on B+ (ignore below 2.5 V), "empty" flag in RTC memory; BL_EN, AMP_SD and I2S0 off until
       the VSYS sense (GPIO37) reports the rail; Wi-Fi TX power limited if needed.
 - [ ] Deep sleep / wake-up as in *Deep sleep and wake-up*.
+- [ ] Runtime on a full charge, reference profile → [PERF-POWER-RUNTIME-001](PERF-POWER-RUNTIME-001.md)
 - [ ] **Irony cue**: in the film it is a white dot that appears *inside* the screen → drawn on the right screen, no LED.

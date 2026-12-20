@@ -27,8 +27,14 @@
 <text x="52" y="212.75" font-size="10.5" text-anchor="end" fill="#5e676d" font-family="IBM Plex Mono, monospace">11</text>
 <text x="52" y="181.0" font-size="10.5" text-anchor="end" fill="#5e676d" font-family="IBM Plex Mono, monospace">12</text>
 <text x="52" y="149.25" font-size="10.5" text-anchor="end" fill="#5e676d" font-family="IBM Plex Mono, monospace">13</text>
-<rect x="85.25000000000001" y="447.375" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
-<rect x="371.0" y="447.375" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="85.25000000000001" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="85.25000000000001" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="117.0" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="117.0" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="339.25" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="339.25" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="371.0" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="371.0" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
 <rect x="85.25000000000001" y="161.625" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
 <rect x="371.0" y="161.625" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
 <rect x="371.0" y="415.625" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
@@ -305,8 +311,14 @@
 <text x="822.0" y="212.75" font-size="10.5" text-anchor="start" fill="#5e676d" font-family="IBM Plex Mono, monospace">11</text>
 <text x="822.0" y="181.0" font-size="10.5" text-anchor="start" fill="#5e676d" font-family="IBM Plex Mono, monospace">12</text>
 <text x="822.0" y="149.25" font-size="10.5" text-anchor="start" fill="#5e676d" font-family="IBM Plex Mono, monospace">13</text>
-<rect x="781.0" y="447.375" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
-<rect x="495.25" y="447.375" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="781.0" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="781.0" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="749.25" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="749.25" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="527.0" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="527.0" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="495.25" y="510.875" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
+<rect x="495.25" y="479.125" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
 <rect x="781.0" y="161.625" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
 <rect x="495.25" y="161.625" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
 <rect x="495.25" y="415.625" width="31.75" height="31.75" fill="#d9d2f0" opacity=".55"/>
@@ -1204,8 +1216,8 @@
 <rect x="465.0" y="2419.5" width="22" height="13" rx="2" fill="#f07800"/><text x="476" y="2429.5" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="700">XHM</text>
 <text x="494" y="2430.0" font-size="11.5" fill="#1d2226">left tube → X14 (R23 at the power-path board end)  [X14 br. 4]</text>
 <text x="84" y="2457.0" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">NOTES</text>
-<text x="84" y="2475.0" font-size="11.5" fill="#1d2226">bands 4.5–7 and 27.9–30.4 mm (rows 3 and 12): the lid tabs press on the edges, solder side; rows 12–13 under the</text>
-<text x="84" y="2490.0" font-size="11.5" fill="#1d2226">antenna: nothing</text>
+<text x="84" y="2475.0" font-size="11.5" fill="#1d2226">bottom corners (rows 1–2, columns A–B and I–J): the two bottom lid posts bear on them, solder side; band</text>
+<text x="84" y="2490.0" font-size="11.5" fill="#1d2226">27.9–30.4 mm (row 12): the lid tabs press on the edges; rows 12–13 under the antenna: nothing</text>
 <text x="84" y="2508.0" font-size="11.5" fill="#1d2226">Assemble in this order: female headers (component side, square: plug them onto the S3 to solder), parts,</text>
 <text x="84" y="2523.0" font-size="11.5" fill="#1d2226">bridges, GND bus (tinned wire along column E), insulated jumpers, then the wires. Everything is done on the</text>
 <text x="84" y="2538.0" font-size="11.5" fill="#1d2226">bench, carrier out of SPIT.</text>
@@ -1219,8 +1231,8 @@
 <text x="84" y="2670.0" font-size="11.5" fill="#1d2226">soldered first, then the standing parts bent towards the centre: R11–R14, R12, R20, C6 and C8 brush the header</text>
 <text x="84" y="2685.0" font-size="11.5" fill="#1d2226">plastic (~0.1 mm).</text>
 <text x="84" y="2703.0" font-size="11.5" fill="#1d2226">Each wire is soldered to the tail of its pin or to its pad, solder side, then first runs flat inwards (columns</text>
-<text x="84" y="2718.0" font-size="11.5" fill="#1d2226">C–H) before going up or down: nothing within 5 mm of the left and right edges in bands 4.5–7 and 27.9–30.4 (lid</text>
-<text x="84" y="2733.0" font-size="11.5" fill="#1d2226">tabs). Service loop 6–8 cm.</text>
+<text x="84" y="2718.0" font-size="11.5" fill="#1d2226">C–H) before going up or down: nothing within 6 mm of the two bottom corners (bottom lid posts) nor within 5 mm</text>
+<text x="84" y="2733.0" font-size="11.5" fill="#1d2226">of the left and right edges in band 27.9–30.4 (lid tabs). Service loop 6–8 cm.</text>
 <text x="84" y="2751.0" font-size="11.5" fill="#1d2226">IO37 (I10) is the VSYS sense (Q4, R24; R23 sits in the harness at the power-path board end). EN (A11), IO43 /</text>
 <text x="84" y="2766.0" font-size="11.5" fill="#1d2226">IO44 (J11, J10) stay free: EN is the reset, not BL_EN.</text>
 <text x="84" y="2784.0" font-size="11.5" fill="#1d2226">Ohmmeter check, S3 removed: each wire ↔ its pin; GND (bus E) isolated from 3V3 (> 1 kΩ with C1 charged) and from</text>

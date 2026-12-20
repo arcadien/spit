@@ -9621,7 +9621,7 @@
 				)
 			)
 		)
-		(property "Value" "39×22×10 8Ω"
+		(property "Value" "25×14×7 4Ω 2W"
 			(at 388.62 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12496,7 +12496,7 @@
 				)
 			)
 		)
-		(property "Value" "TP4056 + DW01, R_PROG 2,4k"
+		(property "Value" "TP4056 + DW01, R_PROG 1,2k"
 			(at 73.66 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
