@@ -145,6 +145,7 @@ def test_tech_mech_lid_001_no_lid_span_over_30_mm(model):
 
 
 @pytest.mark.req('PLAT-MECH-LIDSTOP-001')
+@pytest.mark.xfail(strict=True, reason='PLAT-MECH-LIDSTOP-001 not implemented')
 def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
     # Given the model
     src = source()
@@ -153,6 +154,8 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
     assert re.search(r'^lid_stops = ', src, re.M) and 'lid_stops(i);' in src
     # And their clearance asserts are there
     assert 'WARNING: lid stops closer than 4 mm to the cell' in src
+    # And the one behind the controller is on one wall and short, so that the board can be taken out (model check)
+    assert 'WARNING: lid stop blocks the way out of the controller' in src
     # And the model is clean
     _, warnings = model
     assert warnings == []
