@@ -60,6 +60,7 @@ The harness is built in the 7 steps of the [wiring guide](../../hardware/spit_ha
 | 2 charge port, switch, cells | 3.1 to 3.3 with 5 V on J1 and the left cell, 3.4 with the left cell |
 | 3 controller support board P3 | 3.7, 5V contact (no continuity) |
 | 4 P1 and the left middle | 3.6 before power; 3.8 screen 1, INMP441, ADXL345, on the controller's USB-C |
+| Joints, before 5, 6 and 7 | each joint, empty: [PLAT-MECH-PIVOT-001](PLAT-MECH-PIVOT-001.md), [PLAT-MECH-COLLAR-001](PLAT-MECH-COLLAR-001.md) |
 | 5 left tube, microSD | 3.6 TPS connected, 3.7, 3.8 microSD |
 | 6 middle tube, right middle | 3.6 on P2; 3.8 screen 2, amplifier, AM312 |
 | 7 right tube, right leg | 3.4 with both cells; 3.8 DS3231, BME280; then 3.9 |

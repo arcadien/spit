@@ -187,7 +187,8 @@ crisp fine lines / braille / text, hides layer lines), **matte black PLA** for t
 1. Print, glue the halves and splints.
 2. Parts on the front wall: screens, ADXL345, INMP441, amp, BME280, DS3231 with B+ pre-formed, speaker, charge port,
    switch, fuses + contact plates.
-3. Tubes glued in their fixed column, harness threaded bare, collars.
+3. Joints, tested empty: tubes glued in their fixed column, columns joined, collars glued
+   ([wiring guide](hardware/spit_harness.html), *Joints*). Then the harness, threaded bare.
 4. Flat boards bottom-up from the back (microSD, power block); P1 / P2; the controller on its support board P3 last.
 5. Plug X1–X16, continuity check P1 / P2 → every housing, tie the bundles to the printed anchors.
 6. Close the lids (nothing over a post), test, cells last.

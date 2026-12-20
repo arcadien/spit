@@ -123,19 +123,19 @@ STEPS = [
      [CAPPED, 'Before power, controller and modules unplugged: 3V3 ↔ GND on P1 > 1 kΩ; + of C1 (band) and of C2 on the 3V3; no short between neighbouring strips.',
       'Controller on USB, switch off: screen 1 displays, the mic gives I2S samples, the ADXL345 answers at 0x53 and INT1 toggles.']),
     (5, 'Left tube: power block ↔ left middle, microSD', 'everything crossing the left tube', '2, 3.6, 3.7, 3.8',
-     ['Printed columns needed from here on. Left tube glued in its fixed column, left leg and left middle joined (README.md, Assembly order), lids off. Slip the collar of the joint on the bundle before finishing the free ends.',
+     ['Printed columns needed from here on, lids off. Left joint finished and tested empty first: tube and collar glued (section Joints).',
       'Thread the listed wires through the tube BARE, then pull their free ends at least 5 cm out of the back to crimp them: an end with a connector or a board no longer passes the 8 mm bore. The amplifier pair (step 6) and the right cell pair (step 2) also cross this tube: thread them at the same time.',
       'microSD reader: power LED removed; C4 10 µF tantalum lying flat (+ on VCC; only ~6.6 mm up to the TPS63020) and C5 100 nF on its VCC / GND pins; without pull-ups on the reader, R5–R9 10 k from CMD, D0, D1, D2 and D3 to VCC (SD_3V3). Then a 5-wire pigtail (male contacts, X15).'],
      [CAPPED, 'Without USB, controller unplugged, switch on: 3.3 V on P1. Switch off, plug the controller, switch on: it boots from the cells.',
       'VBAT/2 and USB_DET read by the controller; the microSD is read; SD_EN high cuts its 3.3 V.']),
     (6, 'Middle tube and right middle', 'screen 2, amplifier, speaker, AM312, P2', '2, 3.6, 3.8',
-     ['Middle tube glued, right middle column joined, collar on the bundle. Thread the wires of this tube BARE, the right cell pair with them, before any crimping or soldering at their free end.',
+     ['Middle joint finished and tested empty first (section Joints). Thread the wires of this tube BARE, the right cell pair with them, before any crimping or soldering at their free end.',
       'Plan renders/spit_board_p2.svg. Right-angle header on the back of screen 2 (X4). Amplifier: 1 × 4 (GAIN removed) + 1 × 3 headers (X5), screw terminal not fitted: the speaker pair is soldered on OUT+ / OUT−, C7 + on VIN, band (−) to GND.',
       'AM312: 3-wire pigtail (male contacts, X7), breakout pins trimmed flush, breakout slipped into a heat-shrink sock (it passes 5 mm from the middle tube exit).'],
      [CAPPED, 'Before power, modules unplugged: 3V3 ↔ GND on P2 > 1 kΩ; + of C10 on the 3V3, + of C12 on PIR_VDD; strip cut C11 open (A11 ↔ F11 = 1 kΩ, R10).',
       'Screen 2 displays; sound in the speaker; AMP_SD low cuts the amplifier; PIR rises when a hand passes.']),
     (7, 'Right tube and right leg', 'DS3231, BME280, right cell', '2, 3.4, 3.8',
-     ['Right tube glued, right leg joined, collar on the bundle. Thread the wires of this tube BARE, with the right cell pair of step 2. F2 on the right + plate, then solder the two right cell wires.',
+     ['Right joint finished and tested empty first (section Joints). Thread the wires of this tube BARE, with the right cell pair of step 2. F2 on the right + plate, then solder the two right cell wires.',
       'DS3231: right-angle header, 32K removed, power LED and coin-cell charging resistor removed (the CR2032 is not rechargeable). BME280: 1 × 4 header (no LED on this board).',
       'X9: each contact takes two wires (P2 + the continuation to X8), crimped together without folding back.',
       'Right tube: twist SDA with GND and SCL with 3V3 (long I2C bus, next to SCK / BCLK).'],
@@ -149,7 +149,10 @@ def geometry():
     keys = ('col_w D H wall gap lid_y d1_x d1_z0 carrier_back_y hub_y hub_z0 pp_z0 charger_z0 bk_z0 bk_y1 usbb_z0 shelf_z '
             'fuse_z0 sw_x sw_y usbb_y0 spk_z0 spk_front_y amp_z0 charger bk spk').split()
     q = '\\"'                       # an escaped quote inside the SCAD string
-    items = [(k, k) for k in keys] + [('pivot_z', 'pivot_z[0]'), ('conn_names', '[for (c = CONN) c[1]]'),
+    items = [(k, k) for k in keys] + [('pivot_z', 'pivot_z[0]'),
+                                      ('tube_in', 'wall + pivot_boss_l'), ('tube_out', 'gap + wall + pivot_boss_l + collar[1] + tube_over'),
+                                      ('tube_bores', '[tube_od + tube_glue_clr, tube_od + tube_run_clr]'),
+                                      ('collar', 'collar'), ('detent_n', 'detent_n'), ('conn_names', '[for (c = CONN) c[1]]'),
                                       ('conn_box', '[for (c = CONN) [c[0], c[3], c[4]]]')]
     body = ', '.join(f'"{"," if n else ""}{q}{k}{q}:", {v}' for n, (k, v) in enumerate(items))
     scad = f'include <{os.path.join(ROOT, "mechanical", "scad", "spit.scad")}>\necho(str("GEOJSON{{", {body}, "}}"));\n'
@@ -497,9 +500,44 @@ def table(ws, show_step=False):
             f'<th>tubes</th><th>length cm<br><small>estimated → to cut</small></th></tr>{"".join(rows)}</table></div>')
 
 
+def joints(g):
+    """the three pivot joints, glued and tested empty before any wire crosses them"""
+    glued, turning = g['tube_bores']
+    out, click = g['tube_out'], 360 / g['detent_n']
+    rows = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>step {n}</td></tr>' for a, b, c, n in (
+        ('left', 'left leg', 'left middle', 5), ('middle', 'left middle', 'right middle', 6), ('right', 'right middle', 'right leg', 7)))
+    steps = [
+        f'<b>Dry run, no glue.</b> Clear the stringing from the bores and the collar. The tube goes by hand into both bores: firm in the fixed one, '
+        f'turning in the other; a bore that binds is sanded, or reamed by hand with an 8 mm drill. Slide the neighbouring column on: it clicks every {click:.0f}°. '
+        f'The collar slides along the tube up to the boss without tilting.',
+        f'<b>Tube in its fixed column.</b> Scuff and degrease the {g["tube_in"]:.1f} mm to be glued. Push the tube in from the dimpled face until about 6 mm stick out '
+        f'inside the column, spread a thin film of slow epoxy around that end, then pull the tube back until it is flush with the boss inside: '
+        f'<b>{out:.1f} mm stick out of the dimpled face</b>. Fill the point of the teardrop from the inside. No glue on the dimpled face, on the part that sticks out, '
+        f'nor in the tube: wipe it out with a cotton bud. The three tubes can cure together.',
+        'Once cured, <b>slide the turning column on</b>, its bearing ring against the dimpled face, and swing it ±45° ten times.',
+        f'<b>Collar.</b> Bumps in their dimples, columns pressed together. Lay a strip of printer paper (~0.1 mm) against the boss of the turning column, push the collar '
+        f'against the paper, then epoxy between collar and tube and a thin bead behind the collar. Glue on the tube only, never on the boss. '
+        f'Once cured, tear the paper out.',
+        '<b>Test the joint empty</b>, before any wire: <a href="../tests/bench/PLAT-MECH-PIVOT-001.md">PLAT-MECH-PIVOT-001</a> (turning force, side play at the foot) and '
+        '<a href="../tests/bench/PLAT-MECH-COLLAR-001.md">PLAT-MECH-COLLAR-001</a> (nothing slides). From here on the two columns no longer come apart.',
+        'Then the wires, <b>bare</b>, at the step shown above. Slip a short heat-shrink sleeve on the bundle at each tube exit before finishing the free ends.']
+    return f'''
+  <section class="step" id="joints"><h2>Joints: before steps 5, 6 and 7</h2>
+    <p class="sub">For each joint, one brass tube 8 / 7 mm cut to {g['tube_in'] + out:.1f} mm, its ends deburred inside and out, and one printed collar
+    Ø{g['collar'][0]} × {g['collar'][1]} mm in PETG. The left-hand column is <b>fixed</b> to the tube (bore Ø{glued:.2f}); its outer face carries {g['detent_n']} dimples.
+    The right-hand column <b>turns</b> on it (bore Ø{turning:.2f}); its bearing ring carries 2 bumps. The collar, inside the turning column, holds the joint together.</p>
+    <div class="tbl"><table><tr><th>joint</th><th>fixed column</th><th>turning column</th><th>finished before</th></tr>{rows}</table></div>
+    <h4>For each joint</h4><ol>{"".join(f"<li>{s}</li>" for s in steps)}</ol>
+  </section>'''
+
+
 def page(wires):
+    with open(GEO_CACHE, encoding='utf-8') as fh:
+        geo = json.load(fh)
     steps = []
     for n, title, sub, bring, prep, tests in STEPS:
+        if n == 5:
+            steps.append(joints(geo))
         done = [w for w in wires if w['step'] == n]
         started = [w for w in wires if w['start'] == n and w['step'] > n]
         crimp = sorted({(e['ref'], e['g']) for w in done for e in (w['A'], w['B']) if e['kind'] != 'S'},
@@ -530,7 +568,7 @@ def page(wires):
         kind = 'x' if ref in XH else 'd'
         conn_cards.append(f'<div class="card"><p><span class="e {kind}">{ref}</span> {esc(title)}</p><div class="pins">{cells}</div></div>')
     n26 = sum(1 for w in wires if w['awg'] == 26)
-    geo_pz = json.load(open(GEO_CACHE))['pivot_z']
+    geo_pz = geo['pivot_z']
     tot = {}
     for w in wires:
         tot[(w['awg'], w['colr'])] = tot.get((w['awg'], w['colr']), 0) + w['cut']
@@ -650,7 +688,7 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
     <h1>SPIT — wiring guide</h1>
     <p class="lead">The {len(wires)} SPIT wires ({n26} in 26 AWG, the rest in 30 AWG), in build order. Steps 1 to 4
     are built and tested on the bench, outside SPIT. From step 5 on the printed columns are needed: the bundles cross
-    the pivot tubes bare, with the columns already joined, and their free ends are crimped or soldered afterwards, pulled out of the open
+    the pivot tubes bare, with the columns already joined (section <a href="#joints">Joints</a>), and their free ends are crimped or soldered afterwards, pulled out of the open
     backs; once both ends are finished, a bundle no longer goes in. Each step is tested before the next: its pass
     criteria and result sheets are in <a href="../tests/bench/bring-up.md">tests/bench/bring-up.md</a>, at the step numbers given under each title. The board
     plans (renders/spit_board_*.svg) give hole by hole, this guide gives both ends of every wire.</p>
@@ -678,7 +716,7 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
       <div><span class="fr" style="border-color:#f07800">X</span><span><b>JST-XH connector</b>, one side (female or male).</span></div>
     </div>
   </section>
-  <nav><h3>Steps</h3><ol>{"".join(f'<li><a href="#e{n}">{n}. {esc(t)}</a></li>' for n, t, *_ in STEPS)}<li><a href="#long">Lengths</a></li><li><a href="#conn">Connectors</a></li></ol></nav>
+  <nav><h3>Steps</h3><ol>{"".join(f'<li><a href="#e{n}">{n}. {esc(t)}</a></li>' for n, t, *_ in STEPS)}<li><a href="#joints">Joints (before 5, 6, 7)</a></li><li><a href="#long">Lengths</a></li><li><a href="#conn">Connectors</a></li></ol></nav>
   <p class="small">In the diagrams, SPIT is seen from the front (left leg on the left), one column per SPIT column, the tubes between them. A block = a board, a module or one side of a connector; each line = one wire end. The coloured bands and the black rings are drawn at both ends of each wire. A wire that passes a column without stopping runs under its blocks. A wire started at one step and finished later leaves the block with an arrow "→ st. n".</p>
   {"".join(steps)}
   <section class="step" id="long"><h2>Wire lengths</h2>
