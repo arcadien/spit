@@ -131,11 +131,8 @@ LEDs.
 
 ## Next step
 
-1. User, in Orca (`mechanical/3mf/spit_cr10.3mf` **of this worktree**): delete the two former button plugs
-   (`spit_s3_plugs.stl_1` and `_2`), check the place of the wider USB-C plug (`_3`, 21.2 × 10.7), save. Until then the
-   `meshes` check, so the push, fails on purpose ("objects with no STL").
-2. Documentation B (the documents that name the S3 Mini are listed there).
-3. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
+1. Documentation B (the documents that name the S3 Mini are listed there).
+2. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
 
 Printer: the columns come from the CR-10, in one piece (user, 2026-12-20). In the Ender version, the left middle splint has its
 side arms cut back for the board: it holds less.
