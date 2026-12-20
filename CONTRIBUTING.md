@@ -52,7 +52,7 @@ stage. Logs in `build/check/`.
 | Stage | Runs when | What fails it |
 |---|---|---|
 | model | the `.scad` files change | `spit.scad` evaluated without export (seconds): any OpenSCAD `WARNING` / `ERROR`, the model's own geometry checks included |
-| stl | the `.scad` files, `build4.sh`, `stl2_3mf.py` change, or the STLs on disk are not the last ones it exported (they are not in git) | any print part (Ender 3 halves, CR-10 one-piece, the `tube_test3` trial print) with an OpenSCAD `WARNING` / `ERROR`; a raw plate (written to `build/plates/`) off its bed (Ender 3 220 × 220, CR-10 300 × 300) |
+| stl | the `.scad` files, `build4.sh`, `stl2_3mf.py` change, or the STLs on disk are not the last ones it exported (they are not in git) | any print part (Ender 3 halves, CR-10 one-piece, the `tube_test3` / `pivot_test<i>` trial prints) with an OpenSCAD `WARNING` / `ERROR`; a raw plate (written to `build/plates/`) off its bed (Ender 3 220 × 220, CR-10 300 × 300) |
 | meshes | **pre-push** (`make check-meshes`, not part of `make check`), when the STLs or the Orca projects change | `tools/update_orca_project.py` on `mechanical/3mf/spit.3mf` and `spit_cr10.3mf`: meshes swapped for the current STLs, layout kept, backup in `backups/`; an up-to-date project is not rewritten; an object without its STL fails. The pre-push hook then refuses the push until the rewritten projects are committed |
 | overhang | **only on request** (`make check-overhang`, not part of `make check`: overhangs are checked in Orca) | `scripts/overhang.py` (uv + trimesh): a region over 2 cm² facing down more than 50° from vertical, unless it is a ceiling narrower than 3 mm (bridge) or listed with its reason in `scripts/overhang_allow.json` (`--limit 45` for a stricter pass) |
 | orca | **only on request** (`make check-orca`, not part of `make check`: needs OrcaSlicer, the AppImage on Linux, `C:\Program Files\OrcaSlicer\orca-slicer.exe` on Windows, `ORCA=...` overrides) | `scripts/orca_check.py` refreshes the meshes of `mechanical/3mf/spit.3mf` (Ender 3) and `mechanical/3mf/spit_cr10.3mf` (CR-10) in place (layout kept, backup in `backups/`; same as `update_orca_project.py`), then the OrcaSlicer CLI (no GUI) slices every plate: a part that grew off its plate or into its neighbour fails. The user presets are read from `~/.config/OrcaSlicer` (Linux) or `%APPDATA%\OrcaSlicer` (Windows) and flattened with the system presets they inherit; OrcaSlicer 2.5 packs those in its install's `.opc` archives, so each project is then sliced with its own embedded settings (same printer and bed). A missing user preset fails |
@@ -72,7 +72,7 @@ Everything that gets printed lives in `mechanical/`:
 | `mechanical/scad/spit.scad` | the model: every dimension is a named parameter at the top of the file | **you** |
 | `mechanical/stl/` | one STL per part, in print orientation; **not in git**: `make check-stl` before a print | `tools/build4.sh stl` |
 | `mechanical/3mf/spit.3mf` | **the Orca project** (plates arranged by hand, Ender 3) | Orca, then `tools/update_orca_project.py` |
-| `mechanical/3mf/spit_cr10.3mf` | the CR-10 Orca project (one-piece parts) | Orca, then `tools/update_orca_project.py` |
+| `mechanical/3mf/spit_cr10.3mf` | the CR-10 Orca project (one-piece parts, and the black plugs: each `spit_inserts*.stl` split by Orca into its screen plug `_1` and its lower plug `_2`, refreshed from `spit_insert_screen` / `spit_insert_low` / `spit_insert_low_speaker`; `spit_s3_plugs.stl` split into its two button plugs `_1`, `_2` and its USB-C plug `_3`, from `spit_s3_plug_btn` / `spit_s3_plug_usb`) | Orca, then `tools/update_orca_project.py` |
 | `mechanical/3mf/spit_plate*.3mf` | raw plates, starting point of a new Orca layout; **not in git** | `tools/build4.sh 3mf` |
 
 ### 1. Change the model
@@ -100,7 +100,7 @@ one step by hand instead:
 |---|---|
 | `tools/build4.sh stl` | `mechanical/stl/spit_*.stl` (Ender 3 halves) |
 | `tools/build4.sh cr10stl` | `mechanical/stl/spit_cr10_*.stl` (one-piece parts) |
-| `tools/build4.sh tests` | trial print `tube_test3` (finished trials `pir_test`, `tube_test`, `tube_test2` stay in the model, export them one-off) |
+| `tools/build4.sh tests` | trial prints `tube_test3`, `pivot_test1` / `pivot_test2` (top of a middle column, ~25 mm, to try a joint against a printed leg: [PLAT-MECH-PIVOT-001 sheet](tests/bench/PLAT-MECH-PIVOT-001.md)) (finished trials `pir_test`, `tube_test`, `tube_test2` stay in the model, export them one-off) |
 | `openscad -D 'part="print_<part>"' -o <part>.stl mechanical/scad/spit.scad` | any other part, one-off (e.g. `test_level`, `test_screen`: kept in the model, no longer exported) |
 | `tools/build4.sh renders` | `renders/*.png` (README pictures, connector details) |
 | `python3 -I tools/harness.py` | `hardware/spit_harness.html` + `.pdf` (wire lengths are read from the model) |
@@ -115,7 +115,11 @@ The plates in `mechanical/3mf/spit.3mf` were arranged by hand: **never regenerat
    positions, rotations, plates and settings are kept; a copy of the old file goes to `backups/`. Add `--check` to
    only list what would change.
 3. Same for the CR-10: `python3 -I tools/update_orca_project.py mechanical/3mf/spit_cr10.3mf`.
-4. Reopen the project in Orca, check the plates (a part that grew may now overlap or leave the bed), slice.
+4. When the pivot bosses or the battery supports moved: `python3 -I tools/solid_zones.py mechanical/3mf/spit.3mf
+   mechanical/3mf/spit_cr10.3mf` resizes the 100 % infill modifiers drawn in Orca (one per pivot boss side, one over
+   each leg's cells) to the model's zones (TECH-MECH-PRINT-001); `--check` lists the changes. It never creates one:
+   a missing modifier is reported, draw it in Orca (100 % sparse infill), then run the tool.
+5. Reopen the project in Orca, check the plates (a part that grew may now overlap or leave the bed), slice.
 
 The `pre-push` hook does steps 2 and 3 itself when the STLs changed (`meshes` stage) and refuses the push until the
 rewritten projects are committed: close them in Orca first.

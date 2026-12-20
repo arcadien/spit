@@ -12,7 +12,7 @@
 // Display only: the JST-XH pairs use XH() from connectors.scad (next to this file); prints do not need it.
 use <connectors.scad>
 
-part = "assembly"; // assembly | open | open_ghost | col0..col3 | col<i>_bottom | col<i>_top | lid_<leg|mid>_<bottom|top> | splint | inserts | collar | test_screen | pir_test | tube_test | tube_test2 | tube_test3 | print_<part>
+part = "assembly"; // assembly | open | open_ghost | col0..col3 | col<i>_bottom | col<i>_top | lid_<leg|mid>_<bottom|top> | splint | inserts | collar | test_screen | pir_test | tube_test | tube_test2 | tube_test3 | pivot_test<i> | print_<part>
 
 /* [Proportions] */
 D = 31;                       // depth (mm). Minimum ~28.5 for a D1 mini alone (wall grooves), 30 for the 0.96" OLED, 31 for the 1.3" LCD
@@ -24,11 +24,15 @@ col_mid = [false, true, true, false];
 
 /* [Shell] */
 wall = 1.6;
+floor_edge = 2;                // rounding of the front and back floor edges (anti-slip silicone band): depth (y)
+floor_edge_a = 45;             // its angle to the floor where it meets the face = overhang when printed front face down
+floor_edge_r = floor_edge / sin(floor_edge_a);
 clr = 0.2;                    // lid clearance
 
 /* [Decor, from a film still (heights measured from the BOTTOM)] */
 line_w = 0.8;                 // fine lines (plate joints)
 line_d = 0.4;
+line_top_gap = 2;             // vertical lines stop this far below the column top (smooth top face)
 panel_w = 0.9 * col_w;        // black panels: ~90 % of a column width
 screen_panel_z = [H * 0.761, H * 0.877];
 bottom_panel_z = [H * 0.132, H * 0.267];
@@ -36,6 +40,7 @@ bottom_panel_z = [H * 0.132, H * 0.267];
 // column prints front face down). The inserts are flush plugs, wall thick: the screen glass backs the screen plug,
 // a 1 mm ledge inside (+ the splint) backs the lower one.
 insert_clr = 0.15;
+plug_recess = wall / 2;       // plug recesses on the outer faces (controller buttons, USB-C): half the wall
 ledge = [1, 0.8];             // lower panel ledge: width on the wall around the hole, thickness
 ledge_lip = 0.3;              // ledge overlap into the hole at the wall face, growing at 45 deg through the thickness
                               // (no support when printed front face down; the plug, 0.15 smaller, still rests on it)
@@ -57,7 +62,10 @@ engrave_d = 0.6;
 //   desc         free text
 //   module       [w, h] module outline, portrait orientation (mm)
 //   thickness    total thickness incl. glass = depth of the holding frame (MEASURE yours)
-//   active       [w, h] visible area
+//   pcb_t, glass, glass_top, ribbon  optional: board thickness, glass [w, h] and its top edge below the board's top edge;
+//                when given, the glass sinks into a pocket of the panel insert (scr_pocket) and the board rests on
+//                two supports
+//   active       [w, h] visible (lit) area
 //   active_r     corner radius of the visible area
 //   active_dx    horizontal offset of the visible area centre vs the module centre (+ = right)
 //   active_dz    vertical offset of the visible area centre vs the module centre (+ = up)
@@ -66,12 +74,16 @@ engrave_d = 0.6;
 //   standoffs    undef (held by the frame only) or [hole spacing x, hole spacing y, hole d, height]
 SCREENS = [
     ["lcd130cs", [
-        ["desc", "1.3in IPS 240x240 ST7789 SPI WITH CS (8 pins), board 27.35 x 42.12 measured: two screens share one SPI bus -> one controller can drive both. Active 23.4 x 23.4; glass 27.35 x 29.9, 7.2 from the pad edge (top), 5 from the bottom: active area assumed centred in the glass (check lit). Holes 2.5, 1.7 from the long edges, 4.7 / 1.5 from the top / bottom edges (frame only, no standoffs)"],
-        ["module", [27.35, 42.12]],
-        ["thickness", 3.3],
-        ["active", [23.4, 23.4]],
+        ["desc", "1.3in IPS 240x240 ST7789 SPI WITH CS (8 pins), board 27.35 x 42.08 measured: two screens share one SPI bus -> one controller can drive both. Glass 26 x 26.25, 7.2 below the pin edge (top), ribbon 4.3 below it; lit area 23.4 x 23.3, 8.5 to 31.8 below the pin edge, centred across. Holes 2.5, 1.7 from the long edges, 4.7 / 1.5 from the top / bottom edges (frame only, no standoffs)"],
+        ["module", [27.35, 42.08]],
+        ["thickness", 3.28],
+        ["pcb_t", 1.2],
+        ["glass", [26, 26.25]],
+        ["glass_top", 7.2],         // glass top edge below the board's pin edge
+        ["ribbon", 4.3],            // flat cable folding down under the glass, in front of the board
+        ["active", [23.4, 23.3]],
         ["active_r", 0],
-        ["active_dz", -1.1],        // glass centre 1.1 below the board centre (7.2 / 5 from the edges)
+        ["active_dz", 0.89],        // lit area centre 0.89 above the board centre (8.5 / 31.8 below the pin edge)
         ["active_dx", 0],
         ["glass_panel", false],
         ["standoffs", undef]]],
@@ -120,14 +132,16 @@ screen = "lcd130cs";
 scr_win_bevel = 0.8;
 scr_frame_w = 1.6;             // 4 lines at 0.4
 scr_clr = 0.2;
-scr_rib = 2.6;                // continuous lid rib along each side wall behind the screen (x reach): holds it against the
+scr_pocket = wall / 2;        // glass pocket depth in the back of the panel insert (screens with a glass entry)
+scr_support = [20, 2.5];      // board supports above and below the glass: width (x), height (z)
+scr_rib = 2.6;               // continuous lid rib along each side wall behind the screen (x reach): holds it against the
                               // frame without pinching the wires that come down between the ribs (x 5-25)
 
 /* [Controller: LOLIN S3 Mini (ESP32-S3), D1 mini footprint (middle columns)] */
 // The `d1` names are kept from the Wemos D1 mini it replaced (same 34.3 x 25.4 outline). Components facing the front,
-// USB-C at the bottom through a floor opening. The board stands on the bottom lid screw posts; strips on the side walls
-// centre it (above the side buttons), short ribs in front (just above the buttons and at the top) and tabs on the lid
-// behind both ends hold it in depth, a lug on
+// USB-C at the bottom through a floor opening. The board stands 1 mm above the bottom wall; strips on the side walls,
+// behind the board along its carrier, centre it, short ribs in front (just above the buttons and at the top), the two
+// short bottom lid posts and a tab on the lid at the top hold it in depth (PLAT-MECH-S3MOUNT-001), a lug on
 // the lid stops it from rising. Socketed (s3_socket): every wire is soldered once on a carrier (perfboard, same
 // outline) standing behind the S3, with two 2 x 8 female headers on its front; the S3 plugs into them with its male
 // headers. The ribs hold the S3's front, the lid tabs press on the carrier's back: open the lid, slide the pair out
@@ -135,30 +149,30 @@ scr_rib = 2.6;                // continuous lid rib along each side wall behind 
 // board length so it can be dropped in through the open back above its place and slid down).
 d1 = [25.6, 34.6];            // board width (x), length (z): LOLIN S3 Mini, 25.4 x 34.5 measured (wemos.cc: 25.4 x 34.3) + margin
 // From the LOLIN drawing (references/s3_mini_dimensions.png): pin pads 1.27 from the edge (rings reach ~0.4 from it),
-// from 7.9 to 27.5 above the USB end (pin centres 8.8 to 26.6: the carrier is cut 1.2 mm below its first row); buttons 0 / RST 1-3.9 above it (0 sticks out of the edge); rounded top corners.
+// from d1_pins above the USB end (pin centres 8.8 to 26.6); buttons 0 / RST 1-3.9 above it (0 sticks out of the edge); rounded top corners.
+d1_pins = [7.9, 27.5];        // pin pad band, z above the USB end: no lid tab over it (PLAT-MECH-S3TAB-001)
 d1_btn = 4.5;                 // no strip or rib below this (buttons)
-d1_boot_out = 1.3;            // BOOT (0) button sticks out of the high-x (right) edge by 1.3 (measured): it would
-                              // press into the wall, so a window goes through the wall there (gap between the middle
-                              // columns, hardly visible; BOOT reachable with a paper clip)
 d1_btn_y = 3;                 // button body depth in front of the PCB (the window reaches this far forward)
 d1_notch = [2, 7];            // edge stepped in on the RST side (low x seen from the front) at the USB end: depth, height
 d1_pcb_t = 1.0;               // measured (groove is d1_pcb_t + 0.3 wide)
-d1_groove_clr = 0.15;         // side clearance in the grooves
+d1_groove_clr = 0.2;          // side clearance per side (strips / grooves): 0.4 total, drawn
 d1_end = 2.5;                 // height of the ribs / lid tabs, in the two pad-free bands (d1_btn.. and 6.5 below the top)
-d1_rib = 0.8;                 // how far the ribs and tabs reach over the board faces (pad edges ~1.4 from the board edge)
+d1_rib = 0.8;                 // how far the front ribs reach over the board face (pad edges ~1.4 from the board edge)
+d1_tab_reach = 2.8;           // how far the lid tabs reach over the carrier's back, in its pad-free bands (columns A / J kept free)
 d1_standoff = 6;              // gap between lid and board back (carrier back when socketed): wires soldered on it
 s3_socket = true;             // S3 on female headers on a carrier board (false: wires soldered on the S3 itself)
 s3_carrier_t = 1.5;           // carrier perfboard thickness (measured) (pads only, no strips: the S3's pins sit in two double rows); layout renders/spit_board_s3.svg
 s3_sock_h = 8.4;              // female header body height (2 x 8, measured)
 s3_pin_base = 2.4;            // plastic spacer of the male headers soldered on the S3 (measured; pins 3.1 / 5.6)
 s3_sock = [5.08, 20.32];      // each 2 x 8 female header: width (x, from the board edge), length (z): two rows on each side
-d1_usb_cut = [11.6, 9];       // floor opening for the USB-C plug overmold (x, y); wider would cut into the foot recesses
+d1_usb_cut = [11.6, 9];       // floor opening for the USB-C plug overmold (x, y); keep its plug recess behind floor_edge
 d1_usb_h = 3.2;               // USB-C receptacle height in front of the PCB (centres the opening on the plug)
+d1_usb_pad = [7, 4];          // front support against the receptacle's front face (8.94 wide): width (x), height from the bottom wall (z)
 // Optional text engraved in the floor next to the controller's USB-C. Was "SW OFF" while its VBUS was wired straight to
 // VSYS; the VBUS pin now only sees its own USB-C (3V3 comes from the TPS63020), so flashing works with the switch on or off.
 usb_mark = "";
 usb_mark_h = 3.5;             // letter height
-usb_mark_y = 12.5;            // centre of the text (y), between the front foot recesses and the USB-C opening
+usb_mark_y = 12.5;            // centre of the text (y)
 // Spare breakout slot on the inner front wall just above the splint (like the amplifier in the other middle column).
 // Free (the 3.3 V buck-boost ended up flat in the power leg, see `buck`). Kept empty for later.
 bb = [13.4, 18, 1.6];         // slot size: width (x), length (z), PCB thickness
@@ -229,7 +243,7 @@ rtc = [22.18, 38.33, 12.6];   // DS3231 ZS-042 board, measured: width, length (h
 acc = [15.35, 20.34, 1.6];    // ADXL345 GY-291 board: width, length (measured), PCB thickness (solder side to the wall)
 mic = [10, 10, 2.6];          // INMP441 board: width, length (measured 10 x 10), PCB + MEMS can thickness
 mic_port_dz = 0;              // sound hole height from the board centre (centred on the can, can centred on the board)
-mic_hole_d = 1;               // hole through the front wall
+mic_hole_d = 2;               // hole through the front wall (prints face down: 1 mm closed up)
 
 /* [Motion sensor (right middle column)] */
 // AM312 mini PIR (2.7-12 V, ~15 uA, push-pull output, ~2 s hold) at the top of the right middle column, in the 14 mm
@@ -310,7 +324,9 @@ hub = true;
 hub_b = [24, 32, 1.6];        // board width (x), height (z), thickness: 9 x 12 holes, strips across (renders/spit_board_p1.svg, _p2.svg), MEASURE (keep ~1.5 mm free of holes at the side edges)
 hub_y = 12;                   // front face of the board (depth from the front face): wires in front, solder side and connectors towards the lid
 hub_lip = 1.5;                // front stops / lid tabs reach over the board's side edges
-hub_tab = 3;                  // lid tab height (z)
+hub_rib_x0 = 0.3;             // P1 / P2 lid ribs: gap to the side wall's inner face (the rib width follows, to hub_lip over the board)
+hub_tab = 2.2;                // height (z) of each rib's bearing pad: hole row 1 / 12 only (2.03 from the board edge), clear of row 2 / 11
+hub_rib_back = 2;             // rib set back from the board's back between its pads: solder joints, wires and links of columns A / I
 
 /* [microSD reader (power leg)] */
 // 3.3 V-only microSD breakout (no regulator, no level shifter) lying flat in the power leg, above the top cell shelf,
@@ -369,14 +385,19 @@ cell_mass = 46;               // g per 18650
 // but a joint cannot have both, so only the top one is kept). One brass tube per joint, hollow: the wires run
 // through it (single brain + 1S2P pack + microSD: 13 / 19 / 6 wires from left to right, silicone wire, power in 26 AWG, signals and screen / sensor supplies in 30 AWG: ~37 / 38 / 14 % fill of the 7 mm bore, see tools/tube_section.py).
 tube_od = 7.93;               // brass tube 8 / 7 mm (0.5 wall), 7.93 measured
-tube_glue_clr = 0.07;         // fixed side (tube glued into the left-hand column of the joint): 8.00 teardrop holds (tube_test3)
-tube_run_clr = 0.12;          // turning side: 8.05 teardrop turns with micro play (tube_test3)
+tube_glue_clr = 0.07;         // fixed side (tube glued into the left-hand column of the joint): 8.00 teardrop, tight (sand to fit); 0.16 mm layers
+tube_run_clr = 0.09;          // turning side: 8.02 teardrop (8.12 turned freely); see hardware/measurements.md
 pivot_boss_d = 14;
 pivot_z = [H - wall - pivot_boss_d / 2 - 1]; // top pivot, as high as the bosses allow (clears the screen)
 pivot_boss_l = 5;             // boss depth inside the column (bearing / glue length)
+pivot_boss_down = 3;          // boss block reaches this far below its round, and up into the column top wall
+pivot_boss_back = 2.5;        // and this far behind its round (towards the lid): the teardrop point gets a thick wall
+pivot_block_z0 = pivot_z[0] - pivot_boss_d / 2 - pivot_boss_down;   // solid block around a column boss: bottom, up to H - wall
+pivot_block_y1 = D / 2 + pivot_boss_d / 2 + pivot_boss_back;        // and back face (front: the front wall); read by tools/solid_zones.py
 pivot_ring_d = 16;            // bearing ring on the turning side, thickness = gap
 collar = [13, 2];             // retaining collar glued on the tube inside the turning column (OD, thickness; 2 leaves room for the motion sensor)
 tube_over = 0.5;              // tube end past the collar
+pivot_test_below = 8;         // trial piece pivot_test<i>: the column top from this far below its pivot bosses (E-M11)
 detent_r = 6.5;
 detent_n = 24;
 detent_bump_d = 1.6;
@@ -438,6 +459,10 @@ vent_rows = [[141, 3], [217, 5]]; // [lowest slot z, count]
 pilot_d = 2.1;                // pilot hole: the screw cuts its own thread in PLA (3.5 = later upgrade to M2.5 heat-set inserts)
 pilot_depth = 9;              // from the lid face: covers M2.5 x 8 (6.4 mm engaged) with room at the bottom
 screw_clear = 2.9;            // lid clearance hole for M2.5
+lid_cb = [5.4, 0.9];          // counterbore for the screw's 5 x 0.9 wafer head, flush with the lid's outer face
+lid_cb_chamfer = 0.3;         // 45 deg chamfer on its edge
+lid_cb_rim = 0.8;             // thinnest lid wall left round a counterbore; closer to an edge, it runs out through it
+lid_screw = 5.6;              // screw thread length under the head (M2.5 x 6)
 lid_boss_d = 7;
 
 $fn = 48;
@@ -455,10 +480,19 @@ scr_win_dz = kv(SCR, "active_dz");
 scr_win_dx = kv(SCR, "active_dx");
 scr_open = kv(SCR, "glass_panel");
 scr_standoffs = kv(SCR, "standoffs");
+scr_glass = kv(SCR, "glass");
+scr_glass_top = kv(SCR, "glass_top");
+scr_sink = scr_glass == undef ? 0 : scr_pocket;           // how deep the glass sits in the insert
+scr_back = wall + kv(SCR, "thickness") - scr_sink;         // back face of the screen board
+scr_support_h = scr_glass == undef ? 0 : scr_t - kv(SCR, "pcb_t") - scr_sink;   // board front off the wall's inner face
 scr_z = (screen_panel_z[0] + screen_panel_z[1]) / 2 - scr_win_dz;
 scr_x = col_w / 2 - scr_win_dx; // visible area centred on the column
 // screen panel hole: its top edge stays clear of the screen's top standoffs (they need the wall behind them)
 scr_top = scr_standoffs == undef ? screen_panel_z[1] : min(screen_panel_z[1], scr_z + scr_standoffs[1] / 2 - 1.8 - 0.4);
+scr_support_z = scr_sink == 0 ? [] : let(top = scr_z + scr_pcb[1] / 2, bot = scr_z - scr_pcb[1] / 2,
+                    glass_bot = top - scr_glass_top - scr_glass[1])
+    [[bot + 0.5, min(bot + 0.5 + scr_support[1], glass_bot - kv(SCR, "ribbon") - 0.3)],   // under the ribbon
+     [scr_top + 0.3, min(scr_top + 0.3 + scr_support[1], top - scr_hdr_dz - 1.5)]];      // above the panel hole, below the joints
 panel_holes = [[screen_panel_z[0], scr_top], bottom_panel_z];
 
 // ---------- derived positions (column-local) ----------
@@ -483,8 +517,9 @@ mid_rows = [wall + lid_boss_d / 2 - 0.5, H * 0.4, H * 0.548];  // none behind th
 lid_seam_z = [(H * 0.75 + H * 0.85) / 2, H * 0.46];
 function lid_bosses(mid) = concat([[col_w / 2, H - wall - lid_boss_d / 2 + 0.5]], [for (x = bx, z = mid ? mid_rows : leg_rows) [x, z]]);
 d1_x = col_w / 2;
-d1_z0 = mid_rows[0] + lid_boss_d / 2;                 // bottom edge of the controller board, standing on the bottom posts
+d1_z0 = wall;                                         // bottom edge of the controller board, on the bottom wall (PLAT-MECH-S3MOUNT-001)
 d1_holds = [d1_z0 + d1_btn, d1_z0 + d1[1] - 6.5];     // front ribs / lid tabs: just above the buttons, below the top corners
+d1_tab_w = d1_x - d1[0] / 2 + d1_tab_reach - wall - clr - 0.1;   // lid tab width (x), from the lid edge
 acc_z0 = mid_rows[1] + lid_boss_d / 2 + 0.5;          // sensor boards just above a screw row
 up_z0 = mid_rows[2] + lid_boss_d / 2 + 0.5;          // band above the upper middle screw row, below the screen frame
 mic_z0 = up_z0 - rib - 0.3 - 0.3 - mic[1];            // between the upper screw posts, under the distribution board
@@ -513,6 +548,9 @@ bme_z0 = leg_rows[2] + lid_boss_d / 2 - 0.3;          // BME280 (right leg): on 
 carrier_back_y = lid_y - d1_standoff;                 // back face of the S3's carrier (wires soldered there)
 d1_back_y = s3_socket ? carrier_back_y - s3_carrier_t - s3_sock_h - s3_pin_base : carrier_back_y; // back face of the S3
 d1_hold_y = s3_socket ? carrier_back_y : d1_back_y;   // what the lid tabs press on
+d1_post_y0 = d1_hold_y + 0.15;
+d1_usb_y = d1_back_y - d1_pcb_t - d1_usb_h / 2;       // USB-C plug axis (y), its floor opening centred on it
+// the controller column's bottom lid posts stop there: they bear on the carrier's bottom corners (M2.5 x 6)
 d1_lug_y = (s3_socket ? carrier_back_y - s3_carrier_t : d1_back_y - d1_pcb_t) - 0.5; // lug front (clear of the speaker next door)
 sd_z0 = leg_rows[1] + lid_boss_d / 2 + sd_dz;        // underside of the microSD board
 sd_y1 = lid_y - 0.3 - sd_sock_over - sd_fwd;          // back edge of the microSD board (socket mouth 0.3 + sd_fwd from the lid)
@@ -565,9 +603,23 @@ module win_profile(grow) {
 
 module scr_window(bevel = 0, extra = 0) { // window through the front wall, optionally flared towards the front
     translate([scr_x + scr_win_dx, 0, scr_z + scr_win_dz]) hull() {
-        translate([0, wall + eps, 0]) rotate([90, 0, 0]) linear_extrude(eps) win_profile(extra);
+        translate([0, wall - scr_sink + eps, 0]) rotate([90, 0, 0]) linear_extrude(eps) win_profile(extra);
         rotate([90, 0, 0]) linear_extrude(eps) win_profile(extra + bevel);
     }
+}
+
+// pocket for the screen glass in the back of the panel insert (PLAT-MECH-SCREEN-001)
+module scr_glass_pocket() {
+    if (scr_sink > 0) let(top = scr_z + scr_pcb[1] / 2 - scr_glass_top)
+        translate([scr_x - scr_glass[0] / 2 - scr_clr, wall - scr_sink, top - scr_glass[1] - scr_clr])
+            cube([scr_glass[0] + 2 * scr_clr, scr_sink + eps, scr_glass[1] + 2 * scr_clr]);
+}
+
+// supports on the front wall's inner face holding the screen board's front off the wall: one above the panel hole,
+// below the header's solder joints, one under the ribbon (it folds down 4.3 mm under the glass)
+module scr_supports() {
+    if (scr_sink > 0) for (zz = scr_support_z) translate([scr_x - scr_support[0] / 2, wall - eps, zz[0]])
+        cube([scr_support[0], scr_support_h + eps, zz[1] - zz[0]]);
 }
 
 module scr_opening() { // glass_panel screens: opening the size of the panel, R3 corners
@@ -578,7 +630,7 @@ module scr_opening() { // glass_panel screens: opening the size of the panel, R3
 }
 
 module scr_frame() { // the side walls act as frame where the module is as wide as the interior
-    fh = scr_t + 0.6;
+    fh = scr_back - wall + 0.6;
     translate([scr_x, wall - eps, scr_z]) {
         difference() {
             translate([-scr_pcb[0] / 2 - scr_clr - scr_frame_w, 0, -scr_pcb[1] / 2 - scr_clr - scr_frame_w])
@@ -596,7 +648,7 @@ module scr_frame() { // the side walls act as frame where the module is as wide 
 
 // module wider than the interior: pocket cut into the side walls over the module height only
 module scr_wall_pockets() {
-    fh = scr_t + 0.6;
+    fh = scr_back - wall + 0.6;
     for (e = [[scr_x - scr_pcb[0] / 2 - scr_clr, wall], [col_w - wall, scr_x + scr_pcb[0] / 2 + scr_clr]])
         if (e[1] > e[0]) translate([e[0], wall - eps, scr_z - scr_pcb[1] / 2 - scr_clr]) cube([e[1] - e[0] + eps, fh, scr_pcb[1] + 2 * scr_clr]);
 }
@@ -633,7 +685,7 @@ module mid_lines_cut() {
     for (z = mid_lines) translate([-eps, -eps, z - line_w / 2]) cube([col_w + 2 * eps, line_d + eps, line_w]);
     // vertical line in the middle of the column, interrupted by the panels
     translate([-eps, -eps, scr_top - line_w / 2]) cube([col_w + 2 * eps, line_d + eps, line_w]);
-    for (seg = [[-eps, bottom_panel_z[0]], [bottom_panel_z[1], screen_panel_z[0]], [scr_top, H + eps]])
+    for (seg = [[-eps, bottom_panel_z[0]], [bottom_panel_z[1], screen_panel_z[0]], [scr_top, H - line_top_gap]])
         translate([col_w / 2 - line_w / 2, -eps, seg[0]]) cube([line_w, line_d + eps, seg[1] - seg[0]]);
 }
 
@@ -642,8 +694,8 @@ module leg_lines_cut() { // front and both sides (the back is the lid)
         translate([-eps, -eps, z - line_w / 2]) cube([col_w + 2 * eps, line_d + eps, line_w]);
         for (x = [-eps, col_w - line_d]) translate([x, -eps, z - line_w / 2]) cube([line_d + eps, D + 2 * eps, line_w]);
     }
-    translate([col_w / 2 - line_w / 2, -eps, -eps]) cube([line_w, line_d + eps, H + 2 * eps]);
-    for (x = [-eps, col_w - line_d]) translate([x, D / 2 - line_w / 2, -eps]) cube([line_d + eps, line_w, H + 2 * eps]);
+    translate([col_w / 2 - line_w / 2, -eps, -eps]) cube([line_w, line_d + eps, H - line_top_gap + eps]);
+    for (x = [-eps, col_w - line_d]) translate([x, D / 2 - line_w / 2, -eps]) cube([line_d + eps, line_w, H - line_top_gap + eps]);
 }
 
 // ---------- bed levelling test (print orientation, Ender 3 bed centred on the origin) ----------
@@ -664,17 +716,21 @@ module test_level(sq = 25, layer = 0.2, reach = 85) {
 // Joint k is between column k (fixed side: tube glued in its right wall) and column k+1 (turning side: left wall,
 // bearing ring with detent bumps). Column k's right outer face carries the detent dimples.
 // Each boss is filled down to the front wall: no overhang under it when the column prints front face down.
-module pivot_boss(x0, z) {
+module pivot_boss(x0, z, top = undef) {
     hull() {
         xcyl(x0, z, pivot_boss_d, pivot_boss_l + eps);
         translate([x0, wall - eps, z - pivot_boss_d / 2]) cube([pivot_boss_l + eps, eps, pivot_boss_d]);
     }
+    // in a column: a solid block from the front wall to the back of the round, from pivot_boss_down under it up into the
+    // top wall, so the bore has thick walls where the tube pushes across the layers (z sides)
+    if (!is_undef(top)) translate([x0, wall - eps, z - pivot_boss_d / 2 - pivot_boss_down])
+        cube([pivot_boss_l + eps, pivot_block_y1 - wall, top + eps - (z - pivot_boss_d / 2 - pivot_boss_down)]);
 }
 
 module pivot_add(i) {
     for (z = pivot_z) {
         if (i > 0) {
-            pivot_boss(wall - eps, z);                                                // turning side boss
+            pivot_boss(wall - eps, z, H - wall);                                      // turning side boss
             xcyl(-gap, z, pivot_ring_d, gap + eps);                                   // bearing ring
             for (a = [0, 180]) translate([-gap, D / 2, z]) rotate([a, 0, 0]) translate([0, 0, detent_r])
                 intersection() {
@@ -682,7 +738,7 @@ module pivot_add(i) {
                     translate([-detent_bump_h, -detent_bump_d, -detent_bump_d]) cube([detent_bump_h + eps, 2 * detent_bump_d, 2 * detent_bump_d]);
                 }
         }
-        if (i < 3) pivot_boss(col_w - wall - pivot_boss_l, z);                        // fixed side boss
+        if (i < 3) pivot_boss(col_w - wall - pivot_boss_l, z, H - wall);              // fixed side boss
     }
 }
 
@@ -698,6 +754,14 @@ module pivot_cut(i) {
 }
 
 // ---------- column ----------
+module floor_edge_cut() { // front and back floor edges rounded, arc tangent to the floor
+    for (back = [false, true]) translate([-1, 0, 0]) rotate([90, 0, 90]) linear_extrude(col_w + 2)
+        polygon([for (p = concat([[-1, -1], [floor_edge, -1]],
+                                 [for (k = [0:16]) let(a = floor_edge_a * k / 16)
+                                     [floor_edge - floor_edge_r * sin(a), floor_edge_r * (1 - cos(a))]],
+                                 [[-1, floor_edge_r * (1 - cos(floor_edge_a)) + tan(floor_edge_a)]]))
+                    [back ? D - p[0] : p[0], p[1]]]);
+}
 module column(i) {
     mid = col_mid[i];
     difference() {
@@ -706,15 +770,18 @@ module column(i) {
                 cube([col_w, D, H]);
                 translate([wall, wall, wall]) cube([col_w - 2 * wall, D, H - 2 * wall]);
             }
-            for (p = lid_bosses(mid)) translate([p[0], wall - eps, p[1]]) rotate([-90, 0, 0]) cylinder(d = lid_boss_d, h = lid_y - wall + eps);
+            for (p = lid_bosses(mid)) if (!(i == 1 && p[1] == mid_rows[0]))
+                translate([p[0], wall - eps, p[1]]) rotate([-90, 0, 0]) cylinder(d = lid_boss_d, h = lid_y - wall + eps);
+            if (i == 1) d1_low_posts();
             pivot_add(i);
             if (mid) {
                 intersection() { scr_frame(); cube([col_w, D, H]); } // never past the side faces
+                scr_supports();
                 low_panel_ledge();
                 if (sound && i == speaker_col) sound_mount();
                 if (i == bb_col) board_slot(bb, amp_z0, gap = pcb_gap);
                 if (pir && i == pir_col) pir_mount();
-                if (i == 1) d1_guides();
+                if (i == 1) { d1_guides(); d1_usb_support(); }
                 if (hub) hub_mount();
                 if (sensors && i == sensor_col) { board_slot(acc, acc_z0, bottom = true, gap = pcb_gap);
                     board_slot(mic, mic_z0, bottom = true, bottom_to = acc_z0 + acc[1] + 0.3 + rib); }
@@ -734,6 +801,7 @@ module column(i) {
         }
         for (p = lid_bosses(mid)) translate([p[0], lid_y - pilot_depth, p[1]]) rotate([-90, 0, 0]) cylinder(d = pilot_d, h = pilot_depth + eps, $fn = 16);
         pivot_cut(i);
+        floor_edge_cut();
         if (mid) {
             mid_lines_cut();
             mid_panels();
@@ -744,11 +812,12 @@ module column(i) {
             if (pir && i == pir_col) translate([pir_x, -eps, pir_zc]) rotate([-90, 0, 0]) // motion sensor dome
                 cylinder(d = pir_hole, h = wall + 2 * eps);
             d1_grooves();
-            if (i == 1) d1_boot_window();
+            if (i == 1) d1_btn_windows();
             scr_wall_pockets();
             // USB-C plug of the controller through the floor
-            translate([d1_x - d1_usb_cut[0] / 2, d1_back_y - d1_pcb_t - d1_usb_h / 2 - d1_usb_cut[1] / 2, -eps])
+            translate([d1_x - d1_usb_cut[0] / 2, d1_usb_y - d1_usb_cut[1] / 2, -eps])
                 cube([d1_usb_cut[0], d1_usb_cut[1], wall + 2 * eps]);
+            if (i == 1) d1_plug_seats();
             // optional text engraved under the floor, mirrored so that it reads correctly from below
             if (i == 1 && usb_mark != "") translate([d1_x, usb_mark_y, -eps]) mirror([1, 0, 0]) linear_extrude(engrave_d + eps)
                 text(usb_mark, size = usb_mark_h, font = "DejaVu Sans:style=Bold", halign = "center", valign = "center");
@@ -940,12 +1009,14 @@ module contact_shelf(z, t) {
 }
 
 // ---------- halves and splint ----------
-module half(i, top) { // one half of column i (z below / above its seam)
+module slab(i, z0, z1) { // column i between heights z0 and z1
     intersection() {
         column(i);
-        translate([-gap - 2, -1, top ? seam_z[i] : -1]) cube([col_w + 2 * gap + 4, D + 2, top ? H - seam_z[i] + 1 : seam_z[i] + 1]);
+        translate([-gap - 2, -1, z0]) cube([col_w + 2 * gap + 4, D + 2, z1 - z0]);
     }
 }
+module half(i, top) slab(i, top ? seam_z[i] : -1, top ? H + 1 : seam_z[i]); // one half of column i (z below / above its seam)
+pivot_test_z = pivot_z[0] - pivot_boss_d / 2 - pivot_test_below;
 
 module lid_half(mid, top, sd_slot_on = false, spk = true) {
     sz = mid ? lid_seam_z[1] : lid_seam_z[0];
@@ -968,14 +1039,32 @@ module splint() {
 // ---------- lid ----------
 // sd_slot_on: power leg lid (microSD card slot, tabs over the flat boards, vents); spk = false: left middle lid
 // without the speaker tabs (they would sit in the wire loops behind the S3)
+// lid screw hole with its counterbore and chamfer on the outer face (PLAT-MECH-LIDSCREW-001); the lid prints outer
+// face down: the counterbore floor is a 1.25 mm ring bridged round the hole
+module lid_screw_seat(p) {
+    translate([p[0], lid_y - eps, p[1]]) rotate([-90, 0, 0]) {
+        cylinder(d = screw_clear, h = wall + 2 * eps);
+        translate([0, 0, wall - lid_cb[1] + eps]) cylinder(d = lid_cb[0], h = lid_cb[1] + eps);
+        translate([0, 0, wall - lid_cb_chamfer + eps]) cylinder(d1 = lid_cb[0], d2 = lid_cb[0] + 2 * lid_cb_chamfer + 2 * eps, h = lid_cb_chamfer + eps);
+    }
+    // near a lid edge the rim would be thinner than a line (not printed): a U-shaped slot out through that edge instead
+    r = lid_cb[0] / 2;
+    e = [wall + clr, col_w - wall - clr, wall + clr, H - wall - clr];   // lid edges: x low, x high, z low, z high
+    y0 = lid_y + wall - lid_cb[1];
+    if (p[0] - e[0] < r + lid_cb_rim) translate([e[0] - 1, y0, p[1] - r]) cube([p[0] - e[0] + 1, lid_cb[1] + eps, 2 * r]);
+    if (e[1] - p[0] < r + lid_cb_rim) translate([p[0], y0, p[1] - r]) cube([e[1] - p[0] + 1, lid_cb[1] + eps, 2 * r]);
+    if (p[1] - e[2] < r + lid_cb_rim) translate([p[0] - r, y0, e[2] - 1]) cube([2 * r, lid_cb[1] + eps, p[1] - e[2] + 1]);
+    if (e[3] - p[1] < r + lid_cb_rim) translate([p[0] - r, y0, p[1]]) cube([2 * r, lid_cb[1] + eps, e[3] - p[1] + 1]);
+}
+
 module lid(mid = false, sd_slot_on = false, spk = true) {
     difference() {
         union() {
             translate([wall + clr, lid_y, wall + clr]) cube([col_w - 2 * wall - 2 * clr, wall, H - 2 * wall - 2 * clr]);
-            if (mid) { d1_lug(); d1_back_tabs(); scr_ribs(); if (sound && spk) spk_tabs(); if (hub) hub_tabs(); }
+            if (mid) { d1_lug(); d1_back_tabs(); scr_ribs(); if (sound && spk) spk_tabs(); if (hub) hub_ribs(); }
             if (sd_slot_on) { if (battery) hold_tab(charger, charger_z0); if (buck) hold_tab(bk, bk_z0); }
         }
-        for (p = lid_bosses(mid)) translate([p[0], lid_y - eps, p[1]]) rotate([-90, 0, 0]) cylinder(d = screw_clear, h = wall + 2 * eps);
+        for (p = lid_bosses(mid)) lid_screw_seat(p);
         if (sd_slot_on && battery) usbb_notch();
         if (sd_slot_on) translate([col_w / 2 + sd_sock_dx - sd_slot[0] / 2, lid_y - eps, sd_card_z - sd_slot[1] / 2])
             cube([sd_slot[0], wall + 2 * eps, sd_slot[1]]);
@@ -1003,9 +1092,9 @@ module lid_gusset(x0, w, ze, dir, h) {
 
 // tabs on the lid behind both ends of the controller board (vertical when the lid prints: no overhang)
 module d1_back_tabs() {
-    for (m = [0, 1], z = d1_holds) translate([m * col_w, 0, 0]) mirror([m, 0, 0])
+    for (m = [0, 1], z = [d1_holds[1]]) translate([m * col_w, 0, 0]) mirror([m, 0, 0])
         translate([wall + clr + 0.1, d1_hold_y + 0.15, z])
-            cube([d1_x - d1[0] / 2 + d1_rib + d1_step(m, z) - wall - clr - 0.1, lid_y - d1_hold_y - 0.15 + eps, d1_end]);
+            cube([d1_tab_w, lid_y - d1_hold_y - 0.15 + eps, d1_end]);
 }
 
 // side strips centring the controller board between the walls, ribs in front of both ends; 45 deg fronts (no overhang
@@ -1014,8 +1103,11 @@ module d1_guides() {
     s = col_w / 2 - wall - d1[0] / 2 - d1_groove_clr;     // strip fills the side gap minus the clearance
     yf = d1_back_y - d1_pcb_t - 0.15;                     // front of the board slot
     for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0]) {
-        if (s > 0) guide_prism(s, yf - 1.5, d1_hold_y, d1_z0 + d1_btn, d1[1] - d1_btn);
-        for (z = d1_holds) guide_prism(max(s, 0) + d1_groove_clr + d1_rib + d1_step(m, z), yf - 1.5, yf, z, d1_end);
+        // behind the board only (its edges and solder joints stay free), 45 deg start 0.3 mm behind its back
+        if (s > 0) guide_prism(s, d1_back_y + 0.3 + s, d1_hold_y, d1_z0, d1[1]);
+        // front rib at the top band only: at the bottom the board bears on d1_usb_support (the RST button and the pin rows
+        // leave no room for a rib between them)
+        for (z = [d1_holds[1]]) guide_prism(max(s, 0) + d1_groove_clr + d1_rib + d1_step(m, z), yf - 1.5, yf, z, d1_end);
     }
 }
 
@@ -1031,21 +1123,27 @@ module standing_mount(b, y, z0, lip) {
 }
 module hub_mount() { standing_mount(hub_b, hub_y, hub_z0, hub_lip); } // distribution boards P1 / P2
 
-// lid tabs behind the distribution board's corners, with a 45 deg gusset on the side away from the board
-module hub_tabs() {
+// one rib on the lid along each side edge of the distribution board (PLAT-MECH-HUBRIB-001), set back from the board's
+// solder side except its two bearing pads on the solder-free end rows (vertical when the lid prints: no overhang)
+hub_rib_w = col_w / 2 - hub_b[0] / 2 + hub_lip - wall - hub_rib_x0;
+hub_rib_z = [hub_z0 + 1, hub_z0 + hub_b[1] - 1];
+module hub_ribs() {
     yb = hub_y + hub_b[2] + 0.15;                        // back face of the board + play
-    w = col_w / 2 - hub_b[0] / 2 + hub_lip - wall - clr - 0.1;
-    for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0]) {
-        for (z = [hub_z0 + 1, hub_z0 + hub_b[1] - 1 - hub_tab]) translate([wall + clr + 0.1, yb, z]) cube([w, lid_y - yb + eps, hub_tab]);
-        lid_gusset(wall + clr + 0.1, w, hub_z0 + hub_b[1] - 1, 1, 4);
-        lid_gusset(wall + clr + 0.1, w, hub_z0 + 1, -1, 4);
+    for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0]) translate([wall + hub_rib_x0, 0, 0]) {
+        translate([0, yb + hub_rib_back, hub_rib_z[0]]) cube([hub_rib_w, lid_y - yb - hub_rib_back + eps, hub_rib_z[1] - hub_rib_z[0]]);
+        for (z = [hub_rib_z[0], hub_rib_z[1] - hub_tab]) translate([0, yb, z]) cube([hub_rib_w, hub_rib_back + eps, hub_tab]);
     }
 }
+// no lid rib over a lid screw post: the lid could not close flat
+for (p = lid_bosses(true)) let(xr = [wall + hub_rib_x0, wall + hub_rib_x0 + hub_rib_w])
+    if (hub && p[1] + lid_boss_d / 2 > hub_rib_z[0] && p[1] - lid_boss_d / 2 < hub_rib_z[1]
+        && (p[0] + lid_boss_d / 2 > xr[0] && p[0] - lid_boss_d / 2 < xr[1] || p[0] + lid_boss_d / 2 > col_w - xr[1] && p[0] - lid_boss_d / 2 < col_w - xr[0]))
+        echo("WARNING: P1 / P2 lid rib over a lid screw post");
 
 // one rib on the lid along each side wall behind the screen's side edges (outside its header): keeps the screen from
 // tipping back out of its frame; the wires come down between the two ribs, nothing to pinch them against the wall
 module scr_ribs() {
-    yb = wall + scr_t + 0.2;                             // back of the screen module + play
+    yb = scr_back + 0.2;                                // back of the screen module + play
     z0 = scr_z - scr_pcb[1] / 2;
     for (m = [0, 1]) translate([m * col_w, 0, 0]) mirror([m, 0, 0])
         translate([wall + clr + 0.1, yb, z0 + 1]) cube([scr_rib, lid_y - yb + eps, scr_pcb[1] - 2]);
@@ -1064,11 +1162,46 @@ module d1_grooves() {
         cube([depth + eps, d1_pcb_t + 0.3, 2 * d1[1] + 2]);
 }
 
-// window through the high-x side wall in front of the S3's BOOT button (it sticks out of the board edge)
-module d1_boot_window() {
-    if (d1_x + 25.4 / 2 + d1_boot_out + 0.3 > col_w - wall)
-        translate([col_w - wall - eps, d1_back_y - d1_pcb_t - d1_btn_y - 0.3, d1_z0 + 0.5])
-            cube([wall + 2 * eps, d1_btn_y + 0.6, d1_btn - 0.5]);
+// a hole through each side wall in front of the S3's two buttons (0 sticks out of its edge by 1.3: the hole keeps it
+// free; RST), at their height above the board's bottom
+// edge (PLAT-MECH-S3MOUNT-001); each in a plug recess half the wall thick on the outer face
+function d1_btn_hole() = [d1_back_y - d1_pcb_t - d1_btn_y - 0.3, d1_btn_y + 0.6, d1_z0 + 0.5, d1_btn - 0.5]; // y0, dy, z0, dz
+plug_margin = 1.5;            // recess margin around a hole
+module d1_btn_windows() {
+    h = d1_btn_hole();
+    for (x = [-eps, col_w - wall - eps]) translate([x, h[0], h[2]]) cube([wall + 2 * eps, h[1], h[3]]);
+}
+module d1_plug_seats() { // recesses on the outer faces: both button holes (side walls) and the USB-C opening (floor)
+    h = d1_btn_hole();
+    for (x = [-eps, col_w - plug_recess]) translate([x, h[0] - plug_margin, h[2] - plug_margin])
+        cube([plug_recess + eps, h[1] + 2 * plug_margin, h[3] + 2 * plug_margin]);
+    translate([d1_x - d1_usb_cut[0] / 2 - plug_margin, d1_usb_y - d1_usb_cut[1] / 2 - plug_margin, -eps])
+        cube([d1_usb_cut[0] + 2 * plug_margin, d1_usb_cut[1] + 2 * plug_margin, plug_recess + eps]);
+}
+function s3_plug_btn_w() = d1_btn_hole()[1] + 2 * plug_margin - 2 * insert_clr;
+// the three plugs (black), in place (flat = false) or laid flat for printing (part s3_plugs)
+module s3_plugs(flat = false) {
+    h = d1_btn_hole();
+    b = [h[1] + 2 * plug_margin - 2 * insert_clr, h[3] + 2 * plug_margin - 2 * insert_clr];
+    u = [d1_usb_cut[0] + 2 * plug_margin - 2 * insert_clr, d1_usb_cut[1] + 2 * plug_margin - 2 * insert_clr];
+    if (flat) {
+        for (k = [0, 1]) translate([k * (b[0] + 3), 0, 0]) cube([b[0], b[1], plug_recess]);
+        translate([2 * (b[0] + 3), 0, 0]) cube([u[0], u[1], plug_recess]);
+    } else {
+        for (x = [0, col_w - plug_recess]) translate([x, h[0] - plug_margin + insert_clr, h[2] - plug_margin + insert_clr])
+            cube([plug_recess, b[0], b[1]]);
+        translate([d1_x - u[0] / 2, d1_usb_y - u[1] / 2, 0]) cube([u[0], u[1], plug_recess]);
+    }
+}
+// front support from the bottom wall against the S3's USB-C receptacle (its soldered metal shell, the sturdiest face of
+// the board): clear of the LED and the RST resistor beside it; the plug enters the receptacle from below, behind it
+module d1_usb_support() {
+    yf = d1_back_y - d1_pcb_t - d1_usb_h - 0.15;        // receptacle front face - play
+    translate([d1_x - d1_usb_pad[0] / 2, wall - eps, wall - eps]) cube([d1_usb_pad[0], yf - wall + eps, d1_usb_pad[1] + eps]);
+}
+// the controller column's two bottom lid posts: from the lid down to just behind the carrier, bearing on its corners
+module d1_low_posts() {
+    for (x = bx) translate([x, d1_post_y0, mid_rows[0]]) rotate([-90, 0, 0]) cylinder(d = lid_boss_d, h = lid_y - d1_post_y0 + eps);
 }
 
 // ---------- sound ----------
@@ -1184,10 +1317,14 @@ module spk_tabs() {
 }
 
 // ---------- small parts ----------
+module insert_part(z0, z1, speaker = false) { // the plugs of inserts() between z0 and z1
+    intersection() { inserts(speaker); translate([-1, -1, z0]) cube([col_w + 2, D + 2, z1 - z0]); }
+}
+
 module inserts(speaker = false) { // black flush plugs for the panel holes of a middle column (column-local placement)
     difference() {
         translate([0, eps, 0]) mid_panels(wall - 2 * eps, insert_clr);
-        if (!scr_open) scr_window(bevel = scr_win_bevel);
+        if (!scr_open) { scr_window(bevel = scr_win_bevel); scr_glass_pocket(); }
         // grille: horizontal slots in the lower plug in front of the speaker
         if (speaker) for (z = [spk_z0 + 3:grille_slot[1]:spk_z0 + spk[2] - 3])
             if (z > bottom_panel_z[0] + 2 && z + grille_slot[0] < bottom_panel_z[1] - 2)
@@ -1234,7 +1371,7 @@ module s3_dummy() { // S3 board + its USB-C, and when socketed the headers and t
 module dummies(i) {
     conn_dummies(i);
     if (col_mid[i]) {
-        color([0.08, 0.08, 0.1]) translate([scr_x - scr_pcb[0] / 2, wall, scr_z - scr_pcb[1] / 2]) cube([scr_pcb[0], scr_t, scr_pcb[1]]);
+        color([0.08, 0.08, 0.1]) translate([scr_x - scr_pcb[0] / 2, wall - scr_sink, scr_z - scr_pcb[1] / 2]) cube([scr_pcb[0], scr_t, scr_pcb[1]]);
         if (i == 1) s3_dummy();        if (sound && i == speaker_col) {
             color("dimgray") translate([col_w / 2 - spk[0] / 2, spk_front_y, spk_z0]) cube(spk);
             color("purple") translate([col_w / 2 - amp[0] / 2, wall + pcb_gap, amp_z0]) cube([amp[0], amp[2], amp[1]]);
@@ -1286,6 +1423,17 @@ module dummies(i) {
     if (i < 3) for (z = pivot_z) color("gold") translate([col_w - wall - pivot_boss_l, D / 2, z]) rotate([0, 90, 0])
         difference() { cylinder(d = tube_od, h = 2 * (wall + pivot_boss_l) + gap + collar[1] + tube_over); cylinder(d = tube_od - 1, h = 90, center = true); }
 }
+if (d1_holds[0] - d1_z0 + d1_end > d1_pins[0] || d1_holds[1] - d1_z0 < d1_pins[1]) {
+    echo("WARNING: S3 lid tab over the pin pads");
+}
+if (wall - lid_cb[1] < 0.7) echo("WARNING: under 0.7 mm of lid under a screw head");
+if (D - lid_cb[1] - lid_screw < d1_hold_y + 0.3) echo("WARNING: a lid screw tip reaches the controller carrier");
+if (scr_sink > 0 && scr_support_h < 1.2) echo("WARNING: screen supports under 1.2 mm (pin solder joints)");
+for (zz = scr_support_z) if (zz[1] - zz[0] < 1.5) echo("WARNING: screen support band under 1.5 mm high", zz);
+if (scr_sink > 0 && (scr_glass[0] + 2 * scr_clr > panel_w - 2 * insert_clr - 0.6
+    || scr_z + scr_pcb[1] / 2 - scr_glass_top + scr_clr > scr_top - insert_clr - 0.4
+    || scr_z + scr_pcb[1] / 2 - scr_glass_top - scr_glass[1] - scr_clr < screen_panel_z[0] + insert_clr + 0.4))
+    echo("WARNING: screen glass pocket leaves under 0.3 mm of insert rim");
 if (tube_od + tube_run_clr > pivot_boss_d - 2 * 2.5 || detent_r - (detent_bump_d + 0.2) / 2 < (tube_od + tube_run_clr) / 2 + 1) {
     echo("WARNING: pivot tube too large for the bosses / detent ring");
 }
@@ -1302,8 +1450,8 @@ function on_board(i, ref, what, xc, n, y, zc, vertical = false) = vertical
 function inline(i, ref, what, x0, y0, z0, w, t, l, ends = 2 * bend) = [i, ref, what, [x0, y0, z0], [x0 + w, y0 + t, z0 + l + ends]];
 // screens: right-angle header on the back, pins down, housing (+ key rib) lying flat on the back, wires straight down
 function scr_conn(i, ref, what) = scr_hdr_ra
-    ? [i, ref, what, [scr_x - dp_w(8) / 2, wall + scr_t, scr_hdr_z + 1.25 - dp_on - 2], [scr_x + dp_w(8) / 2, wall + scr_t + scr_hdr_back + key_rib + 0.3, scr_hdr_z + 1.25]]
-    : on_board(i, ref, what, scr_x, 8, wall + scr_t, scr_hdr_z);
+    ? [i, ref, what, [scr_x - dp_w(8) / 2, scr_back, scr_hdr_z + 1.25 - dp_on - 2], [scr_x + dp_w(8) / 2, scr_back + scr_hdr_back + key_rib + 0.3, scr_hdr_z + 1.25]]
+    : on_board(i, ref, what, scr_x, 8, scr_back, scr_hdr_z);
 c7_y = wall + pcb_gap + amp[2] + 0.5;               // C7 lying across behind the amplifier, between X6 and X5
 c7_z = amp_z0 + 3.5;
 // bundle corridor in the middle columns: from the tube end down behind the screen to P1 / P2 (no connector there)
@@ -1342,19 +1490,19 @@ function flat(what, b, z0, y0, parts, lip) = concat(
     both([str(what, " (groove)"), [wall, wall, z0 - rib], [col_w / 2 - b[0] / 2 + lip, lid_y - 0.5, z0 + b[2] + 0.3 + rib]]));
 function kos(i) = let(mid = col_mid[i], zs = seam_z[i] - splint_h / 2, ze = seam_z[i] + splint_h / 2, st = splint_t + splint_clr,
                       sz0 = scr_z - scr_pcb[1] / 2, sz1 = scr_z + scr_pcb[1] / 2, ht = hub_z0 + hub_b[1]) concat(
-    [for (p = lid_bosses(mid)) ["lid screw", [p[0] - lid_boss_d / 2, wall, p[1] - lid_boss_d / 2], [p[0] + lid_boss_d / 2, lid_y, p[1] + lid_boss_d / 2]]],
-    i < 3 ? [["pivot boss", [col_w - wall - pivot_boss_l, D / 2 - pivot_boss_d / 2, pivot_z[0] - pivot_boss_d / 2], [col_w - wall, D / 2 + pivot_boss_d / 2, pivot_z[0] + pivot_boss_d / 2]]] : [],
+    [for (p = lid_bosses(mid)) ["lid screw", [p[0] - lid_boss_d / 2, i == 1 && p[1] == mid_rows[0] ? d1_post_y0 : wall, p[1] - lid_boss_d / 2], [p[0] + lid_boss_d / 2, lid_y, p[1] + lid_boss_d / 2]]],
+    i < 3 ? [["pivot boss", [col_w - wall - pivot_boss_l, wall, pivot_block_z0], [col_w - wall, pivot_block_y1, H - wall]]] : [],
+    i > 0 ? [["pivot boss (turning)", [wall, wall, pivot_block_z0], [wall + pivot_boss_l, pivot_block_y1, H - wall]]] : [],
     i > 0 ? [["collar / tube end", [wall, D / 2 - collar[0] / 2, pivot_z[0] - collar[0] / 2], [tube_end_x, D / 2 + collar[0] / 2, pivot_z[0] + collar[0] / 2]]] : [],
     [["splint", [wall, wall, zs], [col_w - wall, wall + st, ze]]], both(["splint", [wall, wall, zs], [wall + st, lid_y - 1, ze]]),
     ties ? [for (t = TIES) if (t[0] == i) tie_box(t)] : [],
     mid ? concat(
-        [["screen", [scr_x - scr_pcb[0] / 2, wall, sz0], [scr_x + scr_pcb[0] / 2, wall + scr_t, sz1]]],
-        both(["screen rib", [wall, wall + scr_t + 0.2, sz0 + 1], [wall + clr + 0.1 + scr_rib, lid_y, sz1 - 1]]),
+        [["screen", [scr_x - scr_pcb[0] / 2, wall, sz0], [scr_x + scr_pcb[0] / 2, scr_back, sz1]]],
+        both(["screen rib", [wall, scr_back + 0.2, sz0 + 1], [wall + clr + 0.1 + scr_rib, lid_y, sz1 - 1]]),
         hub ? concat([["P1 / P2", [col_w / 2 - hub_b[0] / 2, hub_y - 1.6, hub_z0], [col_w / 2 + hub_b[0] / 2, hub_y + hub_b[2], ht]]],
-            both(["P1 / P2 tab", [wall, hub_y + hub_b[2], hub_z0 + 1 - 4], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, hub_z0 + 1 + hub_tab]]),
-            both(["P1 / P2 tab", [wall, hub_y + hub_b[2], ht - 1 - hub_tab], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, ht - 1 + 4]])) : [],
+            both(["P1 / P2 rib", [wall, hub_y + hub_b[2], hub_rib_z[0]], [col_w / 2 - hub_b[0] / 2 + hub_lip, lid_y, hub_rib_z[1]]])) : [],
         [["lid lug (S3)", [d1_x - 4, d1_lug_y, d1_z0 + d1[1] + 0.3], [d1_x + 4, lid_y, d1_z0 + d1[1] + 9.3]]],
-        [for (z = d1_holds) each both(["lid tab (S3)", [wall, d1_hold_y, z], [d1_x - d1[0] / 2 + d1_rib + d1_notch[0], lid_y, z + d1_end]])],
+        [for (z = [d1_holds[1]]) each both(["lid tab (S3)", [wall, d1_hold_y, z], [d1_x - d1[0] / 2 + d1_tab_reach, lid_y, z + d1_end]])],
         sound ? [for (z = [d1_z0 + d1[1] + 4, spk_z0 + spk[2] - 9]) ["speaker tab", [col_w / 2 - 5, spk_front_y + spk[1] + 0.3, z - 3], [col_w / 2 + 5, lid_y, z + 8]]] : [],
         i == 1 ? concat([["S3 + carrier + wires", [d1_x - d1[0] / 2, d1_back_y - d1_pcb_t - d1_usb_h, d1_z0], [d1_x + d1[0] / 2, lid_y, d1_z0 + d1[1]]]],
             sensors ? concat(standing("ADXL345", acc, wall + pcb_gap + acc[2], acc_z0, pcb_gap + acc[2] + 1.5),
@@ -1457,7 +1605,7 @@ module assembly() {
     for (i = [0:3]) placed(i, i == 0 ? leg_angle[0] : i == 3 ? leg_angle[1] : 0) {
         color(col_mid[i] ? "lightgray" : "gray") column(i);
         color("darkgray") lid(col_mid[i], sd_reader && i == sd_col, i != sensor_col);
-        if (col_mid[i]) color("black") inserts(sound && i == speaker_col);
+        if (col_mid[i]) color("black") { inserts(sound && i == speaker_col); if (i == 1) s3_plugs(); }
         %dummies(i);
     }
 }
@@ -1466,7 +1614,7 @@ module assembly() {
 module open_view(alpha = 1) {
     rotate([90, 0, 0]) for (i = [0:3]) placed(i) {
         color(col_mid[i] ? [0.83, 0.83, 0.83, alpha] : [0.55, 0.55, 0.55, alpha]) column(i);
-        if (col_mid[i]) color("black") inserts(sound && i == speaker_col);
+        if (col_mid[i]) color("black") { inserts(sound && i == speaker_col); if (i == 1) s3_plugs(); }
         dummies(i);
     }
 }
@@ -1500,7 +1648,16 @@ else if (part == "print_lid_mid_left") translate([0, 0, D]) rotate([-90, 0, 0]) 
 else if (part == "print_lid_leg_sd") translate([0, 0, D]) rotate([-90, 0, 0]) lid(false, true);
 else if (part == "print_splint") for (k = [0:3]) translate([k * (col_w - 2 * wall + 3), 0, 0]) splint(); // 4 splints
 else if (part == "print_inserts") rotate([90, 0, 0]) inserts();
+else if (part == "s3_plugs" || part == "print_s3_plugs") s3_plugs(true);
+// one plug per STL (the CR-10 project holds them as separate objects)
+else if (part == "s3_plug_btn" || part == "print_s3_plug_btn") intersection() { s3_plugs(true); cube([s3_plug_btn_w() + 0.1, 50, 5]); }
+else if (part == "s3_plug_usb" || part == "print_s3_plug_usb") intersection() { s3_plugs(true); translate([2 * (s3_plug_btn_w() + 3) - 0.1, 0, 0]) cube([50, 50, 5]); }
 else if (part == "print_inserts_speaker") rotate([90, 0, 0]) inserts(true);
+// one black plug per STL (the CR-10 project holds them as separate objects): screen plug, lower plug (with the grille
+// on the speaker column)
+else if (part == "insert_screen" || part == "print_insert_screen") rotate([90, 0, 0]) insert_part(screen_panel_z[0] - 1, H);
+else if (part == "insert_low" || part == "print_insert_low") rotate([90, 0, 0]) insert_part(0, bottom_panel_z[1] + 1);
+else if (part == "insert_low_speaker" || part == "print_insert_low_speaker") rotate([90, 0, 0]) insert_part(0, bottom_panel_z[1] + 1, true);
 else if (part == "print_collar") for (k = [0:3 * len(pivot_z) - 1]) translate([k * (collar[0] + 3), 0, 0]) tube_collar(); // one per joint
 else if (part == "print_test_screen") rotate([90, 0, 0]) test_screen();
 else if (part == "print_test_level") test_level();
@@ -1517,6 +1674,11 @@ else if (part == "print_tube_test3") rotate([90, 0, 0]) tube_test(glue = tube_te
 for (i = [0:3], h = ["bottom", "top"]) {
     if (part == str("col", i, "_", h)) half(i, h == "top");
     if (part == str("print_col", i, "_", h)) rotate([90, 0, 0]) half(i, h == "top");
+}
+// pivot trial piece: the top of column i with its bores and bearing ring, to try a joint against a printed column
+for (i = [0:3]) {
+    if (part == str("pivot_test", i)) slab(i, pivot_test_z, H + 1);
+    if (part == str("print_pivot_test", i)) rotate([90, 0, 0]) slab(i, pivot_test_z, H + 1);
 }
 for (k = ["leg", "mid", "leg_sd", "mid_left"], h = ["bottom", "top"]) {
     if (part == str("lid_", k, "_", h)) lid_half(k == "mid" || k == "mid_left", h == "top", k == "leg_sd", k != "mid_left");
@@ -1666,7 +1828,7 @@ let(shell = (2 * (col_w + D) * wall * H + 2 * col_w * D * wall) * pla_density,
     m = 4 * m_col + cells,
     zc = (4 * m_col * H / 2 + cells * (bat_z0 + bat[1] / 2)) / m)
     echo(str("stability: ~", round(m), " g, centre of gravity ~", round(zc), " mm high -> tips over past ~",
-             round(atan((D / 2) / zc)), " deg front/back when standing straight (walking pose is much steadier)"));
+             round(atan((D / 2 - floor_edge) / (zc - floor_edge_r))), " deg front/back when standing straight (walking pose is much steadier)"));
 for (i = [0:3]) let(L = max(seam_z[i], H - seam_z[i])) if (L > 200)
     echo(str("WARNING: column ", i, " half is ", L, " mm long"));
 if (battery && bat_top_shelf_z + 1 > leg_rows[1] - lid_boss_d / 2)

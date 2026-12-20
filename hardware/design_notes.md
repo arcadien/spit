@@ -10,7 +10,7 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 
 | Ref | Part | Why / where |
 |---|---|---|
-| U1 | TP4056 + DW01 + FS8205A | 0.5 A charge: its R_PROG (1.2 k, "122") is replaced by 2.4 k ("242"); at 1 A it would dissipate 1–1.8 W in the closed leg. Cell protection. |
+| U1 | TP4056 + DW01 + FS8205A | 1 A charge: factory R_PROG (1.2 k, "122") kept until E-M8; it dissipates 1–1.8 W in the closed leg, so a wall > 45 °C swaps it for 2.4 k ("242", 0.5 A). Cell protection. |
 | BT1, BT2 | 18650, in parallel | same model, voltages equal within ±0.05 V before joining them; each cell comes through its XH connector (X12 left, X16 right), joined on the TP4056 B+ / B− pads |
 | F1, F2 | PPTC 30 V, 1.6 A hold (~3.2 A trip), XF160 | on the + of each cell, right after the + plate; standing on the inner front wall in front of each cell (15 mm wide: too wide for the top shelf) |
 | J1 | micro-USB breakout (`usbb` in the model) | the charge port, at the heel of the left leg; its VBUS / GND go to the TP4056 IN pads |
@@ -75,27 +75,27 @@ TP4056 OUT+ (cells)   ──► AO3401A P-MOSFET Q1 (D → S) ──┘
                            gate → IN+, R1 4.7 kΩ gate → GND
 ```
 
-- The switch sits after the merge: off = robot off, charging still works. Use a 5 V ≥ 2 A charger (0.5 A charge + up to
+- The switch sits after the merge: off = robot off, charging still works. Use a 5 V ≥ 2 A charger (1 A charge + up to
   ~1 A for the robot on mains: a PC port is not enough).
 - The battery is read on the cells, not on VSYS: on mains VSYS is the USB rail (~4.7 V) and says nothing about the
   battery. B− needs no wire (it differs from GND only by the DW01 switches, < 50 mV).
 
 ### Battery thresholds
 
-Defaults of the configuration constants of [CONF-POWER-THRESH-001](../requirements/configuration.md#conf-power-thresh-001)
-(used by FUNC-POWER-MONITOR-002, FUNC-POWER-CUTOFF-001 / 002, FUNC-POWER-DETECT-002), from the cell datasheet and the
-TPS63020 input range; the bench measurements may move them (record the measured value in
+Why each default of the configuration constants of [CONF-POWER-THRESH-001](../requirements/configuration.md#conf-power-thresh-001)
+(the values are there; used by FUNC-POWER-MONITOR-002, FUNC-POWER-CUTOFF-001 / 002, FUNC-POWER-DETECT-002): from the
+cell datasheet and the TPS63020 input range; the bench measurements may move them (record the measured value in
 [measurements.md](measurements.md)).
 
-| Constant | Default | Why |
-|---|---|---|
-| Level bounds fed / peckish / hungry | 3.90 / 3.70 / 3.50 V | hunger levels; to check against the cells' discharge on the bench |
-| Cut-off (empty) | 3.30 V | ~5–10 % left (*Sleep and wake-up*); the TPS63020 holds 3.3 V down to ~2.5 V in, so the cut-off only spares the cells |
-| No-battery limit | 2.50 V | GPIO1 < 1.25 V: no cells, the S3 runs from a PC's USB: the cut-off is ignored |
-| Averaging window | 60 s | longer than any Wi-Fi / amplifier peak: the only hysteresis of the levels |
-| Charge full | peak ≥ 4.10 V, then 20 mV below the peak | end of charge deduced from B+ while USB_DET stays high (*Signals*; audit D5) |
-| Empty-lockout release | 3.50 V | = the hungry bound: the robot wakes up hungry, not starving |
-| Lockout re-check interval | 10 min | timer wake on the supply only; no wake on battery alone |
+| Constant | Why |
+|---|---|
+| Level bounds fed / peckish / hungry | hunger levels; to check against the cells' discharge on the bench |
+| Cut-off (empty) | ~5–10 % left (*Sleep and wake-up*); the TPS63020 holds 3.3 V down to ~2.5 V in, so the cut-off only spares the cells |
+| No-battery limit | GPIO1 < 1.25 V: no cells, the S3 runs from a PC's USB: the cut-off is ignored |
+| Averaging window | longer than any Wi-Fi / amplifier peak: the only hysteresis of the levels |
+| Charge full | end of charge deduced from B+ while USB_DET stays high (*Signals*; audit D5) |
+| Empty-lockout release | = the hungry bound: the robot wakes up hungry, not starving |
+| Lockout re-check interval | timer wake on the supply only; no wake on battery alone |
 
 ## Signals
 
@@ -169,16 +169,18 @@ PSRAM** (full frame buffers for both screens), SPI with DMA, native I2S, native 
 USB end.
 - Vertical in the left middle column, components facing the front, **plugged into a carrier** (`s3_socket`): two
   2 × 8 female headers on a perfboard of the same outline, 6 mm in front of the lid; every wire is soldered on the
-  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **standing on the bottom lid screw posts**
-  (`d1_z0` = 8.1), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide). Lay
-  SPIT down to flash, then OTA.
-- Held by strips on the side walls (0.15 play) from 4.5 mm above the bottom (`d1_btn`, clear of the buttons), 2.5 mm
-  ribs in front and tabs on the lid behind, in the two pad-free bands (4.5–7 and 27.9–30.4), 2 mm on the RST side where
-  the edge is stepped in (`d1_notch`); the lid lug keeps it down. Values from the LOLIN drawing
+  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **1 mm above the bottom wall**
+  (`d1_z0` = 2.6), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide), in a
+  half-wall recess closed by a black plug. Lay SPIT down to flash, then OTA.
+- Held by strips on the side walls (0.2 play per side) behind the S3 only, along its carrier (its edges and solder
+  joints stay free), 2.5 mm ribs in front in the two pad-free bands (4.5–7 and 27.9–30.4, 2 mm on the RST side where
+  the edge is stepped in, `d1_notch`), behind by the column's two short bottom lid posts (M2.5 × 6) bearing on the
+  carrier's bottom corners and a lid tab at each side of the top band; the lid lug keeps it down. Each button (0, RST)
+  has a hole in its side wall (paper clip), in a half-wall recess closed by a black plug. Values from the LOLIN drawing
   (`references/s3_mini_dimensions.png`): check on arrival.
 - Carrier wires: a **6–8 cm service loop**; every wire, including those on the edge columns A / J (x 3.8 / 26.6), first
-  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies outside x 5–25 in the
-  lid-tab bands 4.5–7 and 27.9–30.4; nothing over the S3's top band (antenna). The BOOT button is reached with the S3 pulled out of its socket.
+  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies within 6 mm of the bottom
+  corners (bottom lid posts) nor outside x 5–25 in the lid-tab band 27.9–30.4; nothing over the S3's top band (antenna).
 - **The S3's VBUS pin is only its USB-C** (its contact is pulled out of the carrier's female header, so it never reaches
   the carrier, where it would sit between GND and MIC_SD): the PC's 5 V reaches only the S3's LDO, never VSYS
   or the cells → **flash / debug with the switch on or off**.
@@ -266,7 +268,7 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
   BCLK / LRC / DIN, VIN / GND on their own pair, C7 470 µF (Ø8 × 12) soldered on VIN / GND and lying across behind the
   board, between X6 and X5 (`c7`). GAIN default (9 dB); SD on AMP_SD (see *Signals*).
 - **Microphone** INMP441 (10 × 10, castellated) in the left middle column between the upper screw posts, just under
-  P1, far from the speaker: top-port MEMS, **chip side against the wall**, the sound hole facing a Ø1 hole in the
+  P1, far from the speaker: top-port MEMS, **chip side against the wall**, the sound hole facing a Ø2 hole in the
   vertical decor groove (invisible). Seal with a ring of foam tape, never glue on it. Own I2S1 (GPIO 14, 38, 15, local
   wires), L/R to GND.
 
@@ -544,7 +546,7 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
   (z 144–166, y 18–29). The boards go into their flat slots **one by one** from the back, bottom-up, on their loops;
   the through-wires (microSD, right cell) run in the front channel.
 - **S3 carrier**: **single-sided perfboard with separate pads** (not stripboard: the S3's pins sit in two double rows), cut to
-  25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs. Wires on its back in the 6 mm gap with a
+  25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs, bottom corners free for the lid posts. Wires on its back in the 6 mm gap with a
   **6–8 cm service loop**; C1, R11–R14, R19, R20, C6 and C8 stand on its component side under the S3
   (`../renders/spit_board_s3.svg`).
 - **Two wires in one contact** (X2 SDA / SCL, X3 VDD / GND, X9 VCC / GND / SCL / SDA: 8 contacts): crimp both 30 AWG

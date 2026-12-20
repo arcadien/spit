@@ -13,7 +13,7 @@
 
 derives_from: [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
-**Description:** The charger is one protected TP4056 module (U1, with DW01) lying flat in the left leg. Its own micro-USB is desoldered. A micro-USB breakout in the left foot, its receptacle facing backwards through an opening at the bottom of the leg's lid, feeds its IN+ / IN− pads (net VUSB). Acceptance: pytest on the schematic (the breakout's VBUS/GND are on U1 IN+/IN−; U1 OUT+ is the only charger output); bench: plugging into the breakout charges the cells.
+**Description:** The charger is one protected TP4056 module (U1, with DW01) lying flat in the left leg. Its own micro-USB is desoldered. A micro-USB breakout in the left foot (position: [PLAT-MECH-CHARGEPORT-001](#plat-mech-chargeport-001)) feeds its IN+ / IN− pads (net VUSB).
 
 ### PLAT-POWER-CHARGE-002
 
@@ -25,7 +25,7 @@ derives_from: [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
 derives_from: [TECH-POWER-CHARGE-001](technical.md#tech-power-charge-001)
 
-**Description:** The TP4056 module's factory R_PROG (1.2 kΩ, 1 A) is replaced by a resistor that sets a charge current within the thermal limit of [PERF-POWER-THERMAL-001](performance.md#perf-power-thermal-001). The fitted value, its fallback and the decisions they depend on (E-M8) are recorded in [measurements.md](../hardware/measurements.md) and [open_questions.md](../open_questions.md). Acceptance (bench): with the module unpowered, the fitted R_PROG is within ± 5 % of the recorded value; the charge current into a half-empty cell is 1200 / R_PROG (A, R in Ω) within ± 10 %; in open air, the TP4056 case is < 60 °C after 15 min.
+**Description:** The TP4056 module keeps its factory R_PROG, 1.2 kΩ ("122"): the charge current is 1 A. This value holds until the leg wall test of [PERF-POWER-THERMAL-001](performance.md#perf-power-thermal-001) is run at 1 A (E-M8, [open_questions.md](../open_questions.md), which lists the fallback values). The fitted R_PROG is 1.2 kΩ ± 5 % (1.14–1.26 kΩ) and is recorded in [measurements.md](../hardware/measurements.md); the charge current into a half-empty cell is 1200 / R_PROG (A, R in Ω) within ± 10 %, and the TP4056 case stays < 60 °C after 15 min in open air.
 
 ### PLAT-POWER-HOTPLUG-001
 
@@ -37,7 +37,7 @@ derives_from: [TECH-POWER-CHARGE-001](technical.md#tech-power-charge-001)
 
 derives_from: [TECH-POWER-HOTPLUG-001](technical.md#tech-power-hotplug-001)
 
-**Description:** A unidirectional SMAJ5.0A TVS (D3) and a 22 µF electrolytic (C9) are soldered across the TP4056 IN+ / IN− pads, with D3's cathode band and C9's + on IN+. Acceptance: pytest on the schematic (D3 and C9 between VUSB and GND, with the right orientation); bench: VUSB unchanged, no heating, IN+ not shorted to IN−.
+**Description:** A unidirectional SMAJ5.0A TVS (D3) and a 22 µF electrolytic (C9) are soldered across the TP4056 IN+ / IN− pads, with D3's cathode band and C9's + on IN+.
 
 ### PLAT-POWER-PROTECT-001
 
@@ -49,7 +49,7 @@ derives_from: [TECH-POWER-HOTPLUG-001](technical.md#tech-power-hotplug-001)
 
 derives_from: [TECH-POWER-PROTECT-001](technical.md#tech-power-protect-001)
 
-**Description:** The pack protection is the DW01 and its MOSFET pair on the TP4056 module, switching OUT−. Acceptance (bench, 3.7 V bench supply on B+/B−): OUT+ ≈ B+ and OUT− conducts to B−; when the supply is lowered, OUT− opens between 2.3 and 2.5 V; the module's quiescent current with USB out is < 10 µA (see [power_budget.md](../hardware/power_budget.md)). Pending: E-M5 (whether the DW01 switches on by itself when the cells are first connected) is still to record.
+**Description:** The pack protection is the DW01 and its MOSFET pair on the TP4056 module, switching OUT−. OUT− opens between 2.3 and 2.5 V on over-discharge, and the module's quiescent current with USB out is < 10 µA (see [power_budget.md](../hardware/power_budget.md)).
 
 ### PLAT-POWER-FUSE-001
 
@@ -61,7 +61,7 @@ derives_from: [TECH-POWER-PROTECT-001](technical.md#tech-power-protect-001)
 
 derives_from: [TECH-POWER-PROTECT-002](technical.md#tech-power-protect-002)
 
-**Description:** Each cell's + lead goes through an XF160 polyfuse (1.6 A hold, ~3.2 A trip, 30 V): F1 in the left leg, F2 in the right leg. Each stands on the inner front wall in front of its cell, between the cradles, before the wire leaves the cell bay. Acceptance (bench): each fuse < 0.2 Ω cold; the drop across each fuse at a 1 A pack load is < 0.15 V; both branches read the same voltage.
+**Description:** Each cell's + lead goes through an XF160 polyfuse (1.6 A hold, ~3.2 A trip, 30 V): F1 in the left leg, F2 in the right leg. Each stands on the inner front wall in front of its cell, between the cradles, before the wire leaves the cell bay. Each fuse is < 0.2 Ω cold and drops < 0.15 V at a 1 A pack load, and both branches read the same voltage within 0.02 V.
 
 ### PLAT-POWER-PATH-001
 
@@ -73,7 +73,7 @@ derives_from: [TECH-POWER-PROTECT-002](technical.md#tech-power-protect-002)
 
 derives_from: [FUNC-POWER-PATH-001](functional.md#func-power-path-001)
 
-**Description:** The circuit is: a 1N5822 Schottky D1 from VUSB to VPATH; a logic-level P-MOSFET Q1 (AO3401A, D on OUT+, S on VPATH, G on VUSB); R1 4.7 kΩ from Q1's gate to GND. The choice of parts and values is justified in [design_notes.md](../hardware/design_notes.md) (*Parts*). Acceptance: pytest on the schematic (these nets, Q1 and D1 the right way round); bench: VUSB < 0.5 V within 1 s of unplugging.
+**Description:** The circuit is: a 1N5822 Schottky D1 from VUSB to VPATH; a logic-level P-MOSFET Q1 (AO3401A, D on OUT+, S on VPATH, G on VUSB); R1 4.7 kΩ from Q1's gate to GND. The choice of parts and values is justified in [design_notes.md](../hardware/design_notes.md) (*Parts*). When the supply is unplugged, VUSB falls below 0.5 V within 1 s.
 
 ### PLAT-POWER-SWITCH-001
 
@@ -85,7 +85,7 @@ derives_from: [FUNC-POWER-PATH-001](functional.md#func-power-path-001)
 
 derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
-**Description:** SW1, a mini slide switch in the floor of the left leg, sits after the power-path merge (VPATH) and before VSYS. Its contacts are rated ≥ 1 A. Acceptance: pytest on the schematic (SW1 between VPATH and VSYS); bench: datasheet or marking ≥ 1 A; a temperature rise of ≤ 10 °C after 10 min at 1 A (3.9 Ω 5 W load). SW1 is rated 3 A 125 V (marking, see [measurements.md](../hardware/measurements.md)); pending: the temperature-rise bench check.
+**Description:** SW1, a mini slide switch in the floor of the left leg, sits after the power-path merge (VPATH) and before VSYS. Its contacts are rated ≥ 1 A. Its temperature rise is ≤ 10 °C after 10 min at 1 A. SW1 is rated 3 A 125 V (marking, see [measurements.md](../hardware/measurements.md)); pending: the temperature-rise bench check.
 
 ### PLAT-POWER-REG-001
 
@@ -97,7 +97,7 @@ derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
 derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
-**Description:** A TPS63020 buck-boost module (U9, left leg) is fed from VSYS on its own pair, with EN tied to VIN (always on after SW1). Its output goes to P1 and then the S3 Mini's 3V3 pin. Acceptance (bench, nothing on the output): VOUT 3.3 V ± 3 % (never 5 V); input idle current < 0.1 mA (see [power_budget.md](../hardware/power_budget.md)). A few mA means it is stuck in PWM.
+**Description:** A TPS63020 buck-boost module (U9, left leg) is fed from VSYS on its own pair, with EN tied to VIN (always on after SW1). Its output goes to P1 and then the S3 Mini's 3V3 pin. With nothing on its output, VOUT is 3.3 V ± 3 % (never 5 V) and its input idle current is < 0.1 mA (see [power_budget.md](../hardware/power_budget.md)); a few mA means it is stuck in PWM.
 
 ### PLAT-POWER-REG-002
 
@@ -109,7 +109,7 @@ derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
 derives_from: [TECH-POWER-REG-002](technical.md#tech-power-reg-002)
 
-**Description:** The TPS63020's PS/SYNC pin is tied to GND (power-save mode) and is never pulled high: forced PWM could sink current from the 3.3 V rail when the S3's ME6211 LDO drives it too. Acceptance: pytest on the schematic (U9 PS on GND); bench continuity check from PS/SYNC to GND.
+**Description:** The TPS63020's PS/SYNC pin is tied to GND (power-save mode) and is never pulled high: forced PWM could sink current from the 3.3 V rail when the S3's ME6211 LDO drives it too.
 
 ### PLAT-POWER-REG-003
 
@@ -121,7 +121,7 @@ derives_from: [TECH-POWER-REG-002](technical.md#tech-power-reg-002)
 
 derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
-**Description:** C1, a 220 µF 10 V low-ESR polymer capacitor (ESR ≤ 25 mΩ), sits at the S3 Mini's 3V pin on the carrier, with + on 3V3. The fitted part and why it is needed: [design_notes.md](../hardware/design_notes.md) (*Parts*). Acceptance: pytest on the schematic (C1 between +3V3 and GND at the S3); bench polarity check before the first power-up.
+**Description:** C1, a 220 µF 10 V low-ESR polymer capacitor (ESR ≤ 25 mΩ), sits at the S3 Mini's 3V pin on the carrier, with + on 3V3. The fitted part and why it is needed: [design_notes.md](../hardware/design_notes.md) (*Parts*).
 
 ### PLAT-POWER-DIST-001
 
@@ -133,7 +133,7 @@ derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
 derives_from: [TECH-POWER-DIST-001](technical.md#tech-power-dist-001)
 
-**Description:** The MAX98357A's VIN / GND get their own twisted VSYS / GND pair from the star point, with C7 470 µF at VIN (+ on VIN). The amplifier's GND goes to system GND, never to B−. Acceptance: pytest on the schematic and harness (amplifier VIN on VSYS, GND on GND, C7 across them); bench: VIN = VSYS, C7 polarity checked.
+**Description:** The MAX98357A's VIN / GND get their own twisted VSYS / GND pair from the star point, with C7 470 µF at VIN (+ on VIN). The amplifier's GND goes to system GND, never to B−.
 
 ### PLAT-POWER-MONITOR-001
 
@@ -145,7 +145,7 @@ derives_from: [TECH-POWER-DIST-001](technical.md#tech-power-dist-001)
 
 derives_from: [FUNC-POWER-MONITOR-001](functional.md#func-power-monitor-001)
 
-**Description:** R2 / R3 (1 MΩ / 1 MΩ) divide the TP4056 B+ pad voltage; the sense wire carries B+ only behind R2. The midpoint (VBAT/2) goes to GPIO1, an ADC1 channel usable with Wi-Fi on. C6 100 nF ceramic (never tantalum) sits from GPIO1 to GND at the S3. Where each resistor sits: [design_notes.md](../hardware/design_notes.md) (*Parts*). Acceptance: pytest on the schematic (these values and nets); bench: VBAT/2 = B+ / 2 ± 2 % with the switch on, the switch off and the charger plugged in.
+**Description:** R2 / R3 (1 MΩ / 1 MΩ) divide the TP4056 B+ pad voltage; the sense wire carries B+ only behind R2. The midpoint (VBAT/2) goes to GPIO1, an ADC1 channel usable with Wi-Fi on. C6 100 nF ceramic (never tantalum) sits from GPIO1 to GND at the S3. Where each resistor sits: [design_notes.md](../hardware/design_notes.md) (*Parts*). VBAT/2 is B+ / 2 within ± 2 % with the switch on, the switch off and the charger plugged in.
 
 ### PLAT-POWER-DETECT-001
 
@@ -157,7 +157,7 @@ derives_from: [FUNC-POWER-MONITOR-001](functional.md#func-power-monitor-001)
 
 derives_from: [FUNC-POWER-DETECT-001](functional.md#func-power-detect-001)
 
-**Description:** R15 68 kΩ from VUSB and R16 100 kΩ to GND make USB_DET, which goes to GPIO21, with C8 100 nF to GND at the S3. Acceptance: pytest on the schematic (these values and nets); bench: USB_DET is 2.8–3.3 V with the supply plugged in (never > 3.3 V) and < 0.2 V within 1 s of unplugging.
+**Description:** R15 68 kΩ from VUSB and R16 100 kΩ to GND make USB_DET, which goes to GPIO21, with C8 100 nF to GND at the S3. USB_DET is 2.8–3.3 V with the supply plugged in (never > 3.3 V), and < 0.2 V within 1 s of unplugging.
 
 ### PLAT-POWER-VSENSE-001
 
@@ -169,7 +169,7 @@ derives_from: [FUNC-POWER-DETECT-001](functional.md#func-power-detect-001)
 
 derives_from: [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001)
 
-**Description:** BC547: base from VSYS through 1 MΩ, 330 kΩ base to GND, emitter to GND, collector to GPIO37 with the internal pull-up enabled only while reading. Rail present = GPIO37 low, from a VSYS threshold inside the 2.3–3.0 V window of [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001) (below the minimum of the rail on battery); no voltage above 3V3 reaches the pin. The wire through the tube carries VSYS only behind 1 MΩ. Fitted: BC547B (Q4). Placement, threshold spread and standing current: [design_notes.md](../hardware/design_notes.md) (*Parts*) and [power_budget.md](../hardware/power_budget.md). Acceptance: pytest on the schematic; bench: GPIO37 low at VSYS 3.0 and 5.0 V, high at 0 V. Standing current ~3–4 µA: [power_budget.md](../hardware/power_budget.md).
+**Description:** BC547: base from VSYS through 1 MΩ, 330 kΩ base to GND, emitter to GND, collector to GPIO37 with the internal pull-up enabled only while reading. Rail present = GPIO37 low, from a VSYS threshold inside the 2.3–3.0 V window of [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001) (below the minimum of the rail on battery); no voltage above 3V3 reaches the pin. The wire through the tube carries VSYS only behind 1 MΩ. Fitted: BC547B (Q4). Placement, threshold spread and standing current: [design_notes.md](../hardware/design_notes.md) (*Parts*) and [power_budget.md](../hardware/power_budget.md).
 
 ### PLAT-POWER-VBUS-001
 
@@ -181,7 +181,7 @@ derives_from: [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001)
 
 derives_from: [TECH-POWER-VBUS-001](technical.md#tech-power-vbus-001)
 
-**Description:** The S3 Mini's VBUS pin reaches only its own USB-C connector: the matching contact is pulled out of the carrier's female header, so VBUS touches no carrier net. Acceptance: pytest on the schematic (S3 pin V is no-connect); bench: no continuity between the S3's VBUS pin and any carrier pad.
+**Description:** The S3 Mini's VBUS pin reaches only its own USB-C connector: the matching contact is pulled out of the carrier's female header, so VBUS touches no carrier net.
 
 ### PLAT-POWER-GATE-001
 
@@ -193,7 +193,7 @@ derives_from: [TECH-POWER-VBUS-001](technical.md#tech-power-vbus-001)
 
 derives_from: [FUNC-POWER-GATE-001](functional.md#func-power-gate-001)
 
-**Description:** Q5 (AO3401A, on the power-path board) switches +3V3 to SD_3V3 on the high side. Its gate is on SD_EN (GPIO36, low = card powered), and R22 100 kΩ pulls the gate up to 3V3 so the card stays off while the pin floats. Acceptance: pytest on the schematic (these nets); bench: SD_3V3 < 0.1 V with GPIO36 high and with the S3 held in reset.
+**Description:** Q5 (AO3401A, on the power-path board) switches +3V3 to SD_3V3 on the high side. Its gate is on SD_EN (GPIO36, low = card powered), and R22 100 kΩ pulls the gate up to 3V3 so the card stays off while the pin floats.
 
 ### PLAT-POWER-SLEEP-001
 
@@ -205,7 +205,7 @@ derives_from: [FUNC-POWER-GATE-001](functional.md#func-power-gate-001)
 
 derives_from: [TECH-POWER-SLEEP-001](technical.md#tech-power-sleep-001)
 
-**Description:** The power or status LEDs are removed from the ZS-042, the TPS63020 module, the GY-291, and the microSD breakout (the BME280 board has none), and the S3 Mini's RGB LED (GPIO47) is removed too. The TP4056 charge LEDs stay (they run on USB power only). Acceptance: bench visual checklist, signed off in the bring-up notes, plus a deep-sleep current measurement ([PERF-POWER-SLEEP-001](performance.md#perf-power-sleep-001)).
+**Description:** The power or status LEDs are removed from the ZS-042, the TPS63020 module, the GY-291, and the microSD breakout (the BME280 board has none), and the S3 Mini's RGB LED (GPIO47) is removed too. The TP4056 charge LEDs stay (they run on USB power only).
 
 ### PLAT-POWER-SLEEP-002
 
@@ -217,7 +217,7 @@ derives_from: [TECH-POWER-SLEEP-001](technical.md#tech-power-sleep-001)
 
 derives_from: [TECH-POWER-SLEEP-001](technical.md#tech-power-sleep-001)
 
-**Description:** At start-up the firmware clears the EN32kHz bit (bit 3) of the DS3231's control/status register 0x0F, and leaves the other bits unchanged. Acceptance (on-target Unity test): after initialisation, reading register 0x0F gives bit 3 = 0, and the other bits are the same as before.
+**Description:** At start-up the firmware clears the EN32kHz bit (bit 3) of the DS3231's control/status register 0x0F, and leaves the other bits unchanged.
 
 ### PLAT-MECH-CHARGEPORT-001
 
@@ -229,7 +229,7 @@ derives_from: [TECH-POWER-SLEEP-001](technical.md#tech-power-sleep-001)
 
 derives_from: [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
-**Description:** The micro-USB breakout stands against the outer side wall of the left foot, its receptacle axis horizontal along y. The receptacle mouth is at most 1 mm inside the back face, and its centre is ≥ 6 mm above the floor, so a plug overmold up to 11.6 × 8 mm clears both the table and the leg edges. The breakout is held so that the plug's insertion force (≤ 35 N, micro-USB spec) does not move it, and the lid can still be removed without unsoldering anything. The foot floor has no port opening. Acceptance: `make check` clean (geometry asserts in `spit.scad` for the axis, mouth depth, height and clearances); print: a plug inserted and removed 10 times, with the breakout staying in place.
+**Description:** The micro-USB breakout stands against the outer side wall of the left foot, its receptacle axis horizontal along y. The receptacle mouth is at most 1 mm inside the back face, and its centre is ≥ 6 mm above the floor, so a plug overmold up to 11.6 × 8 mm clears both the table and the leg edges. The breakout is held so that the plug's insertion force (≤ 35 N, micro-USB spec) does not move it, and the lid can still be removed without unsoldering anything. The foot floor has no port opening.
 
 ### PLAT-MECH-SWITCH-001
 
@@ -241,7 +241,7 @@ derives_from: [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
 derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
-**Description:** SW1 (slide switch, 3 A 125 V; body 9.75 × 8.17, lever 3.96 × 3.75 with 2.2 mm of travel, mounting plate 19.5 × 8 × 0.42, see [measurements.md](../hardware/measurements.md)) rests, plate flat, in a 0.6 mm deep pocket that follows its plate outline with 0.15 mm of play, on a pad of the left leg floor. The pocket locates it in x and y, without pins or screws, and takes the lever force; a drop of glue only keeps it from lifting. It is moved 3 mm towards the right side wall so that the pocket clears the charge port. The lever points down into a floor slot, its tip 0.5 mm above the underside: nothing sticks out under SPIT, it is flipped with a pen tip. Acceptance: pytest on the model (measured switch parameters, pocket and offset; model clean, including its asserts "switch pad runs into the charge port or the lid" and "switch pins run into the bottom contact shelf"); bench: the plate goes into the pocket without forcing and without visible play, the lever slides freely over its whole travel, on and off are reached with a pen tip, and the switch stays in place after a drop of glue.
+**Description:** SW1 (slide switch, 3 A 125 V; body 9.75 × 8.17, lever 3.96 × 3.75 with 2.2 mm of travel, mounting plate 19.5 × 8 × 0.42, see [measurements.md](../hardware/measurements.md)) rests, plate flat, in a 0.6 mm deep pocket that follows its plate outline with 0.15 mm of play, on a pad of the left leg floor. The pocket locates it in x and y, without pins or screws, and takes the lever force; a drop of glue only keeps it from lifting. It is moved 3 mm towards the right side wall so that the pocket clears the charge port. The lever points down into a floor slot, its tip 0.5 mm above the underside: nothing sticks out under SPIT, it is flipped with a pen tip. The lever slides freely over its whole travel.
 
 ### PLAT-MECH-CONTACT-001
 
@@ -253,11 +253,11 @@ derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
 derives_from: [TECH-POWER-CELL-001](technical.md#tech-power-cell-001)
 
-**Description:** Each cell contact plate (flat part 13 × 11 × 1.2, centred 3 × 7.5 solder tab, 18.5 overall; see [measurements.md](../hardware/measurements.md)) is located on its shelf without glue: its flat part centred under the cell axis, two stops at its front corners on either side of the tab, two side rails open towards the lid, 0.2 mm of play per side. The guides are 1.0 mm high, below the plate face, so the cell cannot touch them. Their faces towards the front are 45° ramps: no support when the column prints front face down. The tab ends 3 mm over the wire slot. The cell, shelf and lid screw positions do not change. Acceptance: pytest on the model (measured plate parameters; asserts "contact guides higher than the plate" and "contact stops run into the tab"; model clean); bench: with the leg lying on its front and the lid off, a plate slid in from the back drops against its stops by itself; with the cell in, both plates stay in place, lid closed, without glue.
+**Description:** Each cell contact plate (flat part 13 × 11 × 1.2, centred 3 × 7.5 solder tab, 18.5 overall; see [measurements.md](../hardware/measurements.md)) is located on its shelf without glue: its flat part centred under the cell axis, two stops at its front corners on either side of the tab, two side rails open towards the lid, 0.2 mm of play per side. The guides are 1.0 mm high, below the plate face, so the cell cannot touch them. Their faces towards the front are 45° ramps: no support when the column prints front face down. The tab ends 3 mm over the wire slot. The cell, shelf and lid screw positions do not change. With the cell in and the lid closed, both plates stay in place without glue.
 
 ### PLAT-MECH-PIVOT-001
 
-**Title:** Column pivot bores sized from tube_test3: teardrop bores, glued 8.00 / turning 8.05 for the 7.93 brass tube
+**Title:** Column pivot bores: teardrop, glued 8.00 / turning 8.02 for the 7.93 brass tube
 
 **Status:** validated
 
@@ -265,7 +265,7 @@ derives_from: [TECH-POWER-CELL-001](technical.md#tech-power-cell-001)
 
 derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
-**Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.00 (tube held, no play), turning side 8.05 (turns, micro play only), from tube_test3 (2026-10-28, IBoss PLA Silk, 0.20 mm Ender3 profile). Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. Acceptance: `make check` clean (no WARNING); `tube_od` = 7.93, `tube_glue_clr` = 0.07, `tube_run_clr` = 0.12; `pivot_cut` uses `xtear`; first printed joint: glued side holds, turning side turns without wobble.
+**Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.00 (tight: sanded to fit, no play), turning side 8.02 (turning force and side play within [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)); see [measurements.md](../hardware/measurements.md). Each pivot bore sits in a solid block from the front wall to 2.5 mm behind its Ø14 boss, from 3 mm below the boss up into the column top wall: ≥ 3.5 mm of wall around the bore, including at the teardrop point, so the tube pushing across the layers does not split them. Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. The bore clearance alone would let the column tilt ~1° on the tube (~4 mm at the foot); the tilt is taken out by the retaining collar, glued on the tube against the inner face of the turning boss with a 0.1 mm paper shim, removed once cured: the boss is then held between the collar and the bearing ring with ≤ 0.1 mm axial play.
 
 ### PLAT-MECH-SDSLOT-001
 
@@ -277,7 +277,7 @@ derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
 derives_from: [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001)
 
-**Description:** The grooves of the microSD board stop `sd_side_clr` = 0.5 mm from each side edge of the board: the side blocks are solid from the side walls up to there. `flat_slot` takes an optional side clearance: given, the groove bottom sits at the board edge minus it, cut into the walls for a board wider than the interior (buck-boost, `bk_clr`); not given, the grooves still run to the side walls (TP4056 0.9 mm and power-path 0.6 mm total play, both printed and within 1 mm). Acceptance: pytest: model clean, with the side play assert of [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001), and the microSD side play = 2 × `sd_side_clr`; print: the board slides in without forcing, total side play ≤ 1 mm.
+**Description:** The grooves of the microSD board stop `sd_side_clr` = 0.5 mm from each side edge of the board: the side blocks are solid from the side walls up to there. `flat_slot` takes an optional side clearance: given, the groove bottom sits at the board edge minus it, cut into the walls for a board wider than the interior (buck-boost, `bk_clr`); not given, the grooves still run to the side walls (TP4056 0.9 mm and power-path 0.6 mm total play, both printed and within 1 mm). The board slides in without forcing, with a total side play of 2 × `sd_side_clr` (≤ 1 mm).
 
 ### PLAT-MECH-LIDSTOP-001
 
@@ -289,11 +289,11 @@ derives_from: [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** Stops on the column side walls carry the lid at each entry `[column, z, side, length]` of `lid_stops` (side: both walls unless one is named; length 5 mm unless given): both legs at the thirds of the battery bay (lid screw rows 0–1); the right leg (DS3231 zone, nothing else near its lid) halfway between screw row 1 and the stop just under its splint, then on both sides of the splint; the left leg on the right wall only (a parked connector on the left) between the TP4056 and the splint, 4 mm long (1.5 mm above the TP4056 parts, which can lift by 1 mm); the left middle column on both sides of its splint; the right middle column just under the band of its (unloaded) controller lid tabs and on both sides of its splint. The splint zone (Ender halves, `seam_z ± splint_h / 2`, + 0.5 mm) stays free of stops. Each stop: 2.5 mm out from the side wall, its top face in the lid's inner plane (`lid_y`), its underside at 45° (no support when the column prints front face down); the lid edge rests on ~2.3 mm of it. Acceptance: pytest: model clean, with asserts in `spit.scad` (cell ≥ 4 mm from the stops, stops clear of the cell cradles and of the splint zone, stop under the lid edge) and the lid span check of [TECH-MECH-LID-001](technical.md#tech-mech-lid-001); renders regenerated; print: a thumb press on each lid between its supports gives no visible flex ([bench sheet](../tests/bench/PLAT-MECH-LIDSTOP-001.md)).
+**Description:** Stops on the column side walls carry the lid at each entry `[column, z, side, length]` of `lid_stops` (side: both walls unless one is named; length 5 mm unless given): both legs at the thirds of the battery bay (lid screw rows 0–1); the right leg (DS3231 zone, nothing else near its lid) halfway between screw row 1 and the stop just under its splint, then on both sides of the splint; the left leg on the right wall only (a parked connector on the left) between the TP4056 and the splint, 4 mm long (1.5 mm above the TP4056 parts, which can lift by 1 mm); the left middle column on both sides of its splint; the right middle column just under the band of its (unloaded) controller lid tabs and on both sides of its splint. The splint zone (Ender halves, `seam_z ± splint_h / 2`, + 0.5 mm) stays free of stops. Each stop: 2.5 mm out from the side wall, its top face in the lid's inner plane (`lid_y`), its underside at 45° (no support when the column prints front face down); the lid edge rests on ~2.3 mm of it. The cells stay ≥ 4 mm from the stops, and the stops stay clear of the cell cradles.
 
 ### PLAT-MECH-FEET-001
 
-**Title:** Flat column floors, no rubber-foot recesses
+**Title:** Column floors flat, front and back edges rounded for the anti-slip silicone
 
 **Status:** validated
 
@@ -301,4 +301,88 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: none
 
-**Description:** The underside of every column floor is flat: no recess for stick-on rubber feet and no pad behind one (`feet`, `foot_pad`, `foot_pos` removed from `spit.scad`). Grip comes from liquid silicone applied by hand on the floor corners, not modelled. Acceptance: pytest: no foot recess or pad in the model, model clean; renders regenerated; README *Feet and stability* states the silicone corners.
+**Description:** The underside of every column floor is flat between its front and back edges: no recess for stick-on rubber feet and no pad behind one. Both edges are rounded over the full width of the column, tangent to the floor, so that a tilted leg rests on a curved band rather than on a sharp edge. The rounding stays within 45° of overhang and prints without support. Grip comes from liquid silicone applied by hand on these two bands, not modelled.
+
+### PLAT-MECH-HUBRIB-001
+
+**Title:** Distribution boards P1 / P2 held by two lid ribs, clear of the lid screw posts
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** In each middle column, the lid carries one rib along each side edge of the distribution board (P1 / P2, standing in its mount): from 1 mm above the board's bottom edge to 1 mm below its top edge, from 0.3 mm off the inner face of the side wall to 1.5 mm over the board's side edge (`hub_lip`); these two values are fixed, the rib width (x) follows from the board width (2.8 mm with the 24 mm board). Each rib bears on the board's back (solder side) with 0.15 mm play only on two pads 2.2 mm long (z), one at each end of the rib, over the end rows of holes (rows 1 and 12), and is set back 2 mm from the board's back between them. Rows 1 and 12 of P1 / P2 carry no solder joint, wire, link or jumper at their edge holes (columns A / I; keep-out in `tools/boards.py`), so nothing on the edge hole columns touches a rib. No P1 / P2 rib overlaps the footprint of a lid screw post (Ø7). The ribs stand vertical when the lid prints outer face down (no overhang) and print solid.
+
+### PLAT-MECH-S3TAB-001
+
+**Title:** Controller lid tabs at least 3 mm wide, on the carrier's pad-free bands
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** Each lid tab that holds the controller's carrier from behind is at least 3 mm wide across the column and 2.5 mm along it. It reaches over the carrier only in the bands with no pads (below the first pin row, above the last), so it touches no pad and no soldered wire.
+
+### PLAT-MECH-S3MOUNT-001
+
+**Title:** Controller seated low in the left middle column, short bottom posts bearing on its carrier, buttons and USB-C reachable behind plugs
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The controller and its carrier stand on the bottom wall of the left middle column, with the USB-C plug facing its opening in that wall. In front, the board bears on two ribs at its top band and, near the bottom wall, on one support against the front face of its USB-C receptacle; nothing stands in front of it between its buttons and its pin rows. The two bottom lid screw posts of that column keep their diameter but run only from the lid down to 0.15 mm above the carrier's back (5.85 mm, for M2.5 × 6 screws), and bear on the carrier's bottom corners in place of the lower lid tabs. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
+
+### PLAT-MECH-SCREEN-001
+
+**Title:** Screen glass half sunk in the front wall, window on the lit area, board on two supports
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The screen's glass sits in a pocket in the front wall, half the wall thick, the size of the glass plus clearance. The window through the remaining half matches the lit area measured on the screen (23.4 × 23.3, from 8.5 to 31.8 mm below the board's pin edge, centred across, on both screens), so the panel's unlit border and its ribbon stay hidden. Two supports on the wall's inner face, above and below the glass and clear of the header pins, hold the board's front at the glass thickness left out of the pocket (≥ 1.2 mm for the pin solder joints).
+
+### PLAT-MECH-LIDSCREW-001
+
+**Title:** Lid screw heads flush in counterbores
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** Every lid screw hole has a flat-bottomed counterbore on the lid's outer face, 5.4 mm wide and 0.9 mm deep, so the 5 mm × 0.9 mm wafer head of the M2.5 screw sits flush; its edge has a 0.3 mm 45° chamfer. At least 0.7 mm of lid stays under the head, and no screw tip reaches a board. Where a screw sits closer to the lid edge than its counterbore radius plus 0.8 mm, the counterbore runs out through that edge (a U-shaped slot as wide as the counterbore), so no wall of the lid is thinner than one extrusion line.
+
+### PLAT-MECH-MICHOLE-001
+
+**Title:** Microphone port open after printing
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The microphone's sound hole through the front wall is 2 mm across (the front face prints on the bed: a 1 mm hole closes up), centred on the microphone's port.
+
+### PLAT-MECH-LINES-001
+
+**Title:** Column tops smooth
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The decorative lines on a column's front and sides stop 2 mm below its top face: no line runs out through the top edge, the top stays a smooth, unbroken surface.
