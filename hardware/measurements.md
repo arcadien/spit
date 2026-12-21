@@ -55,6 +55,7 @@ Waveshare ESP32-S3-DEV-KIT-N32R16V, marking checked on the module, measured 2026
 | USB-C | height above the PCB; overhang past the board edge | **3.2**; **0** | flush with the edge |
 | BOOT / RESET | centre to centre; centres from the USB edge | **14.88**; **2.60** | |
 | BOOT / RESET | cap height above the PCB | **2.1** | 1.1 below the top of the USB-C |
+| Board on P3 | dry fit in the printed left middle column (2026-12-21, CR-10, supports under the crossbar) | — | user report, not measured: the board goes in, upside down (components towards the front, as drawn), on the P3 support with its headers; the user expects the lid to hold the whole. Not checked yet: lid closed, USB-C / BOOT / RESET through the floor, ribs on P1 |
 
 ## Power leg modules
 
