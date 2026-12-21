@@ -103,7 +103,7 @@ priority of the design: everything derives from `D` (depth).
 
 ## Printing
 
-### Parts (all front face / outer face on the bed, no supports)
+### Parts (all front face / outer face on the bed; supports only under the crossbar of each middle column, painted in the CR-10 project)
 
 | Part | STL | Qty | Length | Notes |
 |---|---|---|---|---|
