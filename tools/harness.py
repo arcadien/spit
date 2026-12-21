@@ -4,7 +4,8 @@ usage: python3 -I tools/harness.py [--no-pdf]   (writes hardware/spit_harness.ht
 
 The board wires come from tools/boards.py (hole, net, colour, connector contacts); the wires that touch no board
 (power block leads, module pigtails, cells, charge port, switch, speaker, contact-to-contact jumpers) are listed
-below. Every wire gets a number W1… in build order and its two ends are typed with the code of the board drawings:
+below. Every wire has a frozen number w1… (tools/harness_wire_numbers.json: a number stays with its wire, a removed
+wire's number is never reused, a new wire takes the next free one) and its two ends are typed with the code of the board drawings:
 soldered (grey dot), Dupont (blue D) or JST-XH (orange XH), female F / male M. Each build step gets a diagram (SPIT
 columns from left to right, tubes between them), its wire table and its bench test.
 """
@@ -22,6 +23,8 @@ import tempfile  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEO_CACHE = os.path.join(ROOT, 'tools', 'harness_geometry.json')
+WIRE_NOS = os.path.join(ROOT, 'tools', 'harness_wire_numbers.json')   # frozen wire numbers (TECH-HARNESS-NUMBERS-001)
+WIRE_NO = json.load(open(WIRE_NOS, encoding='utf-8')) if os.path.exists(WIRE_NOS) else {}
 HTML = os.path.join(ROOT, 'hardware', 'spit_harness.html')
 PDF = os.path.join(ROOT, 'hardware', 'spit_harness.pdf')
 PIGTAIL = 6      # module pigtails (INMP441, AM312, microSD reader), cm
@@ -270,10 +273,32 @@ def collect():
         lo, hi = sorted((w['A']['col'], w['B']['col']))
         w['tubes'] = [TUBE[c] for c in range(lo, hi)]
     wires.sort(key=lambda w: (w['step'], w['start'], w['A']['col'], w['A']['block'], w['B']['block']))
+    number(wires)
     geo = geometry()
-    for n, w in enumerate(wires, 1):
-        w['n'] = n
+    for w in wires:
         w['len'], w['cut'] = length(w, geo)
+    return wires
+
+
+def wire_key(w):
+    """a wire's identity in the number table: its two ends"""
+    return f"{w['A']['block']}.{w['A']['port']} | {w['B']['block']}.{w['B']['port']}"
+
+
+def number(wires):
+    """give each wire its frozen number; refuse a wire without one, and a number given twice"""
+    if len(set(WIRE_NO.values())) != len(WIRE_NO):
+        raise ValueError(f'{os.path.basename(WIRE_NOS)}: a number is given to two wires')
+    keys = [wire_key(w) for w in wires]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f'two wires with the same ends: {sorted(k for k in keys if keys.count(k) > 1)}')
+    missing = [k for k in keys if k not in WIRE_NO]
+    if missing:
+        nxt = max(WIRE_NO.values(), default=0) + 1
+        raise ValueError(f'no number for {missing} in {os.path.basename(WIRE_NOS)}: add it as {nxt} (the next free '
+                         f'number; a removed wire keeps its entry, so its number is never reused)')
+    for w, k in zip(wires, keys):
+        w['n'] = WIRE_NO[k]
     return wires
 
 
@@ -399,7 +424,7 @@ def diagram(step, done, started):
             out.append(f'<text x="{x0 + 70}" y="{py + 4}" class="pt m">{esc(w["net"])}</text>')
             if stub:
                 out.append(f'<text x="{x0 + 128}" y="{py + 4}" class="ps">→ st. {w["step"]}</text>')
-            out.append(f'<text x="{x + BW - 30 if right else x + 30}" y="{py + 4}" class="pw" text-anchor="{"end" if right else "start"}">W{w["n"]}</text>')
+            out.append(f'<text x="{x + BW - 30 if right else x + 30}" y="{py + 4}" class="pw" text-anchor="{"end" if right else "start"}">w{w["n"]}</text>')
         lane_y[lane] = y + h + 22
     H = max(lane_y.values()) + 10
     W = LX[lanes[-1]] + BW
@@ -450,7 +475,7 @@ def table(ws, show_step=False):
         tubes = ' + '.join(w['tubes']) or '—'
         extra = f'<br><small>{esc(w["note"])}</small>' if w['note'] else ''
         st = f'<td class="n">{w["start"]}{"→" + str(w["step"]) if w["start"] != w["step"] else ""}</td>' if show_step else ''
-        rows.append(f'<tr><td class="n">W{w["n"]}</td>{st}<td>{wire_swatch(w)} {NAME[w["colr"]]} {w["awg"]} AWG{rg}</td>'
+        rows.append(f'<tr><td class="n">w{w["n"]}</td>{st}<td>{wire_swatch(w)} {NAME[w["colr"]]} {w["awg"]} AWG{rg}</td>'
                     f'<td class="m">{esc(w["net"])}</td><td>{sym_html(w["A"])} {end_text(w["A"])}</td>'
                     f'<td>{sym_html(w["B"])} {end_text(w["B"])}{extra}</td><td>{tubes}</td><td class="n">{w["len"]}<small> → {w["cut"]}</small></td></tr>')
     st = '<th>step</th>' if show_step else ''

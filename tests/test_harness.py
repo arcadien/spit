@@ -29,7 +29,6 @@ GUIDE = os.path.join(ROOT, 'hardware', 'spit_harness.html')
 
 
 @pytest.mark.req('TECH-HARNESS-NUMBERS-001')
-@pytest.mark.xfail(strict=True, reason='TECH-HARNESS-NUMBERS-001 not implemented')
 def test_tech_harness_numbers_001_numbers_are_unique_and_do_not_move():
     # Given the harness wire list
     wires = harness.collect()
@@ -47,7 +46,6 @@ def test_tech_harness_numbers_001_numbers_are_unique_and_do_not_move():
 
 
 @pytest.mark.req('TECH-HARNESS-NUMBERS-001')
-@pytest.mark.xfail(strict=True, reason='TECH-HARNESS-NUMBERS-001 not implemented')
 def test_tech_harness_numbers_001_guide_writes_w12():
     # Given the generated wiring guide
     html = open(GUIDE, encoding='utf-8').read()
