@@ -132,19 +132,15 @@ LEDs.
 
 ## Next step
 
-**Next session (asked by the user, 2026-12-20):**
-1. Right middle column, before it is printed: supports painted under the speaker crossbar, as the user did under the
-   crossbar of the left middle column (cbb12a0). They are painted by hand in `mechanical/3mf/spit_cr10.3mf`, plate
-   "mid right".
-2. README, *Parts*: "no supports" no longer holds for these two columns.
-3. Left middle column and one middle lid, on the CR-10 since 2026-12-20 17:35 (`spit_cr10_PLA_8h17m.gcode`, walls
-   checked against the model): remove the supports without prying on the crossbar, then dry fit of P3 and the controller
-   (first line of the checklist of PR #37) and of the black lower plug; P1 held by the new lid ribs.
+Done 2026-12-21: supports painted by the user under the speaker crossbar of the right middle column (plate "mid
+right" of `mechanical/3mf/spit_cr10.3mf`); README *Parts* says where the supports go; left middle column and one
+middle lid printed (good print, user report), the controller goes in upside down on P3 with its headers.
 
-Dry fit of the bare P4, P1 and P2: done. TP4056 alone, then charging in open air with a 2.5 V cell: not started.
-
-1. Reprint the left middle column and the middle lids (CR-10), dry fit of the board on P3.
-2. Bench: the items of *Power / sleep* above.
+1. Left middle column: close the lid on the board (the user expects it to hold the whole), USB-C / BOOT / RESET through
+   the floor, black lower plug, P1 held by the new lid ribs (first line of the checklist of PR #37).
+2. Right middle column with the speaker cradle and the second middle lid (CR-10).
+3. TP4056 alone, then charging in open air with the 2.5 V cell: not started.
+4. Bench: the items of *Power / sleep* above.
 3. Run **one** check or push at a time: two in parallel exhausted the virtual memory (KiCad error 1455).
 
 Printer: the columns come from the CR-10, in one piece (user, 2026-12-20). In the Ender version, the left middle splint has its
