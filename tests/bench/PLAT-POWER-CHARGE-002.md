@@ -6,8 +6,8 @@ Requirement: [PLAT-POWER-CHARGE-002](../../requirements/platform.md#plat-power-c
 ## Equipment
 - The TP4056 module, unpowered.
 - A multimeter (V, Ω, and mA / 10 A ranges).
-- One cell, rested at **3.5–3.7 V** (discharge it first if it is fuller: see [PERF-POWER-CHARGE-001](PERF-POWER-CHARGE-001.md), *Setup*). From there it stays in constant current (1 A) for more than 30 min, so the whole 15 min reading is at full current.
-- A 5 V ≥ 2 A USB charger and a micro-USB cable.
+- One cell, rested at **3.5–3.7 V** (discharge it first if it is fuller: see [PERF-POWER-CHARGE-001](PERF-POWER-CHARGE-001.md), *Setup*). From there it stays in constant current (1 A) for more than 30 min, so the whole 15 min reading is at full current. An emptier Li-ion cell (2.5 V at least) will do: below ~2.9 V the TP4056 only trickles, about a tenth of the current, so start the clock when the current passes 0.9 A.
+- A 5 V ≥ 2 A USB charger and a micro-USB cable; the J1 breakout on two temporary wires to the module's IN+ / IN− pads (the module's own micro-USB is desoldered).
 - A thermometer: IR, thermocouple, or a 100 kΩ NTC thermistor (the 3D printer kind) read on the multimeter's Ω range (table in [PERF-POWER-THERMAL-001](PERF-POWER-THERMAL-001.md)).
 
 ## Setup
@@ -18,7 +18,7 @@ Requirement: [PLAT-POWER-CHARGE-002](../../requirements/platform.md#plat-power-c
 
 ## Steps
 1. Note R_PROG and the chip temperature before plugging (room temperature).
-2. USB into the module; after 1 min, read the charge current.
+2. Charger on J1; after 1 min, read the charge current.
 3. Module in open air: read the chip temperature every 5 min up to **15 min**. Unplug at once if it reaches 80 °C (NTC ≤ 12.5 kΩ).
 
 ## Pass criteria

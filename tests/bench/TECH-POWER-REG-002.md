@@ -4,7 +4,7 @@
 Requirement: [TECH-POWER-REG-002](../../requirements/technical.md#tech-power-reg-002). Manual test, run at bring-up step **3.7** ([bring-up.md](bring-up.md)); add a line to *Results* every time it is run.
 
 ## Equipment
-- The power block, the S3 Mini on the 3V3, cells or the bench supply at 3.7 V.
+- The power block, the controller on the 3V3, cells or the bench supply at 3.7 V.
 - A multimeter (V range, and mA / 10 A ranges for currents).
 - A PC (host) and a USB-C cable.
 
@@ -13,8 +13,8 @@ Requirement: [TECH-POWER-REG-002](../../requirements/technical.md#tech-power-reg
 
 ## Steps
 1. Controller idle: note the TPS63020 input current.
-2. Plug the S3 Mini's USB-C into the PC (switched on); after 10 s, note the input current again.
-3. Read the 3V3 at the S3's 3V pin.
+2. Plug the controller's USB-C into the PC (switched on); after 10 s, note the input current again.
+3. Read the 3V3 at the controller's 3V3 pin.
 
 ## Pass criteria
 - Step 2: input current ≥ 0 (never negative).

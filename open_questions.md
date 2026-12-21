@@ -10,7 +10,6 @@ A branch's own questions live in its `status.md`; a branch blocked by an item he
 |---|---|---|---|
 | E-M8 | **TP4056 temperature** (PLA legs): leg wall after 15 and 30 min of charge | run at 1 A (factory R_PROG 1.2 kΩ); > 45 °C → the legs in PETG to keep 1 A (softens ~75 °C: the 45 °C limit of PERF-POWER-THERMAL-001 to amend), or R_PROG 2.4 kΩ (0.5 A), then 3.6 kΩ (330 mA); still too hot: a switching charger (TP5100 1 A + separate DW01; IP2312 does not fit flat, 34.4 × 15). Copper RPi heatsink ≤ ~3 mm + 0.5–1 mm thermal pad between chip and heatsink, never between board and PLA. R_PROG row of `hardware/measurements.md` | PLAT-POWER-CHARGE-002 |
 | RF1 | **Rename `usbb` → `usb_charging_socket`** in `mechanical/scad/spit.scad` (J1 in the schematic) | separate `refactor` commit: the `usbb*` parameters, the `usbb_z0` / `usbb_y0` geometry keys of `tools/harness.py`, `hardware/measurements.md` | — |
-| D-M9 | Actual position of the S3's first pin row (8.8 mm from the USB edge per the LOLIN drawing) | carrier cut margins (`my0` in `tools/boards.py`) | — |
 
 ## Measurements
 
@@ -23,7 +22,6 @@ order in `tests/bench/bring-up.md`, currents in `hardware/power_budget.md`).
 | `pir_pcb_dn` | AM312 board mid-plane offset from the detector axis | — |
 | SC1 | Screen active area checked lit (`active_dz`, `active_dx`) | — |
 | ST1 | Solder tails on the wall side (ADXL345, MAX98357A, micro-USB), ≤ 1 mm | — |
-| E-M1 | SD pull-up of the amplifier (R18) | measured on branch `mech-audio` (36 mV, pass): closes with it |
 | E-M2 | Screens' BLK current and pull-up | — |
 | E-M3 | D1 leakage when warm (the ≤ 60 µA switch-off drain depends on it) | PERF-POWER-OFF-001 |
 | E-M4 | AM312 high level | — |
@@ -33,4 +31,4 @@ order in `tests/bench/bring-up.md`, currents in `hardware/power_budget.md`).
 | E-M10 | ADC calibration of the battery reading (divider ratio and offset), bring-up step 3.7 | CONF-POWER-ADCCAL-001, PERF-POWER-MONITOR-001 |
 | E-M11 | Side play at the column foot (~230 mm below the pivot) on the first joint with the collar glued against the boss: tightens the provisional ≤ 2 mm bound of FUNC-MECH-JOINT-001 (the current leg can be measured) | FUNC-MECH-JOINT-001, PLAT-MECH-PIVOT-001 |
 | CELL1 | Model and rated capacity of the two 18650 cells (wrapper marking) → `hardware/bom.md`; the charge and runtime limits assume ~2 × 2500 mAh | PERF-POWER-CHARGE-001, PERF-POWER-RUNTIME-001, PLAT-POWER-CHARGE-002 |
-| AU1 | Firmware volume cap: VSYS ≥ 3.0 V at the amplifier with the pack at 3.30 V | PERF-AUDIO-PEAK-001, branch `mech-audio` |
+| AU1 | Firmware volume cap: VSYS ≥ 3.0 V at the amplifier with the pack at 3.30 V | PERF-AUDIO-PEAK-001, branch `mech-pivot-bore` |

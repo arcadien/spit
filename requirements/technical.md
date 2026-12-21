@@ -61,7 +61,7 @@
 
 **Dependencies:** [FUNC-POWER-CHARGE-001](functional.md#func-power-charge-001)
 
-**Description:** Hot-plugging the external supply through the ~16 cm of wire from the charge port must not overshoot the charger's input nor, through D1, the system rail (the amplifier is rated 6 V absolute maximum). Over 10 hot-plugs of a 5 V ≥ 2 A supply into the charge port, the peak stays ≤ 7.0 V at the charger input and ≤ 6.0 V at the amplifier VIN.
+**Description:** Hot-plugging the external supply through the ~33 cm of wire from the charge port must not overshoot the charger's input nor, through D1, the system rail (the amplifier is rated 6 V absolute maximum). Over 10 hot-plugs of a 5 V ≥ 2 A supply into the charge port, the peak stays ≤ 7.0 V at the charger input and ≤ 6.0 V at the amplifier VIN.
 
 ### TECH-POWER-VBUS-001
 
@@ -173,6 +173,16 @@
 
 **Description:** The pre-commit hook runs only checks lasting seconds: model evaluation without export (every model WARNING), board / wiring / harness documents, ERC when the schematic changed. The pre-push hook runs the slow checks: STL export with bed fit (Ender 3 halves, CR-10 one-piece) and renders; it also refreshes the meshes of the Orca projects (`mechanical/3mf/spit.3mf`, `spit_cr10.3mf`) from the STLs when they changed, keeping plates, positions and settings; it refuses the push when a check fails or rewrites a tracked file. A CI job on every push and pull request to main runs the model, STL, ERC and docs checks with the pinned OpenSCAD, and main's branch protection requires it. `make hook` installs the pre-commit, commit-msg and pre-push hooks; when the RBD plugin is installed, the commit-msg hook also runs its plan file gate, which refuses a commit touching a plan file (`.rbd/plan-files.yml`) without an accepted prefix. The pre-commit takes ≤ 30 s when `spit.scad` changed. A model WARNING blocks the commit; a part off its bed blocks the push and fails CI; a push whose STLs differ from the meshes of an Orca project is refused, with the project rewritten to match, while up-to-date meshes leave the projects byte-identical; a pull request with a failing CI job cannot be merged.
 
+### TECH-AUDIO-SHUTDOWN-001
+
+**Title:** The amplifier is shut down whenever no sound plays and in deep sleep
+
+**Status:** validated
+
+**Dependencies:** [TECH-POWER-BACKFEED-001](technical.md#tech-power-backfeed-001)
+
+**Description:** The audio amplifier has a hardware shutdown input driven by the controller. The firmware keeps it shut down from reset, in deep sleep and whenever no sound has played for 2 s; it is enabled only to play. The enable line runs from the controller to the amplifier through a series resistor and is pulled down, so the amplifier stays off before the firmware drives it. With the line low, the amplifier draws ≤ 10 µA (~4 µA of it is the breakout's 1 MΩ SD pull-up flowing into R18) ([power_budget.md](../hardware/power_budget.md), amplifier row).
+
 ### TECH-HARNESS-BOARDS-001
 
 **Title:** Hand-wired boards laid out for the fewest assembly operations
@@ -182,6 +192,16 @@
 **Dependencies:** none
 
 **Description:** Each hand-wired board described in `tools/boards.py` (P1, P2, the S3 carrier P3, the power-path board P4) is laid out to minimise its assembly effort, counted by `tools/boards.py` as a score: 1 per solder bridge between two neighbouring holes, 1 per strip cut, 2 per insulated jumper, 2 per bare bus or bare link. The board may be enlarged up to the room the model leaves for it (`hub_b`, `pp_b` within their columns; the carrier stays the size of the S3); the parts, nets, harness wires and their colours do not change, and every existing check of `tools/boards.py` keeps passing (net connectivity, no shared hole, power-net isolation on the pad boards, schematic cross-check, keep-out holes). Each layout is a local minimum: no single move of one part or one wire end to a free hole, on a board of the same size, lowers its score; and the score of each board is no higher than its score when this requirement was validated (commit 757b539): P1 2, P2 4, P3 28, P4 20.
+
+### TECH-STORAGE-MEMORY-001
+
+**Title:** Controller with 32 MB of program memory and 16 MB of working memory, on a removable board
+
+**Status:** validated
+
+**Dependencies:** none
+
+**Description:** The controller has 32 MB of program memory and 16 MB of working memory, on a board that can be unplugged and replaced without soldering. No signal uses a pin reserved for that memory. A pin that works at 1.8 V never receives 3.3 V: a line on such a pin is only pulled to ground from outside.
 
 ### TECH-MECH-MOUNT-001
 

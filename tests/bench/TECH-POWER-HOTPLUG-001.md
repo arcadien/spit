@@ -4,7 +4,7 @@
 Requirement: [TECH-POWER-HOTPLUG-001](../../requirements/technical.md#tech-power-hotplug-001). Manual test, run at bring-up step **3.9 (whole robot)** ([bring-up.md](bring-up.md)); add a line to *Results* every time it is run.
 
 ## Equipment
-- The assembled robot: D3 and C9 on the TP4056 IN pads, the charge port J1 with its real ~16 cm of wire, D1, VSYS and the amplifier (with C7) wired.
+- The assembled robot: D3 and C9 on the TP4056 IN pads, the charge port J1 with its real ~33 cm of wire, D1, VSYS and the amplifier (with C7) wired.
 - An oscilloscope, two channels (10× probes, short ground springs); with one channel, run the 10 plugs twice, once per probe point.
 - A 5 V ≥ 2 A USB charger and a micro-USB cable.
 

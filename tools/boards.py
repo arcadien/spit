@@ -1,4 +1,4 @@
-"""Build drawings of the hand-wired boards: the S3's carrier, P1, P2 and the power-path board.
+"""Build drawings of the hand-wired boards: the controller's support board, P1, P2 and the power-path board.
 
 usage: python3 -I tools/boards.py        (writes renders/spit_board_*.svg)
 
@@ -42,7 +42,7 @@ POWER = {'VUSB', 'VPATH', 'VSYS', 'OUT+', 'B+'}
 GPIO = {'USB_DET', 'VBAT/2', 'SD_EN'}
 # Connectors X1–X16 (harness side), pins from pin 1: (name, net); net 'key' = module pin pulled and cavity plugged,
 # None = contact left empty (pin tied on the module), '|' = gap between two housings. A wire's 7th field lists the
-# contacts it is crimped into ('X1.CS'); its net must be the contact's. X6 (speaker), X12 / X16 (cells) meet no board.
+# contacts it is crimped into ('X1.CS'); its net must be the contact's. X12 / X16 (cells) meet no board.
 CONNS = {
     'X1': ('screen 1 · Dupont 1 × 8 on a right-angle header', [('GND', 'GND'), ('VCC', '3V3'), ('SCL', 'SCK1'), ('SDA', 'MOSI'), ('RES', 'RST'), ('DC', 'DC'), ('CS', 'CS1'), ('BLK', 'BL_EN')]),
     'X2': ('ADXL345 · Dupont 1 × 8, 5 wires', [('GND', 'GND'), ('VCC', '3V3'), ('CS', None), ('INT1', 'INT1'), ('INT2', 'key'), ('SDO', None), ('SDA', 'SDA'), ('SCL', 'SCL')]),
@@ -56,7 +56,6 @@ CONNS = {
     'X13': ('power block outputs · inline JST-XH 4', [('VSYS', 'VSYS'), ('GND amp', 'GND'), ('3V3', '3V3'), ('GND log', 'GND')]),
     'X14': ('measurements · inline JST-XH 4', [('VBAT/2', 'VBAT/2'), ('USB_DET', 'USB_DET'), ('SD_EN', 'SD_EN'), ('VSENSE_B', 'VSENSE_B')]),
     'X15': ('microSD · pigtail + inline Dupont 1 × 6', [('CLK', 'SD_CLK'), ('CMD', 'SD_CMD'), ('D0', 'SD_D0'), ('3V3', 'SD_3V3'), ('GND', 'GND'), ('—', 'key')]),
-    'X6': ('speaker · Dupont 1 × 2 on a header', [('+', 'SPK+'), ('−', 'SPK−')]),
     'X12': ('left cell · inline JST-XH 2', [('B+', 'B+'), ('B−', 'B−')]),
     'X16': ('right cell · inline JST-XH 2', [('B+', 'B+'), ('B−', 'B−')]),
 }
@@ -64,10 +63,10 @@ XH = {'X10', 'X12', 'X13', 'X14', 'X16'}
 SPI_NAME = {x: {'SCL': 'SCK', 'SDA': 'MOSI'} for x in ('X1', 'X4')}  # screens: SPI role of the pins printed SCL / SDA
 BNAME = {'s3': 'P3', 'p1': 'P1', 'p2': 'P2', 'power': 'P4'}   # P = hand-wired board, X = connector, else a module
 # board-to-board wires: soldered at both ends, listed on both drawings, one wire
-PAIRS = [('s3', 'A4', 'p1', 'B9'), ('s3', 'J5', 'p1', 'B10'), ('s3', 'A7', 'p1', 'A7'), ('s3', 'C10', 'p1', 'A5'),
-         ('s3', 'B7', 'p1', 'A8'), ('s3', 'B6', 'p1', 'A6'), ('s3', 'A9', 'p2', 'A11'), ('s3', 'B10', 'p2', 'A2'),
+PAIRS = [('s3', 'A22', 'p1', 'B9'), ('s3', 'J3', 'p1', 'B10'), ('s3', 'A5', 'p1', 'A7'), ('s3', 'C7', 'p1', 'A5'),
+         ('s3', 'A17', 'p1', 'A8'), ('s3', 'A12', 'p1', 'A6'), ('s3', 'A20', 'p2', 'A11'), ('s3', 'A11', 'p2', 'A2'),
          ('p1', 'C11', 'p2', 'A10'), ('p1', 'F9', 'p2', 'A9')]
-CCOL = {'X1': 1, 'X2': 1, 'X3': 1, 'X4': 2, 'X5': 2, 'X6': 2, 'X7': 2, 'X8': 3, 'X9': 3, 'X10': 0, 'X12': 0, 'X13': 0,
+CCOL = {'X1': 1, 'X2': 1, 'X3': 1, 'X4': 2, 'X5': 2, 'X7': 2, 'X8': 3, 'X9': 3, 'X10': 0, 'X12': 0, 'X13': 0,
         'X14': 0, 'X15': 0, 'X16': 0}  # SPIT column of each connector (0 = left leg … 3 = right leg)
 
 
@@ -107,85 +106,87 @@ def hn(c, r):
 # Wires: (hole, net, colour, gauge, rings, destination[, connector contacts]).
 # ----------------------------------------------------------------------------------------------------------------
 
-S3_PINS = {  # LOLIN S3 Mini, seen from its component side, USB-C at the bottom (rows 4-11 of the carrier)
-    0: ['3V', 'IO10', 'IO11', 'IO13', 'IO12', 'IO4', 'IO2', 'EN'],
-    1: ['IO14', 'IO9', 'IO8', 'IO7', 'IO6', 'IO5', 'IO3', 'IO1'],
-    8: ['IO15', 'G', 'IO17', 'IO21', 'IO34', 'IO38', 'IO37', 'IO33'],
-    9: ['V', 'G', 'IO16', 'IO18', 'IO35', 'IO36', 'IO44', 'IO43']}
-S3_NET = {'3V': '3V3', 'G': 'GND', 'IO10': 'CS1', 'IO11': 'MOSI_S3', 'IO13': 'DC', 'IO12': 'SCK_S3', 'IO4': 'AMP_SD_S3',
+# Waveshare ESP32-S3-DEV-KIT-N32R16V, seen from its component side, USB-C at the bottom: from the USB end to the antenna
+# (schematic of the board, checked against its silkscreen 2026-12-20). Rows 2-23 of the support board.
+S3_PINS = {
+    0: ['G', '5V', 'IO14', 'IO13', 'IO12', 'IO11', 'IO10', 'IO9', 'IO46', 'IO3', 'IO8', 'IO18', 'IO17', 'IO16', 'IO15',
+        'IO7', 'IO6', 'IO5', 'IO4', 'EN', '3V', '3V'],
+    9: ['G', 'G', 'IO19', 'IO20', 'IO21', 'IO47', 'IO48', 'IO45', 'IO0', 'IO35', 'IO36', 'IO37', 'IO38', 'IO39', 'IO40',
+        'IO41', 'IO42', 'IO2', 'IO1', 'IO44', 'IO43', 'G']}
+S3_NET = {'IO10': 'CS1', 'IO11': 'MOSI_S3', 'IO13': 'DC', 'IO12': 'SCK_S3', 'IO4': 'AMP_SD_S3',
           'IO2': 'INT1', 'IO14': 'MIC_BCLK', 'IO9': 'CS2', 'IO8': 'RST', 'IO7': 'BL_EN', 'IO6': 'SCL', 'IO5': 'SDA',
-          'IO3': 'PIR', 'IO1': 'VBAT/2', 'IO15': 'MIC_SD', 'IO17': 'LRC_S3', 'IO21': 'USB_DET', 'IO34': 'SD_CMD',
-          'IO38': 'MIC_WS', 'IO37': 'VSENSE', 'IO33': 'SD_CLK_S3', 'IO16': 'DIN', 'IO18': 'BCLK_S3', 'IO35': 'SD_D0', 'IO36': 'SD_EN'}
+          'IO3': 'PIR', 'IO1': 'VBAT/2', 'IO15': 'MIC_SD', 'IO17': 'LRC_S3', 'IO21': 'USB_DET', 'IO40': 'SD_CMD',
+          'IO38': 'MIC_WS', 'IO47': 'VSENSE', 'IO39': 'SD_CLK_S3', 'IO16': 'DIN', 'IO18': 'BCLK_S3', 'IO41': 'SD_D0', 'IO42': 'SD_EN'}
+S3_POWER = {'A22': '3V3', 'J3': 'GND'}  # the power pins in use; the others are joined to them on the controller board
 s3_hdr = {}
 for c, names in S3_PINS.items():
     for k, n in enumerate(names):
-        s3_hdr[n + ('' if n != 'G' else str(c))] = (hn(c, 3 + k), S3_NET.get(n))
+        hole = hn(c, 1 + k)
+        s3_hdr[n if n.startswith('IO') else f'{n}_{hole}'] = (hole, S3_NET.get(n) or S3_POWER.get(hole))
 
 CARRIER = dict(
-    key='s3', title='P3 · LOLIN S3 Mini carrier', size=(25.6, 34.4), grid=(10, 13), strips=False, lpad=24, rowpad=24,
-    my0=1.22,  # bottom margin: row 4 (first S3 pin row) 8.8 mm above the USB edge, as on the LOLIN drawing
-    sub='single-sided pad perfboard (one pad per hole), 25.6 × 34.4 mm, 10 × 13 holes · left middle, z 8.1–42.5',
-    comp='component side: SPIT front (towards the S3), the headers and the standing parts under the S3',
+    key='s3', title='P3 · controller support board (ESP32-S3-DEV-KIT-N32R16V)', size=(25.5, 63.4), grid=(10, 24), strips=False, lpad=34, rowpad=34,
+    my0=2.49,  # bottom margin: row 2 (first pin row) 5.03 mm above the USB edge (22 pins centred on the 63.4 board)
+    sub='pad perfboard (one pad per hole), 25.5 × 63.4 mm, 10 × 24 holes · left middle, z 1.6–65',
+    comp='component side: SPIT front (towards the controller), the headers and the standing parts under it',
     copper='solder side: towards the lid, all the wires and links',
-    keep=[(x, 'bottom lid post') for x in ('A1', 'A2', 'B1', 'B2', 'I1', 'I2', 'J1', 'J2')]
-    + [('A12', 'lid tab'), ('J12', 'lid tab'), ('J4', 'V (VBUS): contact pulled out of the header')]
-    + [(hn(c, r), 'antenna') for r in (11, 12) for c in range(10) if (c, r) != (0, 11) and (c, r) != (9, 11)],
-    keep_note='bottom corners (rows 1–2, columns A–B and I–J): the two bottom lid posts bear on them, solder side; band 27.9–30.4 mm (row 12): the lid tabs press on the edges; rows 12–13 under the antenna: nothing',
+    keep=[(hn(c, 0), 'lid tab') for c in range(10)] + [(hn(c, 23), 'lid tab') for c in range(10)]
+    + [(x, 'bottom lid post') for x in ('A2', 'B2', 'I2', 'J2')] + [('A3', '5V: contact pulled out of the header')]
+    + [(hn(c, 22), 'antenna') for c in range(10)],
+    keep_note='rows 1 and 24: the lid tabs press there; A2, B2, I2, J2: the two bottom lid posts end just behind, no wire; row 23 under the antenna: nothing but the header pins',
     parts=[
-        ('X', 'HDR', '2 × 8 female', {k: v for k, v in s3_hdr.items() if v[0][0] in 'AB'}, 'left header (EN … 3V)'),
-        ('X', 'HDR', '2 × 8 female', {k: v for k, v in s3_hdr.items() if v[0][0] in 'IJ'}, 'right header (33 … V)'),
-        ('R12', 'Rv', '47 Ω', {'1': ('C8', 'SCK_S3'), '2': ('C7', 'SCK1')}, 'SCK → screen 1'),
-        ('R19', 'Rv', '47 Ω', {'1': ('D8', 'SCK_S3'), '2': ('D7', 'SCK2')}, 'SCK → screen 2'),
-        ('R20', 'Rv', '33 Ω', {'1': ('C9', 'MOSI_S3'), '2': ('C10', 'MOSI')}, 'MOSI, in series (softer edges, SPI at 40 MHz)'),
-        ('C6', 'Cc', '100 nF', {'1': ('C11', 'VBAT/2'), '2': ('D11', 'GND')}, 'GPIO1 → GND, small ceramic (no tantalum, no film: too wide)'),
-        ('C1', 'C', '220 µF CMS 7343', {'+': ('C2', '3V3'), '-': ('E2', 'GND'), '_fixed': True}, 'SMD tantalum 7.3 × 4.3 lying flat under the S3, band (+) on the C2 side; a lead offcut soldered on each end, through C2 / E2 (Panasonic POSCAP 10TPE220ML, 10 V polymer, ESR 25 mΩ)'),
-        ('R11', 'Rv', '33 Ω', {'1': ('H11', 'SD_CLK_S3'), '2': ('G11', 'SD_CLK')}, 'SD_CLK'),
-        ('C8', 'Cc', '100 nF', {'1': ('H7', 'USB_DET'), '2': ('G7', 'GND')}, 'GPIO21 → GND, small ceramic (no film: too wide)'),
-        ('R14', 'Rv', '33 Ω', {'1': ('H6', 'LRC_S3'), '2': ('G6', 'LRC')}, 'LRC'),
-        ('R13', 'Rv', '33 Ω', {'1': ('H4', 'BCLK_S3'), '2': ('G4', 'BCLK')}, 'BCLK'),
-        ('Q4', 'T', 'BC547B', {'E': ('F10', 'GND'), 'B': ('G10', 'VSENSE_B'), 'C': ('H10', 'VSENSE'), '_flat': 'N'},
-         'VSYS sense: standing, flat face towards row 11 (C B E from left to right seen from that side); C bridged to IO37'),
-        ('R24', 'Rv', '330 kΩ', {'1': ('G9', 'VSENSE_B'), '2': ('F9', 'GND')}, 'VSYS sense: base → GND (threshold 2.3–2.7 V)'),
+        ('X', 'HDR', '1 × 22 female', {k: v for k, v in s3_hdr.items() if v[0][0] == 'A'}, 'left header (GND, 5V … 3V3)'),
+        ('X', 'HDR', '1 × 22 female', {k: v for k, v in s3_hdr.items() if v[0][0] == 'J'}, 'right header (GND, GND … GND)'),
+        ('R12', 'Rv', '47 Ω', {'1': ('B6', 'SCK_S3'), '2': ('B5', 'SCK1')}, 'SCK → screen 1'),
+        ('R19', 'Rv', '47 Ω', {'1': ('C6', 'SCK_S3'), '2': ('C5', 'SCK2')}, 'SCK → screen 2'),
+        ('R20', 'Rv', '33 Ω', {'1': ('B7', 'MOSI_S3'), '2': ('C7', 'MOSI')}, 'MOSI, in series (softer edges, SPI at 40 MHz)'),
+        ('R13', 'Rv', '33 Ω', {'1': ('B13', 'BCLK_S3'), '2': ('C13', 'BCLK')}, 'BCLK'),
+        ('R14', 'Rv', '33 Ω', {'1': ('B14', 'LRC_S3'), '2': ('C14', 'LRC')}, 'LRC'),
+        ('R11', 'Rv', '33 Ω', {'1': ('I15', 'SD_CLK_S3'), '2': ('H15', 'SD_CLK')}, 'SD_CLK'),
+        ('C1', 'C', '220 µF SMD 7343', {'+': ('E21', '3V3'), '-': ('G21', 'GND'), '_fixed': True}, 'SMD tantalum 7.3 × 4.3 lying flat under the controller, band (+) on the E21 side; a lead offcut soldered on each end, through E21 / G21 (Panasonic POSCAP 10TPE220ML, 10 V polymer, ESR 25 mΩ)'),
+        ('C6', 'Cc', '100 nF', {'1': ('I20', 'VBAT/2'), '2': ('H20', 'GND')}, 'GPIO1 → GND, small ceramic (no tantalum, no film: too wide)'),
+        ('C8', 'Cc', '100 nF', {'1': ('I5', 'USB_DET'), '2': ('H5', 'GND'), '_fixed': True}, 'GPIO21 → GND, small ceramic (no film: too wide); one row away from the round side of Q4'),
+        ('Q4', 'T', 'BC547B', {'E': ('G7', 'GND'), 'B': ('H7', 'VSENSE_B'), 'C': ('I7', 'VSENSE'), '_flat': 'N'},
+         'VSYS sense: standing, flat face towards row 8 (C B E from left to right seen from that side); C bridged to IO47'),
+        ('R24', 'Rv', '330 kΩ', {'1': ('H8', 'VSENSE_B'), '2': ('G8', 'GND')}, 'VSYS sense: base → GND (threshold 2.3–2.7 V)'),
     ],
     links=[
-        ('jumper', ['A8', 'C8'], 'J1 SCK'), ('bridge', ['C8', 'D8'], ''),
-        ('jumper', ['A4', 'C2'], 'J2 3V3 → C1'),
-        ('jumper', ['J7', 'H4'], 'J3 BCLK'), ('jumper', ['A6', 'C9'], 'J4 MOSI → R20'),
-        ('bridge', ['B11', 'C11'], ''), ('bridge', ['D11', 'E11'], ''),
-        ('bus', [f'E{r}' for r in range(2, 12)], 'GND'),
-        ('bridge', ['E5', 'F5', 'G5', 'H5', 'I5'], ''), ('bridge', ['I5', 'J5'], ''),
-        ('bridge', ['E7', 'F7', 'G7'], ''), ('bridge', ['H7', 'I7'], ''),
-        ('bridge', ['H6', 'I6'], ''), ('bridge', ['H11', 'I11'], ''),
-        ('bridge', ['H10', 'I10'], ''), ('bridge', ['F10', 'E10'], ''), ('bridge', ['F9', 'E9'], ''),
-        ('bridge', ['G9', 'G10'], ''),
+        ('jumper', ['A22', 'E21'], 'J1 3V3 → C1'), ('jumper', ['J3', 'G3'], 'J2 GND'),
+        ('bus', [f'G{r}' for r in range(3, 22)], 'GND'),
+        ('bridge', ['G5', 'H5'], ''), ('bridge', ['G20', 'H20'], ''),
+        ('bridge', ['A6', 'B6', 'C6'], ''), ('bridge', ['A7', 'B7'], ''),
+        ('bridge', ['A13', 'B13'], ''), ('bridge', ['A14', 'B14'], ''),
+        ('bridge', ['I15', 'J15'], ''), ('bridge', ['I20', 'J20'], ''), ('bridge', ['J6', 'I6', 'I5'], ''), ('bridge', ['I7', 'J7'], ''),
+        ('bridge', ['H7', 'H8'], ''),
     ],
     wires=[  # hole, net, colour, gauge, rings, destination
-        ('A4', '3V3', 'white', 26, 0, 'P1 3V3'), ('J5', 'GND', 'blue', 26, 0, 'P1 GND'),
-        ('A10', 'INT1', 'red', 30, 0, 'X2 ADXL345 INT1', ['X2.INT1']), ('A9', 'AMP_SD_S3', 'brown', 30, 1, 'middle tube → P2 A11 (before R10)'),
-        ('A7', 'DC', 'red', 30, 0, 'P1 DC'), ('C10', 'MOSI', 'green', 30, 0, 'P1 MOSI (after R20)'),
-        ('A5', 'CS1', 'purple', 30, 0, 'X1 screen 1 CS', ['X1.CS']),
-        ('B11', 'VBAT/2', 'grey', 30, 0, 'left tube → X14', ['X14.VBAT/2']), ('B10', 'PIR', 'red', 30, 1, 'middle tube → P2 A2 (before R17)'),
-        ('B9', 'SDA', 'green', 30, 2, 'X2 ADXL345 SDA', ['X2.SDA']), ('B8', 'SCL', 'yellow', 30, 2, 'X2 ADXL345 SCL', ['X2.SCL']),
-        ('B7', 'BL_EN', 'brown', 30, 0, 'P1 BL_EN'), ('B6', 'RST', 'orange', 30, 0, 'P1 RST'),
-        ('B5', 'CS2', 'purple', 30, 0, 'middle tube → X4 screen 2 CS', ['X4.CS']), ('B4', 'MIC_BCLK', 'yellow', 30, 1, 'X3 mic SCK', ['X3.SCK']),
-        ('C7', 'SCK1', 'yellow', 30, 0, 'X1 screen 1 SCL', ['X1.SCL']), ('D7', 'SCK2', 'yellow', 30, 0, 'middle tube → X4 screen 2 SCL', ['X4.SCL']),
-        ('I9', 'MIC_WS', 'purple', 30, 1, 'X3 mic WS', ['X3.WS']), ('I8', 'SD_CMD', 'purple', 30, 3, 'left tube → X15 CMD', ['X15.CMD']),
-        ('I7', 'USB_DET', 'orange', 30, 0, 'left tube → X14', ['X14.USB_DET']), ('I4', 'MIC_SD', 'green', 30, 1, 'X3 mic SD', ['X3.SD']),
-        ('J9', 'SD_EN', 'brown', 30, 3, 'left tube → X14', ['X14.SD_EN']), ('J8', 'SD_D0', 'green', 30, 3, 'left tube → X15 D0', ['X15.D0']),
-        ('J6', 'DIN', 'green', 30, 1, 'middle tube → X5 amplifier DIN', ['X5.DIN']),
-        ('G11', 'SD_CLK', 'yellow', 30, 3, 'left tube → X15 CLK', ['X15.CLK']), ('G6', 'LRC', 'purple', 30, 1, 'middle tube → X5 amplifier LRC', ['X5.LRC']),
-        ('G4', 'BCLK', 'yellow', 30, 1, 'middle tube → X5 amplifier BCLK', ['X5.BCLK']),
-        ('G9', 'VSENSE_B', 'grey', 30, 0, 'left tube → X14 (R23 at the power-path board end)', ['X14.VSENSE_B']),
+        ('A22', '3V3', 'white', 26, 0, 'P1 3V3'), ('J3', 'GND', 'blue', 26, 0, 'P1 GND'),
+        ('J19', 'INT1', 'red', 30, 0, 'X2 ADXL345 INT1', ['X2.INT1']), ('A20', 'AMP_SD_S3', 'brown', 30, 1, 'middle tube → P2 A11 (before R10)'),
+        ('A5', 'DC', 'red', 30, 0, 'P1 DC'), ('C7', 'MOSI', 'green', 30, 0, 'P1 MOSI (after R20)'),
+        ('A8', 'CS1', 'purple', 30, 0, 'X1 screen 1 CS', ['X1.CS']),
+        ('J20', 'VBAT/2', 'grey', 30, 0, 'left tube → X14', ['X14.VBAT/2']), ('A11', 'PIR', 'red', 30, 1, 'middle tube → P2 A2 (before R17)'),
+        ('A19', 'SDA', 'green', 30, 2, 'X2 ADXL345 SDA', ['X2.SDA']), ('A18', 'SCL', 'yellow', 30, 2, 'X2 ADXL345 SCL', ['X2.SCL']),
+        ('A17', 'BL_EN', 'brown', 30, 0, 'P1 BL_EN'), ('A12', 'RST', 'orange', 30, 0, 'P1 RST'),
+        ('A9', 'CS2', 'purple', 30, 0, 'middle tube → X4 screen 2 CS', ['X4.CS']), ('A4', 'MIC_BCLK', 'yellow', 30, 1, 'X3 mic SCK', ['X3.SCK']),
+        ('B5', 'SCK1', 'yellow', 30, 0, 'X1 screen 1 SCL', ['X1.SCL']), ('C5', 'SCK2', 'yellow', 30, 0, 'middle tube → X4 screen 2 SCL', ['X4.SCL']),
+        ('J14', 'MIC_WS', 'purple', 30, 1, 'X3 mic WS', ['X3.WS']), ('J16', 'SD_CMD', 'purple', 30, 3, 'left tube → X15 CMD', ['X15.CMD']),
+        ('J6', 'USB_DET', 'orange', 30, 0, 'left tube → X14', ['X14.USB_DET']), ('A16', 'MIC_SD', 'green', 30, 1, 'X3 mic SD', ['X3.SD']),
+        ('J18', 'SD_EN', 'brown', 30, 3, 'left tube → X14', ['X14.SD_EN']), ('J17', 'SD_D0', 'green', 30, 3, 'left tube → X15 D0', ['X15.D0']),
+        ('A15', 'DIN', 'green', 30, 1, 'middle tube → X5 amplifier DIN', ['X5.DIN']),
+        ('H15', 'SD_CLK', 'yellow', 30, 3, 'left tube → X15 CLK', ['X15.CLK']), ('C14', 'LRC', 'purple', 30, 1, 'middle tube → X5 amplifier LRC', ['X5.LRC']),
+        ('C13', 'BCLK', 'yellow', 30, 1, 'middle tube → X5 amplifier BCLK', ['X5.BCLK']),
+        ('H8', 'VSENSE_B', 'grey', 30, 0, 'left tube → X14 (R23 at the power-path board end)', ['X14.VSENSE_B']),
     ],
     notes=[
-        'Assemble in this order: female headers (component side, square: plug them onto the S3 to solder), parts, bridges, GND bus (tinned wire along column E), insulated jumpers, then the wires. Everything is done on the bench, carrier out of SPIT.',
-        'Cut: 1.2 mm below row 1 and 2.7 mm above row 13, so the bottom edge is flush with the S3 USB edge (row 4 = first pin row, 8.8 mm above that edge; check on the S3).',
-        'Single-sided board: only the solder-side pads hold the headers. Glue each header to the board (cyanoacrylate or epoxy) once soldered, and hold the carrier to plug or pull the S3.',
-        'Before soldering the right header, remove the V contact (J4, USB-C VBUS): pushed out of the plastic from below, or cut flush. The PC 5 V never reaches the carrier (J4 sits between GND J5 and MIC_SD I4).',
-        'Standing resistors (2.54 pitch), body under the S3: height ≤ 10 mm (11 mm free between carrier and S3). Headers soldered first, then the standing parts bent towards the centre: R11–R14, R12, R20, C6 and C8 brush the header plastic (~0.1 mm).',
-        'Each wire is soldered to the tail of its pin or to its pad, solder side, then first runs flat inwards (columns C–H) before going up or down: nothing within 6 mm of the two bottom corners (bottom lid posts) nor within 5 mm of the left and right edges in band 27.9–30.4 (lid tabs). Service loop 6–8 cm.',
-        'IO37 (I10) is the VSYS sense (Q4, R24; R23 sits in the harness at the power-path board end). EN (A11), IO43 / IO44 (J11, J10) stay free: EN is the reset, not BL_EN.',
-        'Ohmmeter check, S3 removed: each wire ↔ its pin; GND (bus E) isolated from 3V3 (> 1 kΩ with C1 charged) and from every signal, in particular BCLK (H4) and LRC (H6) on either side of the row 5 GND bridge, and VBAT/2 (B11) ↔ EN (A11).',
+        'Assemble in this order: female headers (component side, square: plug them onto the controller board to solder), parts, bridges, GND bus (tinned wire along column G), insulated jumpers, then the wires. Everything is done on the bench, support board out of SPIT.',
+        'Cut to the outline of the controller board: row 2 holds its first pin row, 5 mm above its USB edge; row 1 and row 24 stay bare.',
+        'Before soldering the left header, remove the 5V contact (A3): pushed out of the plastic from below, or cut flush. The PC 5 V never reaches this board (A3 sits between GND A2 and MIC_BCLK A4).',
+        'On the controller board itself, remove the power LED (PWR) and the RGB LED (RGB): the RGB LED hangs on GPIO38, the mic WS line.',
+        'Glue each header to the board (cyanoacrylate or epoxy) once soldered, and hold this board to plug or pull the controller.',
+        'Standing resistors (2.54 pitch), body under the controller: height ≤ 10 mm (10.8 mm free between the two boards). Headers soldered first, then the standing parts bent towards the centre: those in columns B and I brush the header plastic (~0.1 mm).',
+        'Each wire is soldered to the tail of its pin or to its pad, solder side, then first runs flat inwards (columns C–H) before going up or down: nothing over rows 1 and 24 (lid tabs) nor behind A2, B2, I2, J2 (bottom lid posts). Service loop 6–8 cm.',
+        'IO47 (J7) is the VSYS sense (Q4, R24; R23 sits in the harness at the power-path board end). It works at 1.8 V: never wire anything else to it, 3V3 least of all. IO35–IO37 (J11–J13) belong to its memory: no wire. EN (A21), IO43 / IO44 (J22, J21), IO19 / IO20 (J4, J5) stay free: EN is the reset, not BL_EN.',
+        'Ohmmeter check, controller unplugged: each wire ↔ its pin; GND (bus G) isolated from 3V3 (> 1 kΩ with C1 charged) and from every signal, in particular VSENSE_B (H7, H8) and USB_DET (I5, I6) beside it; A3 open.',
     ])
 
 P1 = dict(
@@ -203,20 +204,20 @@ P1 = dict(
     links=[('link', ['I10', 'I11'], 'GND 10–11')],
     cuts=[],
     wires=[
-        ('A10', 'GND', 'blue', 30, 0, 'X1 screen 1 GND', ['X1.GND']), ('B10', 'GND', 'blue', 26, 0, 'S3 G (J5)'),
+        ('A10', 'GND', 'blue', 30, 0, 'X1 screen 1 GND', ['X1.GND']), ('B10', 'GND', 'blue', 26, 0, 'P3 J3'),
         ('C10', 'GND', 'blue', 26, 0, 'left tube → TPS63020 GND (X13)', ['X13.GND log']),
         ('B11', 'GND', 'blue', 30, 3, 'left tube → X15 microSD GND (twisted with CLK)', ['X15.GND']),
         ('C11', 'GND', 'blue', 30, 0, 'middle tube → P2 GND'), ('D11', 'GND', 'blue', 30, 0, 'X3 mic GND (→ ADXL345)', ['X3.GND']),
-        ('A9', '3V3', 'white', 30, 0, 'X1 screen 1 VCC', ['X1.VCC']), ('B9', '3V3', 'white', 26, 0, 'S3 3V (A4)'),
+        ('A9', '3V3', 'white', 30, 0, 'X1 screen 1 VCC', ['X1.VCC']), ('B9', '3V3', 'white', 26, 0, 'P3 A22'),
         ('C9', '3V3', 'white', 26, 0, 'left tube → TPS63020 VOUT (X13)', ['X13.3V3']), ('D9', '3V3', 'white', 30, 0, 'X3 mic VDD (→ ADXL345)', ['X3.VDD']),
         ('F9', '3V3', 'white', 30, 0, 'middle tube → P2 3V3'),
-        ('A8', 'BL_EN', 'brown', 30, 0, 'S3 IO7 (B7)'), ('B8', 'BL_EN', 'brown', 30, 0, 'X1 screen 1 BLK', ['X1.BLK']),
+        ('A8', 'BL_EN', 'brown', 30, 0, 'P3 A17 (IO7)'), ('B8', 'BL_EN', 'brown', 30, 0, 'X1 screen 1 BLK', ['X1.BLK']),
         ('C8', 'BL_EN', 'brown', 30, 0, 'middle tube → X4 screen 2 BLK', ['X4.BLK']),
-        ('A7', 'DC', 'red', 30, 0, 'S3 IO13 (A7)'), ('B7', 'DC', 'red', 30, 0, 'X1 screen 1 DC', ['X1.DC']),
+        ('A7', 'DC', 'red', 30, 0, 'P3 A5 (IO13)'), ('B7', 'DC', 'red', 30, 0, 'X1 screen 1 DC', ['X1.DC']),
         ('C7', 'DC', 'red', 30, 0, 'middle tube → X4 screen 2 DC', ['X4.DC']),
-        ('A6', 'RST', 'orange', 30, 0, 'S3 IO8 (B6)'), ('B6', 'RST', 'orange', 30, 0, 'X1 screen 1 RES', ['X1.RES']),
+        ('A6', 'RST', 'orange', 30, 0, 'P3 A12 (IO8)'), ('B6', 'RST', 'orange', 30, 0, 'X1 screen 1 RES', ['X1.RES']),
         ('C6', 'RST', 'orange', 30, 0, 'middle tube → X4 screen 2 RES', ['X4.RES']),
-        ('A5', 'MOSI', 'green', 30, 0, 'S3 IO11 (C10, after R20)'), ('B5', 'MOSI', 'green', 30, 0, 'X1 screen 1 SDA', ['X1.SDA']),
+        ('A5', 'MOSI', 'green', 30, 0, 'P3 C7 (IO11, after R20)'), ('B5', 'MOSI', 'green', 30, 0, 'X1 screen 1 SDA', ['X1.SDA']),
         ('C5', 'MOSI', 'green', 30, 0, 'middle tube → X4 screen 2 SDA', ['X4.SDA']),
     ],
     strip_names={10: 'GND', 9: 'GND', 8: '3V3', 7: 'BL_EN', 6: 'DC', 5: 'RST', 4: 'MOSI'},
@@ -246,7 +247,7 @@ P2 = dict(
     links=[('jumper', ['I10', 'I5'], 'GND 10 ↔ 5')],
     cuts=['C11'],
     wires=[
-        ('A11', 'AMP_SD_S3', 'brown', 30, 1, 'middle tube → S3 IO4 (A9)'), ('F11', 'AMP_SD', 'brown', 30, 1, 'X5 amplifier SD', ['X5.SD']),
+        ('A11', 'AMP_SD_S3', 'brown', 30, 1, 'middle tube → P3 A20 (IO4)'), ('F11', 'AMP_SD', 'brown', 30, 1, 'X5 amplifier SD', ['X5.SD']),
         ('A10', 'GND', 'blue', 30, 0, 'middle tube → P1 GND'), ('B10', 'GND', 'blue', 30, 0, 'X4 screen 2 GND', ['X4.GND']),
         ('C10', 'GND', 'blue', 30, 0, 'right tube → X8 DS3231 / X9 BME280 GND', ['X9.GND', 'X8.GND']), ('D10', 'GND', 'blue', 30, 0, 'X7 AM312 GND', ['X7.GND']),
         ('A9', '3V3', 'white', 30, 0, 'middle tube → P1 3V3'), ('B9', '3V3', 'white', 30, 0, 'X4 screen 2 VCC', ['X4.VCC']),
@@ -254,7 +255,7 @@ P2 = dict(
         ('A8', 'SDA', 'green', 30, 2, 'middle tube → ADXL345 SDA', ['X2.SDA']), ('C8', 'SDA', 'green', 30, 2, 'right tube → X9 / X8 SDA', ['X9.SDA', 'X8.SDA']),
         ('A7', 'SCL', 'yellow', 30, 2, 'middle tube → ADXL345 SCL', ['X2.SCL']), ('C7', 'SCL', 'yellow', 30, 2, 'right tube → X9 / X8 SCL', ['X9.SCL', 'X8.SCL']),
         ('D6', 'PIR_VDD', 'white', 30, 0, 'X7 AM312 VIN', ['X7.VIN']),
-        ('A2', 'PIR', 'red', 30, 1, 'middle tube → S3 IO3 (B10)'), ('F4', 'PIR_OUT', 'red', 30, 1, 'X7 AM312 OUT', ['X7.OUT']),
+        ('A2', 'PIR', 'red', 30, 1, 'middle tube → P3 A11 (IO3)'), ('F4', 'PIR_OUT', 'red', 30, 1, 'X7 AM312 OUT', ['X7.OUT']),
     ],
     strip_names={10: 'AMP_SD_S3 | AMP_SD', 9: 'GND', 8: '3V3', 7: 'SDA', 6: 'SCL', 5: 'PIR_VDD', 4: 'GND', 3: 'PIR_OUT', 1: 'PIR'},
     notes=[
@@ -290,17 +291,17 @@ POWER_BOARD = dict(
         ('bridge', ['E2', 'F2'], ''), ('bridge', ['I3', 'I4'], ''), ('bridge', ['C3', 'D3'], ''),
     ],
     wires=[
-        ('E5', 'VUSB', 'red', 26, 'purple', 'TP4056 IN+ (VUSB)'), ('B4', 'OUT+', 'red', 26, 'white', 'TP4056 OUT+'),
+        ('E5', 'VUSB', 'red', 26, 'purple', 'TP4056 IN+'), ('B4', 'OUT+', 'red', 26, 'white', 'TP4056 OUT+'),
         ('A5', 'VPATH', 'red', 26, 'yellow', 'X10 → switch SW1 (VPATH)', ['X10.VPATH']),
         ('D3', 'VSYS', 'red', 26, 'orange', 'X10 ← switch SW1 (VSYS)', ['X10.VSYS']), ('C3', 'VSYS', 'red', 26, 'orange', 'TPS63020 VIN'),
         ('C3', 'VSYS', 'red', 26, 'orange', 'X13 → amplifier VIN (twisted pair)', ['X13.VSYS']),
         ('B1', 'GND', 'black', 26, 'white', 'TP4056 OUT−'), ('B1', 'GND', 'black', 26, 'orange', 'TPS63020 GND'),
         ('E1', 'GND', 'black', 26, 'orange', 'X13 → amplifier GND (twisted pair)', ['X13.GND amp']),
-        ('I3', 'VBAT/2', 'grey', 30, 0, 'TP4056 B+ pad (R2 1 MΩ in line at the pad end)', [], {'inline': ('R2', '1 MΩ', 'B+', 'far')}), ('I3', 'VBAT/2', 'grey', 30, 0, 'X14 → left tube → S3 IO1', ['X14.VBAT/2']),
+        ('I3', 'VBAT/2', 'grey', 30, 0, 'TP4056 B+', [], {'inline': ('R2', '1 MΩ', 'B+', 'far')}), ('I3', 'VBAT/2', 'grey', 30, 0, 'X14 → left tube → S3 IO1', ['X14.VBAT/2']),
         ('E2', 'USB_DET', 'orange', 30, 0, 'X14 → left tube → S3 IO21', ['X14.USB_DET']),
         ('H8', '3V3', 'white', 30, 0, 'TPS63020 VOUT'), ('I6', 'SD_3V3', 'white', 30, 3, 'X15 → microSD reader VCC', ['X15.3V3']),
-        ('H5', 'SD_EN', 'brown', 30, 3, 'X14 → left tube → S3 IO36', ['X14.SD_EN']),
-        ('D3', 'VSYS', 'grey', 30, 0, 'R23 1 MΩ in line (heat-shrink, at this end) → X14 → left tube → carrier G9 (VSENSE_B)',
+        ('H5', 'SD_EN', 'brown', 30, 3, 'X14 → left tube → S3 IO42', ['X14.SD_EN']),
+        ('D3', 'VSYS', 'grey', 30, 0, 'R23 1 MΩ in line (heat-shrink, at this end) → X14 → left tube → P3 H8 (VSENSE_B)',
          ['X14.VSENSE_B'], {'inline': ('R23', '1 MΩ', 'VSENSE_B')}),
     ],
     notes=[
@@ -465,6 +466,8 @@ def sch_nets(path='tools/kicad_sch_gen.py'):
             nets[(ref, pin)] = net
     for ref, a, b2 in re.findall(r'\("(R\d+)", "(\w+)", "(\w+)", \d+, "\d+"\)', src):  # the 33 Ω loop
         nets[(ref, '1')], nets[(ref, '2')] = a, b2
+    for d in re.findall(r'mod\(s3, s3h, "U2", "[^"]*", [^{}]*(\{[^{}]*\})', src):  # the controller's header pins
+        nets.update((('U2', pin), net) for pin, net in ast.literal_eval(d).items())
     return nets
 
 
@@ -479,9 +482,14 @@ def crosscheck(boards):
     errs = []
     for b in boards:
         for ref, kind, val, pins, note in b['parts']:
+            if kind == 'HDR':  # the controller's GPIOs, under their number in the schematic
+                for pin, (hole, net) in pins.items():
+                    sn = sch.get(('U2', pin[2:]), 'no such pin')
+                    if pin.startswith('IO') and (ALIAS.get(net, net) or 'NC') != sn:
+                        errs.append(f'{b["key"]}: {pin} ({hole}) on {net}, schematic says {sn}')
+                continue
             if ref not in refs:
-                if kind != 'HDR':
-                    errs.append(f'{b["key"]}: {ref} is not in the schematic')
+                errs.append(f'{b["key"]}: {ref} is not in the schematic')
                 continue
             for pin, v in pins.items():
                 if pin.startswith('_'):
@@ -906,7 +914,7 @@ def render(b):
         ty = y + 92
     # tables
     lines = []
-    lines.append(('h', 'Composants'))
+    lines.append(('h', 'Parts'))
     for ref, kind, val, pins, note in b['parts']:
         if kind == 'HDR':
             hs = sorted({v[0] for v in pins.values()}, key=lambda s: (s[0], int(s[1:])))
@@ -932,7 +940,7 @@ def render(b):
     lines.append(('h', 'Wires (drawing no. · hole · signal · wire · other end: ● soldered, D Dupont, XH JST-XH, F / M · to)'))
     for i, (hole, net, colr, g, rings, to, *tg) in enumerate(b['wires'], 1):
         rg = rings_text(rings)
-        pins = ' + '.join(f'{t.split(".", 1)[0]} br. {pin_no(*t.split(".", 1))}' for t in (tg[0] if tg else []))
+        pins = ' + '.join(f'{t.split(".", 1)[0]} pin {pin_no(*t.split(".", 1))}' for t in (tg[0] if tg else []))
         t0 = tg[0][0].split('.', 1)[0] if tg and tg[0] else None
         far = ('XH' if t0 in XH else 'D', gender(t0, b['key'])) if t0 else ('S', '')
         lines.append(('w', f'{i}', f'{hole}  {net}', f'{NAME[colr]} {g} AWG{rg}', to + (f'  [{pins}]' if pins else ''), colr, far))
@@ -1008,7 +1016,7 @@ def draw_parts(b, e, hp, S):
             for name, (hole, net) in pv.items():
                 x, y = hp(hole)
                 e(f'<circle cx="{x}" cy="{y}" r="{0.17 * P * S}" fill="#d9b44a"/>')
-                lab = name.rstrip('0123456789') if name.startswith('G') else name.replace('IO', '')
+                lab = name.split('_')[0].replace('IO', '')
                 c, _ = h(hole)
                 dx = -0.62 * P * S if c in (0, 8) else 0.62 * P * S
                 anchor = 'end' if c in (0, 8) else 'start'
@@ -1046,7 +1054,7 @@ def draw_parts(b, e, hp, S):
         elif kind == 'C':
             (x1, y1), (x2, y2) = pts[0], pts[1]
             cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-            if 'CMS' in val:  # SMD chip lying flat (7343), its band on the + end
+            if 'SMD' in val:  # SMD chip lying flat (7343), its band on the + end
                 rad = 2.15 * S
                 ang = math.degrees(math.atan2(y2 - y1, x2 - x1))
                 e(f'<rect x="{cx - 3.65 * S}" y="{cy - rad}" width="{7.3 * S}" height="{2 * rad}" rx="2" fill="#e0a43a" stroke="#8a5e15" stroke-width="1" transform="rotate({ang} {cx} {cy})"/>')
@@ -1072,9 +1080,9 @@ def draw_parts(b, e, hp, S):
             fx, fy = {'N': (0, -1), 'E': (1, 0), 'S': (0, 1), 'W': (-1, 0)}[pins['_flat']]
             r = 2.4 * S
             if horiz:
-                d = f'M{cx - r} {cy} A{r} {r} 0 0 {1 if fy < 0 else 0} {cx + r} {cy} Z'
+                d = f'M{cx - r} {cy} A{r} {r} 0 0 {0 if fy < 0 else 1} {cx + r} {cy} Z'
             else:
-                d = f'M{cx} {cy - r} A{r} {r} 0 0 {1 if fx > 0 else 0} {cx} {cy + r} Z'
+                d = f'M{cx} {cy - r} A{r} {r} 0 0 {0 if fx > 0 else 1} {cx} {cy + r} Z'
             e(f'<path d="{d}" fill="#23272b" fill-opacity=".85" stroke="#111" stroke-width="1"/>')
             for k, v in pv.items():
                 x, y = hp(v[0])

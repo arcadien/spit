@@ -9,7 +9,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAD = os.path.join(ROOT, 'mechanical', 'scad', 'spit.scad')
-VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end', 'd1_tab_w')
+VALUES = ('tube_od', 'tube_glue_clr', 'tube_run_clr', 'hub_rib_w', 'D', 'pivot_block_y1', 'd1_end', 'collar_clr')
 
 
 @pytest.fixture(scope='session')
@@ -59,6 +59,18 @@ def test_plat_mech_pivot_001_teardrop_bores_glued_8_00_turning_8_02(model):
     # And at least 3.5 mm of wall at the teardrop point (point at r * sqrt 2 from the bore centre, towards the block back)
     r = (values['tube_od'] + values['tube_run_clr']) / 2
     assert values['pivot_block_y1'] - values['D'] / 2 - r * 2 ** 0.5 >= 3.5
+    # And the model is clean
+    assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-COLLAR-001')
+def test_plat_mech_collar_001_collar_bore_is_its_own_parameter(model):
+    # Given the evaluated model
+    values, warnings = model
+    # Then the collar bore has its own clearance (calibrated per print process), not the glued pivot one
+    assert values['collar_clr'] > 0
+    body = re.search(r'module tube_collar\(\) \{(.*?)\n\}', source(), re.S).group(1)
+    assert 'tube_od + collar_clr' in body and 'tube_glue_clr' not in body
     # And the model is clean
     assert warnings == []
 
@@ -141,6 +153,8 @@ def test_plat_mech_lidstop_001_lid_stops_on_side_walls(model):
     assert re.search(r'^lid_stops = ', src, re.M) and 'lid_stops(i);' in src
     # And their clearance asserts are there
     assert 'WARNING: lid stops closer than 4 mm to the cell' in src
+    # And the one behind the controller is on one wall and short, so that the board can be taken out (model check)
+    assert 'WARNING: lid stop blocks the way out of the controller' in src
     # And the model is clean
     _, warnings = model
     assert warnings == []
@@ -196,40 +210,32 @@ def test_plat_mech_s3tab_001_lid_tabs_wide_on_pad_free_bands(model):
     src = source()
     # When it is evaluated
     values, warnings = model
-    # Then every controller lid tab reaches the same 2.8 mm over the carrier: >= 3 mm wide, 2.5 mm along the column
-    assert re.search(r'^d1_tab_reach = 2\.8;', src, re.M)
+    # Then every controller lid tab is >= 3 mm wide and 2.5 mm along the column
     body = re.search(r'module d1_back_tabs\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'd1_tab_w' in body and 'd1_step' not in body
-    assert re.search(r'^d1_tab_w = .*\+ d1_tab_reach', src, re.M)
-    assert values['d1_tab_w'] >= 3 and values['d1_end'] >= 2.5
-    # And the tabs stay off the pin pad band (model check), and the model is clean
-    assert re.search(r'^d1_pins = \[7\.9, 27\.5\];', src, re.M)
+    assert 'd1_tab[1]' in body and 'z = d1_holds' in body
+    assert float(re.search(r'^d1_tab = \[[\d.]+, ([\d.]+)\];', src, re.M).group(1)) >= 3 and values['d1_end'] >= 2.5
+    # And the tabs stay off the 22 pin joints (centres 5.03 to 58.37; model check), and the model is clean
+    lo, hi = map(float, re.search(r'^d1_pins = \[([\d.]+), ([\d.]+)\];', src, re.M).groups())
+    assert lo <= 5.03 - 1 and hi >= 58.37 + 1
     assert 'WARNING: S3 lid tab over the pin pads' in src
     assert warnings == []
 
 
 @pytest.mark.req('PLAT-MECH-S3MOUNT-001')
-def test_plat_mech_s3mount_001_controller_low_clear_buttons_and_usb_behind_plugs(model):
+def test_plat_mech_s3mount_001_board_on_headers_one_plugged_opening_for_usb_and_buttons(model):
     # Given the model
     src = source()
     # When it is evaluated
     _, warnings = model
-    # Then the controller stands on the bottom wall
-    assert re.search(r'^d1_z0 = wall;', src, re.M)
-    # And in front it bears on the top ribs only and on one support against its USB-C receptacle's front face
-    assert 'module d1_usb_support()' in src and 'd1_usb_support();' in src and 'd1_usb_supports' not in src
-    # And the bottom lid screw posts of its column run from the lid to 0.15 mm above the carrier's back, in place of the
-    # lower lid tabs (the lid tabs only at the top band)
-    assert re.search(r'^d1_post_y0 = d1_hold_y \+ 0\.15;', src, re.M) and 'module d1_low_posts' in src
-    tabs = re.search(r'module d1_back_tabs\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'z = [d1_holds[1]]' in tabs
-    # And the side guides stand behind the board only, with 0.2 mm of play per side (0.4 total)
-    assert re.search(r'^d1_groove_clr = 0\.2;', src, re.M)
-    guides = re.search(r'module d1_guides\(\) \{(.*?)\n\}', src, re.S).group(1)
-    assert 'd1_back_y' in guides and 'z = [d1_holds[1]]' in guides
-    # And both side walls have a button hole, and the holes and the USB-C opening sit in half-wall recesses with plugs
-    assert 'module d1_btn_windows' in src and 'd1_boot_window' not in src
-    assert re.search(r'^plug_recess = wall / 2;', src, re.M) and 'module s3_plugs' in src
+    # Then the controller is the 63.36 x 25.5 board, on two 1 x 22 female headers of a support board
+    w, length = map(float, re.search(r'^d1 = \[([\d.]+), ([\d.]+)\];', src, re.M).groups())
+    assert 25.5 <= w <= 26 and 63.36 <= length <= 64
+    assert re.search(r'^s3_socket = true;', src, re.M) and re.search(r'^s3_sock = \[2\.54, 55\.88\];', src, re.M)
+    # And the opening in the bottom wall reaches both buttons (14.88 apart) with a thin tool
+    assert float(re.search(r'^d1_usb_cut = \[([\d.]+),', src, re.M).group(1)) >= 14.88 + 2
+    # And the side walls have no button hole: one plug only, in a recess half the wall thick
+    assert 'd1_btn_windows' not in src and 's3_plug_btn' not in src and 's3_plug_usb' in src
+    assert re.search(r'^plug_recess = wall / 2;', src, re.M)
     # And the model is clean
     assert warnings == []
 
@@ -284,6 +290,16 @@ def test_plat_mech_michole_001_sound_hole_2_mm(model):
     assert model[1] == []
 
 
+@pytest.mark.req('PLAT-MECH-BMEHOLE-001')
+def test_plat_mech_bmehole_001_weather_vent_2_mm(model):
+    # Given the model
+    src = source()
+    # Then the weather sensor's vent is 2 mm across
+    assert re.search(r'^bme_hole_d = 2;', src, re.M)
+    # And the model is clean
+    assert model[1] == []
+
+
 @pytest.mark.req('PLAT-MECH-LINES-001')
 def test_plat_mech_lines_001_lines_stop_below_the_top(model):
     # Given the model
@@ -294,5 +310,44 @@ def test_plat_mech_lines_001_lines_stop_below_the_top(model):
     mid = re.search(r'module mid_lines_cut\(\) \{(.*?)\n\}', src, re.S).group(1)
     assert leg.count('H - line_top_gap') == 2 and 'H + 2 * eps' not in leg
     assert 'H - line_top_gap' in mid and 'H + eps' not in mid
+    # And the model is clean
+    assert model[1] == []
+
+
+@pytest.mark.req('PLAT-AUDIO-AMP-001')
+def test_plat_audio_amp_001_measured_board_in_its_slot(model):
+    # Given the clone breakout as measured: 17.7 along its 7-pin header (x), 18.8 across (z)
+    assert re.search(r'^amp = \[17\.7, 18\.8,', source(), re.M), 'amp is not the measured board'
+    # When the model is evaluated
+    _, warnings = model
+    # Then the slot clears the lid screw posts: no WARNING / ERROR at all (make check clean)
+    assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-SPEAKER-001')
+def test_plat_mech_speaker_001_speaker_geometry_asserts_hold(model):
+    # Given the model and its speaker geometry asserts (side rails, controller lug, lid screw row, splint, front wall)
+    asserts = re.findall(r'echo\("WARNING: speaker', source())
+    assert len(asserts) >= 5, 'speaker asserts removed from spit.scad'
+    # When it is evaluated
+    _, warnings = model
+    # Then it prints no WARNING / ERROR at all (make check clean)
+    assert warnings == []
+
+
+@pytest.mark.req('PLAT-MECH-SPEAKER-001')
+def test_plat_mech_speaker_001_four_sided_cradle_plug_carries_nothing(model):
+    # Given the model
+    src = source()
+    mount = re.search(r'module sound_mount\(\) \{(.*?)\n\}', src, re.S).group(1)
+    ledge = re.search(r'module low_panel_ledge\(\) \{(.*?)\n\}', src, re.S).group(1)
+    plugs = re.search(r'module inserts\(.*?\) \{(.*?)\n\}', src, re.S).group(1)
+    # Then the cradle has its stops, one slotted for the nub and one for the wires, between the two side rails
+    assert re.search(r'^spk_stop_h = ', src, re.M)
+    assert 'spk_nub_y' in mount and 'spk_wire' in mount and mount.count('spk_rail();') == 2
+    # And the pad of the upper tab is the column's crossbar, not the black plug
+    assert 'spk_pad' in ledge and 'spk_pad' not in plugs
+    # And the amplifier's side supports stop short of its pin row
+    assert 'gap_skip = amp_pins_clr' in mount
     # And the model is clean
     assert model[1] == []

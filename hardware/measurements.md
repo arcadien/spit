@@ -1,8 +1,8 @@
 # spit — measurements to take
 
 Parts all received (2026-10-27). Fill the **Measured** column as you go; everything is merged into `mechanical/scad/spit.scad` in one
-pass at the end, then STL / 3MF are regenerated once. Electrical bench checks stay in the README checklist
-(*to do when the parts arrive*), they don't change the model.
+pass at the end, then STL / 3MF are regenerated once. Electrical bench checks are in
+[bring-up.md](../tests/bench/bring-up.md), they don't change the model.
 
 **Merged into `mechanical/scad/spit.scad` on 2026-10-27 (23:50)**; every print part renders
 with no WARNING. Side effects: polyfuse holders on the front walls, TPS63020 slot cut 0.15 into the walls (`bk_clr`),
@@ -36,14 +36,14 @@ re-centred in its band (asymmetric extents), `active_dz` −1.1. Tube bores merg
 | LOLIN S3 Mini | RST-side notch at the USB end: depth, height | `d1_notch` [1.2, 7] | **[2, 7]** (approx.) | the front rib at z = `d1_btn` reaches 2 mm further on the RST side |
 | LOLIN S3 Mini | buttons: top edge above the USB end; depth in front of the PCB; **which side BOOT sticks out** (high x = right seen from the front, per the LOLIN drawing) | `d1_btn` 4.5, `d1_btn_y` 3 | BOOT on the right (confirmed); 3 high in front of the PCB (below the USB-C); sticks out **1.3** → `d1_boot_out` 1.3; z extent not measured (drawing: 1–3.9, `d1_btn` stays 4.5) | still 0.4 into the wall: window kept |
 | S3 headers | female header body height | `s3_sock_h` 8.5 | **8.4** | male header (11.10 = 3.1 tail + 2.4 spacer + 5.6 pin) is not this one |
+| S3 headers | 1 × 22 female header body height (N32R16V board) | `s3_sock_h` 8.4 | **8.4** | confirmed by the user 2026-12-20 |
 | S3 headers | plastic spacer of the male headers on the S3 | `s3_pin_base` 2.5 | **2.40** | |
 | S3 carrier (pad perfboard) | thickness | `s3_carrier_t` 1.6 | **1.5** | S3 sits 0.1 closer to the lid |
 | 18650 cells | length, Ø | `bat` [18.6, 65] | length **65** (= model); Ø **18.3** → keep 18.6 (0.3 extra play absorbs the printed-hole shrink) | ≤ 65.5 long or the cell won't go in |
 
-## Next controller board (not in the model yet)
+## Controller board
 
-Waveshare ESP32-S3-DEV-KIT-N32R16V, marking checked on the module, measured 2026-12-20. It replaces the LOLIN S3 Mini on
-branch `mech-s3-n16r8`.
+Waveshare ESP32-S3-DEV-KIT-N32R16V, marking checked on the module, measured 2026-12-20. It replaces the LOLIN S3 Mini.
 
 | Part | Dimension | Measured | Notes |
 |---|---|---|---|
@@ -55,6 +55,7 @@ branch `mech-s3-n16r8`.
 | USB-C | height above the PCB; overhang past the board edge | **3.2**; **0** | flush with the edge |
 | BOOT / RESET | centre to centre; centres from the USB edge | **14.88**; **2.60** | |
 | BOOT / RESET | cap height above the PCB | **2.1** | 1.1 below the top of the USB-C |
+| Board on P3 | dry fit in the printed left middle column (2026-12-21, CR-10, supports under the crossbar) | — | user report, not measured: the board goes in, upside down (components towards the front, as drawn), on the P3 support with its headers; the user expects the lid to hold the whole. Not checked yet: lid closed, USB-C / BOOT / RESET through the floor, ribs on P1 |
 
 ## Power leg modules
 
@@ -68,19 +69,19 @@ branch `mech-s3-n16r8`.
 | Micro-USB breakout | receptacle mouth past the PCB's back edge | `usbb_out` 1.1 | **~1.1** (2026-10-28, hard to read) | only drawn and checked, no printed geometry depends on it; ≥ 0.8 so the mouth is ≤ 1 mm inside the back face with the PCB against the lid (PLAT-MECH-CHARGEPORT-001); less → the PCB goes through the lid |
 | Micro-USB breakout | receptacle shell width, height above the PCB | `usbb_rec` [7.85, 2.47] | **7.85 × 2.47** (2026-10-28) | lid notch = shell + 0.3 each side (8.45 × 3.07); height sets the gap to the switch pad |
 | Cell contact plates | flat part (x, y, thickness), solder tab (width, length) | `contact` [13, 11, 1.2], `contact_tab` [3, 7.5] | **13 × 11 × 1.2**, tab **3 × 7.5** centred, **18.5–18.55** overall (2026-11-26) | front stops and side rails of PLAT-MECH-CONTACT-001 |
-| SW1 slide switch (TRU Components TC-R13-603C-05) | rating; body under the plate (x along the slide, y) | — ; `sw_body` [9.75, 8.17] | **3 A 125 V** (marking); **9.75 × 8.17** (2026-11-26) | rating ≥ 1 A (PLAT-POWER-SWITCH-001) |
+| SW1 slide switch (TRU Components TC-R13-603C-05) | rating; body under the plate (x along the slide, y) | — ; `sw_body` [9.75, 8.17] | **3 A 125 V** (marking); **9.75 × 8.17** (2026-11-26) | rating ≥ 2 A (PLAT-POWER-SWITCH-001) |
 | SW1 slide switch | mounting plate (x, y, thickness), hole spacing, hole Ø | `sw_plate` [19.5, 8, 0.42] (holes not used) | **0.42** thick, **14.45**, **Ø2.45** (2026-11-26); 19.5 × 8 datasheet | plate pocket 0.6 deep, 0.15 play (`sw_pocket`); the plate outline sets the 3 mm offset (`sw_x`) away from the charge port |
 | SW1 slide switch | lever (x, y), travel | `sw_lever` [4, 3.9], `sw_travel` 2.2 | **3.96 × 3.75**, travel **2.2** (6.13 − 3.96) (2026-11-26) | floor slot 6.8 × 4.5 |
-| MAX98357A amplifier | board width × length | `amp` [19.4, 18, 1.6] | **22.4 × 38.4** (2026-10-28) | **not merged into the model**: twice the modelled length; the width fits the 27.2 interior, its slot above the splint must be redesigned (branch + requirement) |
-| Speaker | box width × height × thickness | `spk` [22, 10, 39] (22 × 39 × 10) | **66 × 30 × 17** (2026-10-28) | **not merged; does not fit**: 30 is wider than the middle column interior (27.2) and deeper than the space behind the splint (~26), 66 is longer than the lower black panel. Check whether 30 includes mounting ears; otherwise another speaker or another place (open question) |
+| MAX98357A amplifier | board along the 7-pin header × across | `amp` [17.7, 18.8, 1.6] | **17.7 × 18.78** (clone, 2026-10-31); header row ~2.4 from its edge, speaker pads ~3.1 from the opposite edge at 3.5 pitch, SD pull-up marked 105 (photo), SD 36 mV with 10 kΩ to GND at Vin 4 V (E-M1, 2026-10-31) | folded in (PLAT-AUDIO-AMP-001). Replaces the first board, 22.4 × 38.4 (2026-10-28), not a MAX98357A and without a shutdown pin. PCB thickness not measured |
+| Speaker | width × height × thickness | `spk` [13.8, 7.15, 25.27] (x, y, z) | **25.27 × 13.80 × 7.15**, 4 Ω 2 W (2026-10-29); short-end tabs 2 mm, nub 2.9 wide in the middle of each short edge, membrane flush with the face, no rim on the long edges | folded in (PLAT-MECH-SPEAKER-001). Earlier candidates did not fit: boxed 66 × 30 × 17 (2026-10-28), bare oval driver 28.6 × 40 × 11.6 (wider than the 27.2 interior) |
 | TPS63020 | width, depth, PCB | `bk` [26.2, 17.4, 1.6] | **[26.7, 17.7, 1.6]** | no model warning; only 0.25 side play in the 27.2 interior (printed walls shrink it): widen the slot into the walls at merge |
 | TPS63020 | inductor height | `bk_h` 4 | | |
 | TPS63020 | free edge under the grooves | `bk_lip` 0.9 | a pad pair at each corner: centres 1.3 and 4 from the side edge (nearest pad edge ~0.5) → 0.9 runs under them | decided: wire only the inner pad of each pair (centre 4 from the edge), the outer one stays bare (no solder underneath) → `bk_lip` 0.9 unchanged, full length |
 | microSD reader | free edge under the grooves | `sd_lip` 1.2 | **1.0** (more room for the GND pad) | 0.8 min grip with the 0.2 groove play; socket check OK |
 | Polyfuses | width, height, thickness | `fuse` [12, 14, 3.2] | **[15, 16, 2.5]**, marked XF160 (1.6 A hold / ~3.2 A trip: same rating as the MF-R160) | thinner: 2.1 under the DS3231 stop (OK). **Conflict**: 15 wide > 14.2 between the top-shelf screw posts (x 4.6 / 25.8, Ø7, row z 103) → model WARNING. **Proposal (2026-10-27)**: move each fuse off the top shelf, standing flat against the inner front wall in front of the cell, between the two cradles (free: y 1.6–9.9 = 8.3 deep, z 38.7–85.7 = 47 high, full width), high up (z ~68–85) so the B+ loop from the + tab stays short; two ribs + a dab of glue. Frees the top shelf and the DS3231 stop. **Validated** |
-| Power-path perfboard | width, depth, thickness | `pp_b` [26.6, 20, 1.6] | thickness **1.5** (pad perfboard); size = cut to the plan | |
+| Power-path perfboard | width, depth, thickness | `pp_b` [26.6, 20, 1.6] | thickness **1.5** (pad perfboard); size = cut to the plan | dry fit of the bare board in the printed left leg (2026-12-20, user report, not measured): slides in its grooves, the lid closes |
 | Power-path perfboard | tallest part (D1 lying) | `pp_parts` 6 | D1 lying **5.2** → keep 6 (leads / solder above it) | |
-| Stripboard P1 / P2 | thickness | `hub_b[2]` 1.6 | **1.61** → keep 1.6 | cut to 24 × 32 |
+| Stripboard P1 / P2 | thickness | `hub_b[2]` 1.6 | **1.61** → keep 1.6 | cut to 24 × 32; dry fit of the bare boards in the printed middle columns (2026-12-20, user report, not measured): both go in, the lids close (rib contact not checked) |
 | TP4056 | R_PROG (PLAT-POWER-CHARGE-002) | 1.2 kΩ "122" (1 A, factory) | pending (E-M8) | fallbacks 2.4 kΩ "242" (0.5 A), then 3.6 kΩ "362" (0.33 A), if the leg wall goes > 45 °C during charge (E-M8 in open_questions.md) |
 
 ## Sensors, screens, connectors

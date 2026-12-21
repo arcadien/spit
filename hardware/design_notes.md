@@ -15,16 +15,16 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 | F1, F2 | PPTC 30 V, 1.6 A hold (~3.2 A trip), XF160 | on the + of each cell, right after the + plate; standing on the inner front wall in front of each cell (15 mm wide: too wide for the top shelf) |
 | J1 | micro-USB breakout (`usbb` in the model) | the charge port, at the heel of the left leg; its VBUS / GND go to the TP4056 IN pads |
 | D3 | TVS SMAJ5.0A / SMBJ5.0A, unidirectional | on the TP4056 IN+ / IN− pads, cathode on IN+: electrostatic discharges; does not protect against a lasting overvoltage |
-| C9 | 22 µF 16 V electrolytic (10–47 µF), Ø ≤ 5.15 lying | with D3 on the TP4056 IN pads: damps the hot-plug overshoot at the end of the ~16 cm of wire from J1 |
+| C9 | 22 µF 16 V electrolytic (10–47 µF), Ø ≤ 5.15 lying | with D3 on the TP4056 IN pads: damps the hot-plug overshoot at the end of the ~33 cm of wire from J1 (24 cm to X10 + 9 cm to the pads) |
 | Q1 | AO3401A, logic-level P-MOSFET | power path: cells → VSYS, off on mains (gate on VUSB) |
 | D1 | 1N5822, 3 A Schottky, through-hole | VUSB → VPATH on mains; band on the VPATH side, before the switch |
 | R1 | 4.7 k | Q1 gate → GND: fast switch-over when unplugged (~50 ms); a warm D1 leaking 50 µA leaves the gate < 0.25 V |
-| SW1 | slide switch, ≥ 1 A | after the merge point; rating to check (often only 0.3–0.5 A) |
+| SW1 | slide switch TC-R13-603C-05, 3 A 125 V | after the merge point (≥ 2 A: [PLAT-POWER-SWITCH-001](../requirements/platform.md#plat-power-switch-001)) |
 | U9 | TPS63020 module, 3.3 V | buck-boost in the left leg, 3.3 V to the S3 3V3 pin; EN to VIN, PS/SYNC to GND (solder bridge, never high). Its own VSYS / GND pair from the star; the logic GND to P1 leaves from its GND pad, along its 3V3 wire |
-| C1 | 220 µF 10 V polymer tantalum 7343 (Panasonic 10TPE220ML, ESR 25 mΩ), band = + | mandatory: 3V3 → GND as close as possible to the S3 3V pin, flat on the carrier under the S3, ~35 cm of wire from the TPS63020 |
+| C1 | 220 µF 10 V polymer tantalum 7343 (Panasonic 10TPE220ML, ESR 25 mΩ), band = + | mandatory: 3V3 → GND as close as possible to the controller's 3V3 pin, flat on P3 under the controller, ~70 cm of wire from the TPS63020 (through X13 and P1) |
 | R15, R16 | 68 k + 100 k | on the power-path board: VUSB → USB_DET (GPIO21), ~3 V with the charger plugged in, 30 µA on USB only; switch off with the charger in, ~60 µA flow from this ~40 k divider into the unpowered 3V3 through GPIO21's protection diode (harmless, well below the pin's injection limit) |
 | R2, R3 | 1 M + 1 M | R2 in line in the harness at the TP4056 B+ pad (the sense wire carries B+ only behind 1 M), R3 on the power-path board: B+ / 2, the cell voltage even on mains (VSYS is then the USB rail, ~4.6 V); the VBAT/2 wire goes to GPIO1 (≈ 2 µA standing, C6 holds the reading) |
-| Q4, R23, R24 | BC547B NPN + 1 M + 330 k (1/4 W) | VSYS sense (GPIO37, low = rail up, threshold 2.3–2.7 V with the Vbe spread, inside the 2.3–3.0 V window of FUNC-POWER-VSENSE-001; VSYS only crosses 2.3–2.5 V at power-up or cut-off, where a silent amplifier is harmless): R23 soldered in line in the harness at the power-path board end (the wire through the left tube only carries VSYS behind 1 M), then X14 → R24 base → GND and Q4 standing on the carrier, collector bridged to IO37 (internal pull-up only while reading), ~3–4 µA |
+| Q4, R23, R24 | BC547B NPN + 1 M + 330 k (1/4 W) | VSYS sense (GPIO47, low = rail up, threshold 2.3–2.7 V with the Vbe spread, inside the 2.3–3.0 V window of FUNC-POWER-VSENSE-001; VSYS only crosses 2.3–2.5 V at power-up or cut-off, where a silent amplifier is harmless): R23 soldered in line in the harness at the power-path board end (the wire through the left tube only carries VSYS behind 1 M), then X14 → R24 base → GND and Q4 standing on the carrier, collector bridged to IO47 (internal pull-up only while reading), ~3–4 µA |
 | C6 | 0.1 µF ceramic ("104"), never tantalum nor film | GPIO1 → GND at the S3: a tantalum's leakage would skew the reading by up to 0.5 V; film is too wide |
 | C8 | 0.1 µF ceramic ("104") | GPIO21 → GND at the S3: USB_DET comes out of a ~40 k divider and runs along the amplifier pair in the left tube |
 | C2, C3 | 10 µF 16 V tantalum (+ to 3V3) or X5R / X7R ceramic, + 0.1 µF ceramic | on P1, between the 3V3 and GND strips |
@@ -33,19 +33,19 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
 | R18 | 10 k | on P2, amplifier SD → GND: the amplifier stays off at boot and in sleep despite its board's pull-up (SD < 0.16 V) |
 | C7 | 470 µF 10 V low-ESR electrolytic, Panasonic EEUFC1A471, Ø8 × 11.5, − to GND | on the amplifier VIN / GND pins (module side of X5), lying behind the board |
 | R11, R13, R14, R20 | 33 Ω | in series at the S3: microSD CLK, amplifier BCLK and LRC, screens MOSI |
-| R12, R19 | 47 Ω (up to 100 Ω) | on the S3 carrier: split SCK, R12 → screen 1, R19 → screen 2 through its own wire |
+| R12, R19 | 47 Ω (up to 100 Ω) | on P3: split SCK, R12 → screen 1, R19 → screen 2 through its own wire |
 | R5–R9 | 10 k | microSD pull-ups (CMD, D0–D3) to SD_3V3, if the reader has none |
-| Q5, R22 | AO3401A + 100 k | on the power-path board: cuts the microSD 3V3 in sleep (GPIO36 SD_EN low = on; R22 gate → 3V3 keeps it off while the pin floats) |
+| Q5, R22 | AO3401A + 100 k | on the power-path board: cuts the microSD 3V3 in sleep (GPIO42 SD_EN low = on; R22 gate → 3V3 keeps it off while the pin floats) |
 | C4, C5 | 10 µF 16 V tantalum (+ to SD_3V3) + 0.1 µF ceramic | at the microSD reader (hot insertion) |
 | R17 | 1 k | on P2, in series between the AM312 output and the PIR wire (GPIO3): limits the current if the pin is misconfigured |
 | R21, C12 | 100 Ω + 10 µF 16 V tantalum (+ on PIR_VDD) | on P2 (fc 160 Hz, ~40 dB at 20 kHz): filters the AM312 supply against the backlight PWM ripple on the shared 3V3 |
 | C10, C11 | 10 µF 16 V tantalum (+ to 3V3) + 0.1 µF ceramic | on P2, between the 3V3 and GND strips |
 | U10 | AM312 PIR | top of the right middle column, dome flush in a Ø11.5 front hole (cap glued from the inside), 1.25 mm right of the axis to clear the middle tube; 2.7–12 V, ~15 µA, push-pull output held ~2 s, active high |
-| U11 | BME280 (GY-BME280, 3.3 V) | right leg, the coolest spot, sensor against the wall facing a Ø1.5 vent; I2C 0x76 / 0x77; SDA / SCL / 3V3 / GND from P2 through the right tube |
-| LS1 | speaker, 4–8 Ω | on OUT+ / OUT− (no ground); size not settled (branch `mech-audio`) |
+| U11 | BME280 (GY-BME280, 3.3 V) | right leg, the coolest spot, sensor against the wall facing a Ø2 vent; I2C 0x76 / 0x77; SDA / SCL / 3V3 / GND from P2 through the right tube |
+| LS1 | speaker, 4 Ω 2 W, 25.3 × 13.8 × 7.2 | on OUT+ / OUT− (no ground) |
 | P1, P2 | stripboards 24 × 32 | distribution: P1 left middle under screen 1, P2 right middle under screen 2 |
-| U2 socket | 2 female 2 × 8 headers on the 25.6 × 34.4 carrier (P3) | the S3 plugs in; all its wires are soldered on the back of the carrier |
-| X1–X16 | keyed Dupont (X1–X9, X15), JST-XH (X10, X12, X13, X14, X16) | one connector between each module and the harness, nothing to re-solder to test or swap a module; list and keying in the wiring plan |
+| U2 socket | 2 female 1 × 22 headers on the 25.5 × 63.4 carrier (P3) | the controller plugs in; all its wires are soldered on the back of the carrier |
+| X1–X16 | keyed Dupont (X1–X9, X15), JST-XH (X10, X12, X13, X14, X16) | one connector between each module and the harness, nothing to re-solder to test or swap a module; list and keying in *Connectors (demountable wiring)* |
 | (Q2, Q3) | AO3401A + AO3400A or 2N7002 + 10 k | probably not needed: BLK most likely drives an on-board transistor (a few mA). Only if the measurement shows BLK feeds the LEDs |
 
 ## Power and ground
@@ -58,11 +58,11 @@ and the harness guide [spit_harness.html](spit_harness.html). Requirements: `req
   battery, R1 pulls the gate to 0 V and Q1 conducts.
 - Battery cut-off at 3.3 V read on B+ (GPIO1, under load): the TPS63020 holds 3.3 V down to ~2.5 V input, the cut-off
   only spares the cells.
-- The S3 V pin (VBUS) only gets its own USB-C (its contact is removed from the carrier header): a PC's 5 V only feeds
-  the S3 internal regulator (ME6211, 500 mA), never VSYS nor the cells. Flash with the switch on or off. On USB, the
-  ME6211 and the TPS63020 feed the 3V3 together: the TPS63020 in power-save mode does not fight it. Never drive its
-  PS/SYNC high: in forced PWM it can sink current and send the S3 regulator's current back to the cells. On battery, a
-  little 3.3 V leaks back through the ME6211 to VBUS (to measure, cable plugged into a PC that is off).
+- The controller board's 5V pin only gets its own USB-C (its contact is removed from the P3 header): a PC's 5 V only
+  feeds the board's own 3.3 V regulator, never VSYS nor the cells. Flash with the switch on or off. On USB, that
+  regulator and the TPS63020 feed the 3V3 together: the TPS63020 in power-save mode does not fight it. Never drive its
+  PS/SYNC high: in forced PWM it can sink current and send the board regulator's current back to the cells. On battery, a
+  little 3.3 V leaks back through that regulator to the 5V pin (to measure, cable plugged into a PC that is off).
 - To check: the TPS63020 must not start from its output (VSYS < 2.5 V), the max input voltage of the unpowered MAX98357A.
 
 Power path (load sharing): on mains the charger feeds the robot while the cells charge and terminate on their own
@@ -112,10 +112,11 @@ cell datasheet and the TPS63020 input range; the bench measurements may move the
 | I2C | SDA, SCL | ADXL345 (0x53) in the left middle, then BME280 (0x76) and DS3231 (0x68) in the right leg through two tubes; 100 kHz |
 | Motion | PIR | GPIO3 ← AM312 OUT through R17 1 k on P2 (active high) |
 | Battery | VBAT/2 | GPIO1 (ADC1) ← B+ divider |
-| microSD | CLK, CMD, D0 + SD_EN | SDMMC 1-bit, 10 MHz, R11 33 Ω on CLK; SD_EN GPIO36 → Q5 (low = card powered) |
+| microSD | CLK, CMD, D0 + SD_EN | SDMMC 1-bit, 10 MHz, R11 33 Ω on CLK; SD_EN GPIO42 → Q5 (low = card powered) |
 
 The ESP32-S3 routes SPI and I2S to any GPIO. Avoid the strapping pins (GPIO 0, 45, 46; GPIO3 only selects the JTAG
-source when an eFuse is burnt, so it is used as the PIR input) and the USB pins (GPIO 19, 20). GPIO37: VSYS sense (Q4 BC547B and R24 330 k on the carrier, R23 1 M in line in the harness at the power-path board; low = rail present; PLAT-POWER-VSENSE-001). Pin by pin:
+source when an eFuse is burnt, so it is used as the PIR input) and the USB pins (GPIO 19, 20). Nothing on GPIO 26–37 (octal flash and PSRAM, TECH-STORAGE-MEMORY-001); GPIO 47 and 48 work
+at **1.8 V** and never receive 3.3 V; GPIO 43 / 44 go to the board's USB-UART chip, left free. microSD: CLK 39, CMD 40, D0 41. GPIO47: VSYS sense (Q4 BC547B and R24 330 k on the carrier, R23 1 M in line in the harness at the power-path board; low = rail present; PLAT-POWER-VSENSE-001). Pin by pin:
 the carrier plan `../renders/spit_board_s3.svg` and the KiCad schematic (confirm when soldered).
 
 - Through the middle tube go **7 wires** for screen 2 (SCK, MOSI, DC, CS2, RST, 3V3, GND from P1) + BL_EN + 3 for I2S +
@@ -149,7 +150,7 @@ the carrier plan `../renders/spit_board_s3.svg` and the KiCad schematic (confirm
   USB_DET → EXT1 ANY_HIGH on GPIO 2, 3 and 21. Remove from the mask any source already high when going to sleep
   (GPIO21 on mains, GPIO3 while the PIR holds), otherwise the S3 wakes at once. Timed wake-up: the S3 timer. Clear the
   ADXL345 INT_SOURCE and wait for PIR low before sleeping.
-- Sleep target ≤ 0.65 mA with the card cut (PERF-POWER-SLEEP-001), estimate ~0.3–0.5 mA (power_budget.md): remove the S3 RGB LED (GPIO47, 0.3–1 mA even off) and every status LED fed by the
+- Sleep target ≤ 0.65 mA with the card cut (PERF-POWER-SLEEP-001), estimate ~0.3–0.5 mA (power_budget.md): remove the controller board's power LED and RGB LED (GPIO38, which is MIC_WS; 0.3–1 mA even off) and every status LED fed by the
   battery (ZS-042, TPS63020 module, GY-291, microSD reader), keep the TP4056 charge LEDs (USB only); disable the DS3231
   32 kHz output (register 0x0F bit 3); send SLPIN to the screens; `gpio_hold` on CS1 / CS2 / RST / BL_EN / AMP_SD; Q5
   cuts the microSD 3V3 (SD_EN high or floating).
@@ -157,32 +158,32 @@ the carrier plan `../renders/spit_board_s3.svg` and the KiCad schematic (confirm
   (2 µA), the SD card (0.1–0.5 mA), the RGB LED and above all the ZS-042 LED (1–3 mA) would drain it in 1–3 weeks.
   Store an "empty" flag in RTC memory (no wake-up until recharged).
 - Firmware: ignore the cut-off if B+ < 2.5 V; keep BL_EN, AMP_SD and the amplifier I2S off until the supply is
-  validated (VSYS sense on GPIO37, PLAT-POWER-VSENSE-001).
+  validated (VSYS sense on GPIO47, PLAT-POWER-VSENSE-001).
 - Motion sensor uses: wake on approach, lock the PC (BLE keyboard) when leaving.
 
 ## Placement
 
-### Controller: LOLIN S3 Mini
+### Controller: Waveshare ESP32-S3-DEV-KIT-N32R16V
 
-Original **LOLIN S3 Mini** (wemos.cc, 34.3 × 25.4; the model calls it `d1`), ESP32-S3FH4R2: 4 MB flash + **2 MB
-PSRAM** (full frame buffers for both screens), SPI with DMA, native I2S, native **USB-C**, BLE. Buttons 0 / RST at the
-USB end.
-- Vertical in the left middle column, components facing the front, **plugged into a carrier** (`s3_socket`): two
-  2 × 8 female headers on a perfboard of the same outline, 6 mm in front of the lid; every wire is soldered on the
-  carrier's back, never on the S3 (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*). USB-C at the bottom, the board **1 mm above the bottom wall**
-  (`d1_z0` = 2.6), reachable through an **11.6 × 9 mm** floor opening (most USB-C overmolds are ≤ 11.5 wide), in a
-  half-wall recess closed by a black plug. Lay SPIT down to flash, then OTA.
-- Held by strips on the side walls (0.2 play per side) behind the S3 only, along its carrier (its edges and solder
-  joints stay free), 2.5 mm ribs in front in the two pad-free bands (4.5–7 and 27.9–30.4, 2 mm on the RST side where
-  the edge is stepped in, `d1_notch`), behind by the column's two short bottom lid posts (M2.5 × 6) bearing on the
-  carrier's bottom corners and a lid tab at each side of the top band; the lid lug keeps it down. Each button (0, RST)
-  has a hole in its side wall (paper clip), in a half-wall recess closed by a black plug. Values from the LOLIN drawing
-  (`references/s3_mini_dimensions.png`): check on arrival.
-- Carrier wires: a **6–8 cm service loop**; every wire, including those on the edge columns A / J (x 3.8 / 26.6), first
-  runs flat inwards (columns C–H) on the solder side before turning up or down, so nothing lies within 6 mm of the bottom
-  corners (bottom lid posts) nor outside x 5–25 in the lid-tab band 27.9–30.4; nothing over the S3's top band (antenna).
+Board 63.36 × 25.5 × 1.6 (the model calls it `d1`), ESP32-S3-WROOM-2-N32R16V: **32 MB flash, 16 MB PSRAM**, SPI with DMA,
+native I2S, **USB-C**, BLE. BOOT and RESET at the USB end, one on each side of the receptacle.
+- Vertical in the left middle column, components facing the front, **plugged into a carrier** (P3, `s3_socket`): two
+  1 × 22 female headers on a perfboard of the same outline, 6.4 mm in front of the lid; every wire is soldered on the
+  carrier's back, never on the board (layout: `../renders/spit_board_s3.svg`, see *Hand-wired boards*).
+- Both boards stand on the bottom wall, USB-C down, behind an **18.5 × 8 mm** floor opening: wide enough for the plug and,
+  on both sides of it, for a thin tool on BOOT and RESET. It sits in a half-wall recess closed by one black plug. Lay SPIT
+  down to flash, then OTA.
+- Held without touching a solder joint. Sides: strips on the walls behind the board (0.2 play per side). Front: one support
+  on the USB-C's metal shell, one on the module's metal shell. Back: four lid tabs on the carrier's bare hole rows 1 and 24.
+  Top: the lid lug. The two bottom lid posts stop 2.2 mm behind the carrier; clip the joints of holes A2 and J2 short
+  (≤ 1.5 mm), the M2.5 × 6 screw tips end 1.5 mm behind them.
+- **To take it out**: lid off, tilt the top end out towards you, then pull the pair up from behind the two bottom posts and
+  past the small lid stop on the wall; pull the board off its headers on the bench.
+- Carrier wires: a **6–8 cm service loop**; every wire, including those on the edge columns A / J, first runs flat inwards
+  (columns C–H) on the solder side before turning up or down, so nothing lies behind the bottom lid posts nor under the lid
+  tabs (rows 1 and 24); nothing over the module's antenna (top end).
 - **The S3's VBUS pin is only its USB-C** (its contact is pulled out of the carrier's female header, so it never reaches
-  the carrier, where it would sit between GND and MIC_SD): the PC's 5 V reaches only the S3's LDO, never VSYS
+  the carrier, where it would sit between GND and MIC_BCLK): the PC's 5 V reaches only the S3's LDO, never VSYS
   or the cells → **flash / debug with the switch on or off**.
 
 ### Screens
@@ -226,7 +227,7 @@ USB end.
   a **micro-USB breakout** standing against the outer side wall of the foot, solder side to the wall, receptacle facing
   backwards through a notch at the bottom of the lid (centre 10.3 above the floor), so SPIT charges standing up (or
   stays on mains with a charger plugged in). Its back edge rests against the lid, a front stop takes the plug's push;
-  the wires leave forwards. It feeds the TP4056's IN+ / IN− pads; the TP4056's own micro-USB stays unused.
+  the wires leave forwards. It feeds the TP4056's IN+ / IN− pads; the TP4056's own micro-USB is desoldered ([PLAT-POWER-CHARGE-001](../requirements/platform.md#plat-power-charge-001)).
 
   ![heel, lid on](../renders/spit_heel_back.png) ![heel, lid off: breakout on the side wall, switch](../renders/spit_heel_open.png)
 
@@ -259,14 +260,18 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
 
 ![spit, front right: speaker grille](../renders/spit_sound_three_quarter.png)
 
-- **Speaker** 39 × 22 × 10 mm facing the front behind the lower panel (z 30–69): held at the front by two stops
-  (bottom) and the splint's front plate (top), guided by side rails, pressed forward by two tabs on the right middle lid
-  (`lid_mid`; the left one, `lid_mid_left`, has none: they would sit in the S3's wire loop). Insert it after gluing the
-  halves (it crosses the seam).
+- **Speaker** 4 Ω 2 W, 25.3 × 13.8 × 7.2 mm, membrane forward, long axis vertical, just under the splint (z 30–55,
+  bottom half only). Its membrane is flush with its face and its long edges have no rim: it bears only on two 1.5 mm
+  pads under its short-end tabs (the membrane keeps ~1 mm in front of it): the lower one on the column wall, the upper
+  one on a crossbar of the column across the panel hole, on which the black plug rests too (the plug carries nothing).
+  It slides in from the lid side into a four-sided cradle: side rails rising at 45° from the side walls, a stop under
+  it slotted for its lower nub, a stop over it slotted for the solder block and its wires. It is **glued**: hot glue on both tabs and a bead along the long sides (it also seals the front from
+  the back; the closed column is the enclosure). Never cyanoacrylate near the membrane. Nothing on the lid touches it
+  (`lid_mid` and `lid_mid_left` are now the same). To replace it, release the hot glue with a drop of isopropyl alcohol.
 - **Grille**: horizontal slots (1.2 mm every 3 mm) in that column's black plug → `mechanical/stl/spit_inserts_speaker.stl`.
-- **Amplifier** MAX98357A (~19.4 × 18) in a slot on the inner front wall just above the splint (z 76.7–94.7). I2S0
+- **Amplifier** MAX98357A clone breakout (17.7 along its 7-pin header × 18.8, measured) in a slot on the inner front wall just above the splint (z 76.7–95.5). I2S0
   BCLK / LRC / DIN, VIN / GND on their own pair, C7 470 µF (Ø8 × 12) soldered on VIN / GND and lying across behind the
-  board, between X6 and X5 (`c7`). GAIN default (9 dB); SD on AMP_SD (see *Signals*).
+  board, below X5 (`c7`); the speaker pair is soldered on OUT+ / OUT− (no screw terminal, no X6). GAIN default (9 dB); SD on AMP_SD (see *Signals*).
 - **Microphone** INMP441 (10 × 10, castellated) in the left middle column between the upper screw posts, just under
   P1, far from the speaker: top-port MEMS, **chip side against the wall**, the sound hole facing a Ø2 hole in the
   vertical decor groove (invisible). Seal with a ring of foam tape, never glue on it. Own I2S1 (GPIO 14, 38, 15, local
@@ -306,7 +311,7 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
   on the board; INT1 → GPIO2 for tap / motion wake-up.
 - **BME280** (purple GY-BME280, 3.3 V, no regulator: check) in the **right leg** above its third screw row
   (z ≈ 190–205), the coolest place (far from the S3, the TPS63020 and the charger): board in a slot on the inner front
-  wall, sensor side against the wall, facing a Ø1.5 vent (`bme_b`, `bme_port_dz` MEASURE). Read it right after waking
+  wall, sensor side against the wall, facing a Ø2 vent (`bme_b`, `bme_port_dz` MEASURE). Read it right after waking
   up and calibrate an offset. Uses: weather trend from the pressure, comments on the room's humidity.
 - **DS3231** RTC (ZS-042, CR2032) in the **right leg** above the top cell shelf (z ≈ 107–145), CR2032 holder against
   the wall, its 6-pin right-angle header kept and pointing **up** through a notch in the slot's top stop (X8). With a
@@ -323,7 +328,7 @@ SPIT talks **through its lower black panel** (right middle column, `speaker_col 
   a **12.5 × 2.2 slot in the left leg lid** (`lid_leg_sd`, push-push). The latched card
   sticks out of the lid face (5 mm, see below): pulled by hand.
 - SDMMC 1-bit (CLK, CMD, D0; 10 k pull-ups R5–R9 on CMD, D0–D3 to its switched 3V3 if the reader has none), 3V3 from
-  the TPS63020 next to it, **switched by Q5** AO3401A on the power-path board (SD_EN on GPIO36, low = on, R22 100 k gate
+  the TPS63020 next to it, **switched by Q5** AO3401A on the power-path board (SD_EN on GPIO42, low = on, R22 100 k gate
   pull-up keeps it off while the pin floats), a **dedicated GND** from P1 twisted with CLK through the left tube; R11
   33 Ω on CLK at the S3, C4 10 µF + C5 100 nF at the reader (hot insertion), **10 MHz**. Files can also be copied as
   USB mass storage through the S3's USB-C.
@@ -339,9 +344,9 @@ as the amplifier on the other side: free.
 
 ### Switch
 
-- **Switch** SW1: mini slide switch (body 12.95 × 6.9, lever 3.88 × 3.88 counted as 4 × 4, 6 mm travel) in the
-  **left leg** floor, upside down on a 4 mm pad (45° slope) inside a 2 mm frame. The lever tip sits **0.5 mm above the
-  underside of the floor**: nothing sticks out, it is flipped with a pen tip through the 10.6 × 4.6 slot. Wired after
+- **Switch** SW1: slide switch TC-R13-603C-05 (3 A; body 9.75 × 8.17, travel 2.2, measured) in the **left leg** floor,
+  upside down, its plate seated in a pocket of its outline on a pad (45° slope). The lever tip sits **0.5 mm above the
+  underside of the floor**: nothing sticks out, it is flipped with a pen tip through the 6.8 × 4.5 slot. Wired after
   the power-path merge, before VSYS; charging works with it off.
 
 ## Wiring
@@ -363,14 +368,14 @@ a bus is drawn as its wires side by side, and the bars across a wire near its en
 | red, 26 AWG, **yellow band** | VPATH: power-path board → floor switch |
 | red / black, 26 AWG, **orange band** | VSYS / power GND: switch → star → TPS63020; own twisted pair → amplifier VIN |
 | red / black, 26 AWG, **purple band** | VUSB / GND: charge port → TP4056 IN+ / IN− and the power-path board |
-| white / blue, 26 AWG | 3V3 / logic GND: TPS63020 → left tube → P1 → S3 Mini 3V3 pin |
+| white / blue, 26 AWG | 3V3 / logic GND: TPS63020 → left tube → P1 → controller 3V3 pin |
 | white / blue, 30 AWG | 3V3 / GND of the screens (screen 2 through the middle tube) and sensors; microSD 3V3 local |
 | grey, 26 AWG | speaker (+ marked with a pen at both ends) |
 | yellow green red purple orange | SPI ×5 (SCK, MOSI, DC, CS, RST) to screen 1 (local) and screen 2 (through the middle tube) |
 | yellow purple green, 1 ring | I2S0 to the MAX98357A, I2S1 from the INMP441 |
 | yellow green, 2 rings | I2C (SCL, SDA) chain to the right leg |
 | yellow purple green, 3 rings | microSD CLK, CMD, D0 (+ blue GND, 3 rings) |
-| brown · red · orange | BL_EN, AMP_SD (1 ring) · PIR (1 ring) · USB_DET |
+| brown · red · orange | BL_EN, AMP_SD (1 ring), SD_EN (3 rings) · INT1, PIR (1 ring) · USB_DET |
 | grey, 30 AWG | analog sense: VBAT/2, VSENSE_B |
 | grey | amplifier → speaker |
 
@@ -395,8 +400,8 @@ With 28 AWG signals the middle tube would be ~60 % full (very hard to pull and t
 - **Twisted pairs**: B+/B−, the amp's VSYS/GND, microSD CLK/GND. 26 AWG drops < 0.1 V on the power runs.
 - Deburr the tube ends, strain relief (heat-shrink / hot glue) at the solder joints, a short heat-shrink sleeve on the
   bundle where it leaves each tube. Thread bare wires, crimp / solder after.
-- **Tie anchors** (`ties`, `TIES`): 15 printed bridges on the side walls for a 2.5 mm cable tie (left leg 112 / 179 /
-  218, left middle 50 / 80 / 128 on both walls, right middle 106 / 178 on both walls, right leg 111 / 179), clear of
+- **Tie anchors** (`ties`, `TIES`): 13 printed bridges on the side walls for a 2.5 mm cable tie (left leg 112 / 179 /
+  218, left middle 80 / 128 on both walls, right middle 106 / 178 on both walls, right leg 111 / 179), clear of
   the screw posts and splints and ≥ 20 mm below the tube axis. In the screen band the two lid ribs channel the bundle.
 
 ### Colour code
@@ -422,9 +427,9 @@ and only loose ones on the 30 AWG.
 | yellow (clocks) | SCK · BCLK, MIC_BCLK (1) · SCL (2) · SD_CLK (3) | 3.6 m |
 | green (data) | MOSI · DIN, MIC_SD (1) · SDA (2) · SD_D0 (3) | 3.5 m |
 | purple (select / frame) | CS1, CS2 · LRC, MIC_WS (1) · SD_CMD (3) | 2.5 m |
-| red (status) | DC, INT1 · PIR, PIR OUT (1) | 2.0 m |
+| red (status) | DC, INT1 · PIR, PIR OUT (1) | 1.8 m |
 | orange | RST, USB_DET | 1.5 m |
-| brown (enables) | BL_EN · AMP_SD (1) · SD_EN (3) | 2.2 m |
+| brown (enables) | BL_EN · AMP_SD (1) · SD_EN (3) | 2.1 m |
 | grey (analog sense) | VBAT/2, VSENSE_B | 1.5 m |
 
 Middle tube: SCK yellow, MOSI green, CS2 purple, DC red, RST orange, BL_EN brown, BCLK / LRC / DIN yellow / purple /
@@ -449,7 +454,7 @@ Names: **P1–P4** are the hand-wired boards, **X1–X16** the connectors only, 
 
 **Where to start**: [spit_harness.html](spit_harness.html) and its printable copy [spit_harness.pdf](spit_harness.pdf) (A4: each step's instructions on one page, its
 diagram on its own page(s), in portrait or landscape, split by tube when the text would print under 7 pt; `python3 -I tools/harness.py`, the PDF through headless Firefox with `tools/html2pdf.py`) list all 112 wires in 7 bench-tested
-steps (power block, charge port / switch / cells, S3 carrier, P1 and the left middle, left tube, middle tube and the
+steps (power block, charge port / switch / cells, controller support board, P1 and the left middle, left tube, middle tube and the
 right middle, right tube and the right leg), each wire with both ends: grey dot = soldered, blue D = Dupont, orange
 XH = JST-XH, F / M = female / male contact; block frames: green = board P, purple = module, blue = Dupont side,
 orange = JST-XH side. The board drawings below use the same end code.
@@ -467,21 +472,21 @@ the other contacts with their signal) and the tables of parts, links and wires (
 
 | Board | Size, holes | Drawing |
 |---|---|---|
-| **P3** S3 carrier (left middle, z 8–43) | 25.6 × 34.4 pad board, 10 × 13 | `../renders/spit_board_s3.svg` |
+| **P3** controller support board (left middle, z 1.6–65) | 25.5 × 63.4 pad board, 10 × 24 | `../renders/spit_board_s3.svg` |
 | **P1** (left middle, below screen 1) | 24 × 32 stripboard, 9 × 12 | `../renders/spit_board_p1.svg` |
 | **P2** (right middle, below screen 2) | 24 × 32 stripboard, 9 × 12 | `../renders/spit_board_p2.svg` |
 | **P4** power-path board (left leg, z 170.8) | 26.6 × 20 pad board, 10 × 8 | `../renders/spit_board_power.svg` |
 
-![S3 carrier](../renders/spit_board_s3.svg)
+![controller support board](../renders/spit_board_s3.svg)
 ![P1](../renders/spit_board_p1.svg) ![P2](../renders/spit_board_p2.svg)
 ![power-path board](../renders/spit_board_power.svg)
 
-- **S3 carrier**: the 2 × 8 female headers and every part (R11–R14, R19, R20, C6, C8 standing, C1 lying flat) on the component side
-  under the S3; on the solder side only the GND bus (column E), the bridges, four insulated jumpers and the 28 wires,
-  each soldered on its pin's tail or pad and leaving inwards. Cut 1.2 mm below row 1 and 2.7 mm above row 13 (row 4,
-  the first pin row, 8.8 mm above the S3's USB edge). The headers are glued to the board (only single-sided pads hold
-  them); the V (VBUS) contact is pulled out. Rows 3 and 12 stay clear at the edges (lid tabs), rows 12–13 under the
-  antenna stay empty.
+- **P3, controller support board**: the two 1 × 22 female headers and every part (R11–R14, R19, R20, R24, Q4, C6, C8 standing, C1
+  lying flat) on the component side, under the controller; on the solder side only the GND bus (column G), the bridges, two
+  insulated jumpers and the 28 wires, each soldered on its pin's tail or pad and leaving inwards. Same outline as the
+  controller board, row 2 = its first pin row, 5 mm above its USB edge. The headers are glued to the board; the 5V contact is
+  pulled out. Rows 1 and 24 stay bare (lid tabs), row 23 carries only header pins (antenna), no wire behind the two bottom
+  lid posts (A2, B2, I2, J2).
 - **P1 / P2**: wires go in from the component side and are soldered on the copper side (towards the lid); P2 has one
   strip cut (C11) for the series resistor R10, R17 standing from strip 2 to strip 4, and an insulated jumper I10 → I5 on the copper side. Only
   30 AWG in columns A / I, bent inwards (the front stops cover 1.5 mm of each edge); parts ≤ 9 mm tall.
@@ -493,9 +498,10 @@ the other contacts with their signal) and the tables of parts, links and wires (
 
 ### Connectors (demountable wiring)
 
-Everything is tested **on the bench first**, then fitted, and any module can come out again **without
-re-soldering**. The harness is soldered once (P1, P2, the S3's carrier, the power-path board, the cell plates and the
-bundles through the tubes, which cannot be threaded with connectors on them anyway); **every module plugs into it**.
+Every step is tested before the next one, the first four **on the bench**; the bundles cross the tubes bare, with the columns
+already joined, and their free ends are finished afterwards (connectors do not pass the tubes). Any module can come out again
+**without re-soldering**. The harness is soldered once (P1, P2, P3, the power-path board, the cell plates and the
+bundles through the tubes); **every module plugs into it**.
 One family for nearly everything: **2.54 mm Dupont crimp housings**, pushed straight onto the modules' own header pins,
 so on the bench the same modules take ordinary breadboard jumpers. Where a header has no room (the microphone, the
 AM312, the microSD), a 5–6 cm pigtail soldered on the module ends in an inline Dupont pair. The 26 AWG power wires get
@@ -520,13 +526,12 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
 
 | Ref | Module ↔ harness | Type · keying (pin order from pin 1) | Where (z, mm) |
 |---|---|---|---|
-| (socket) | **LOLIN S3 Mini** ↔ its carrier | 2 × (2 × 8) female headers, 8.5 high | left middle, 8–43: open the lid, slide S3 + carrier out on their wire loop, pull the S3 off |
+| (socket) | **controller board** ↔ P3 | two 1 × 22 female headers, 8.4 high, the 5V contact removed | left middle, 1.6–65: open the lid, take the pair out on its wire loop (*Controller*), pull the board off |
 | X1 | screen 1 | Dupont 1 × 8 (GND VCC SCL SDA RES DC CS BLK) on a **right-angle header** on the screen's back, pins down; the housing lies flat on the back · **1 mm rib glued on its lid-side face**: reversed, the rib hits the screen board | left middle, 205–223 |
-| X2 | ADXL345 | Dupont 1 × 8 (GND VCC CS INT1 INT2 SDO SDA SCL; 5 wires) · **INT2 pin pulled**, its cavity plugged · SDA / SCL contacts carry **two wires** (S3 carrier + on to P2); VCC / GND come from X3's harness side | left middle, along its left edge, 103–124 |
+| X2 | ADXL345 | Dupont 1 × 8 (GND VCC CS INT1 INT2 SDO SDA SCL; 5 wires) · **INT2 pin pulled**, its cavity plugged · SDA / SCL contacts carry **two wires** (P3 + on to P2); VCC / GND come from X3's harness side | left middle, along its left edge, 103–124 |
 | X3 | INMP441 | pigtail + inline Dupont 1 × 6 (SCK WS SD VDD GND + 1 empty; L/R bridged to GND on the board) · empty position plugged on the female side · VDD / GND female contacts carry **two wires** (from P1 + on to X2), so unplugging the mic keeps the ADXL345 powered | left middle, parked against the lid, 103–131 |
 | X4 | screen 2 | as X1 | right middle, 205–223 |
 | X5 | MAX98357A | **two housings**: 1 × 4 (LRC BCLK DIN GAIN) with the **GAIN pin pulled**, cavity plugged, + 1 × 3 (SD GND VIN) · the 3-way reversed only swaps SD and VIN through R10 1 k (harmless); mark the 4-way's side | right middle, top edge of the amp, ~93 |
-| X6 | speaker | Dupont 1 × 2 on a 2-pin header in place of the screw terminal · no key (reversed = polarity swap, harmless) | right middle, bottom edge of the amp, ~78 |
 | X7 | AM312 | pigtail + inline Dupont 1 × 4 (VIN OUT GND + 1 empty) · empty position plugged | right middle, parked against the lid beside the screen, 191–225 |
 | X8 | DS3231 (ZS-042) | Dupont 1 × 6 on its right-angle header (32K SQW SCL SDA VCC GND; 4 wires) · **32K pin pulled**, cavity plugged | right leg, above the board, 145–166 |
 | X9 | BME280 | Dupont 1 × 4 (VCC GND SCL SDA) · no key: reversed, the I2C bus just hangs (no supply short) · all 4 contacts carry **two wires** (from P2 + on to X8) | right leg, top edge, ~204 |
@@ -545,9 +550,9 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
   bench-tested as one unit; X10, X12–X14 and X16 are its only joints with the rest, parked in the free cavity above the TP4056
   (z 144–166, y 18–29). The boards go into their flat slots **one by one** from the back, bottom-up, on their loops;
   the through-wires (microSD, right cell) run in the front channel.
-- **S3 carrier**: **single-sided perfboard with separate pads** (not stripboard: the S3's pins sit in two double rows), cut to
-  25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs, bottom corners free for the lid posts. Wires on its back in the 6 mm gap with a
-  **6–8 cm service loop**; C1, R11–R14, R19, R20, C6 and C8 stand on its component side under the S3
+- **P3, controller support board**: **perfboard with separate pads** (not stripboard), cut to 25.5 × 63.4, first and last rows
+  bare for the lid tabs, bottom corners free of wires for the lid posts. Wires on its back in the 6 mm gap with a
+  **6–8 cm service loop**; C1, R11–R14, R19, R20, C6 and C8 stand on its component side under the controller
   (`../renders/spit_board_s3.svg`).
 - **Two wires in one contact** (X2 SDA / SCL, X3 VDD / GND, X9 VCC / GND / SCL / SDA: 8 contacts): crimp both 30 AWG
   together without folding.

@@ -16,7 +16,7 @@ SPIT robot ("SPit Is not TARS", after TARS from *Interstellar*), 4-column varian
   branch's changes (`plan:`); the questions asked to me on that branch live there while open. An answered question
   leaves `status.md` and `open_questions.md`: its answer goes into the document it changes (measurements, requirement,
   model, README). A blocker shared with main is an item of `open_questions.md`, named by its ID in `status.md`, never copied. Remove it before the branch is merged (main has none).
-- Branch `bench-tests`: bench firmware for the D1 mini and the S3 Mini, not merged.
+- Branch `bench-tests`: bench firmware for the controller (`s3/`) and the D1 mini, not merged.
 - Requirements: draft a whole domain for review; keep a requirement `draft` while a bench measurement is pending;
   a PLAT requirement is validated only after its FUNC / TECH parent.
 

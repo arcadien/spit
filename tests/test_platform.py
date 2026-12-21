@@ -10,8 +10,22 @@ def vusb(sch):
 
 
 def s3_pin(sch, gpio):
-    """net on GPIO `gpio` of the S3 Mini"""
-    return sch.net(sch.refs('LOLIN_S3_Mini')[0], str(gpio))
+    """net on GPIO `gpio` of the controller board"""
+    return sch.net('U2', str(gpio))
+
+
+@pytest.mark.req('TECH-STORAGE-MEMORY-001')
+def test_tech_storage_memory_001_memory_pins_free_and_1v8_pins_never_driven_high(sch):
+    # Given the controller board U2, its pins numbered by GPIO
+    # When reading its value and the nets of its pins
+    # Then it is the 32 MB flash / 16 MB PSRAM version
+    assert 'N32R16V' in sch.values['U2']
+    used = {p: sch.nets[n] - {('U2', p)} for p, n in sch.part_nets('U2').items()}
+    # And nothing is wired to the pins of its octal memories
+    assert [p for p in map(str, range(26, 38)) if used.get(p)] == []
+    # And the 1.8 V pins see only NPN collectors (pulled to ground, never to 3.3 V)
+    for p in ('47', '48'):
+        assert all(sch.parts[r] == 'Q_NPN' and pin == 'C' for r, pin in used.get(p, ())), p
 
 
 @pytest.mark.req('PLAT-POWER-CHARGE-001')
@@ -78,8 +92,8 @@ def test_plat_power_reg_003_220uF_tantalum_on_3v3_at_the_s3(sch):
     # Then it is the 220 µF polarised capacitor, + on +3V3, - on GND
     assert sch.parts['C1'] == 'C_Polarized' and sch.value('C1') == '220µ'
     assert sch.between('C1') == ('+3V3', 'GND')
-    # And the S3 Mini's 3V pin is on that same +3V3 net
-    assert sch.net(sch.refs('LOLIN_S3_Mini')[0], '3V') == '+3V3'
+    # And the controller board is on that same +3V3 net
+    assert 'U2' in {r for r, _ in sch.nets['+3V3']}
 
 
 @pytest.mark.req('PLAT-POWER-DIST-001')
@@ -124,15 +138,17 @@ def test_plat_power_detect_001_usb_det_divider_on_gpio21(sch):
 
 
 @pytest.mark.req('PLAT-POWER-VSENSE-001')
-def test_plat_power_vsense_001_npn_from_vsys_to_gpio37(sch):
-    # Given GPIO37 of the S3
-    io37 = s3_pin(sch, 37)
+def test_plat_power_vsense_001_npn_from_vsys_to_gpio47(sch):
+    # Given GPIO47 of the S3
+    io47 = s3_pin(sch, 47)
     # When following the transistor on that pin
     # Then it is the collector of an NPN whose emitter is on GND
-    npn = [r for r, p in sch.nets[io37] if sch.parts.get(r, '').startswith('Q_NPN')]
+    npn = [r for r, p in sch.nets[io47] if sch.parts.get(r, '').startswith('Q_NPN')]
     assert len(npn) == 1
     q = npn[0]
-    assert sch.net(q, 'C') == io37 and sch.net(q, 'E') == 'GND'
+    assert sch.net(q, 'C') == io47 and sch.net(q, 'E') == 'GND'
+    # And nothing else is on that line: only the internal pull-up feeds it (1.8 V pin)
+    assert {r for r, _ in sch.nets[io47]} == {q, 'U2'}
     # And its base sits between 1M from VSYS and 330k to GND (threshold 2.3–2.7 V)
     base = sch.net(q, 'B')
     feeds = {sch.value(r): set(sch.between(r)) - {base} for r, _ in sch.nets[base] if r.startswith('R')}
@@ -147,6 +163,6 @@ def test_plat_power_gate_001_q5_switches_the_sd_card_supply(sch):
     # Then Q5 switches +3V3 (source) to SD_3V3 (drain, the reader's VCC)
     assert sch.value('Q5') == 'AO3401A' and sch.parts['Q5'] == 'Q_PMOS'
     assert sch.net('Q5', 'S') == '+3V3' and sch.net('Q5', 'D') == sch.net(sd, 'VCC')
-    # And its gate is on SD_EN (GPIO36), pulled up to +3V3 by R22 100k
-    assert sch.net('Q5', 'G') == s3_pin(sch, 36)
-    assert sch.value('R22') == '100k' and set(sch.between('R22')) == {'+3V3', s3_pin(sch, 36)}
+    # And its gate is on SD_EN (GPIO42), pulled up to +3V3 by R22 100k
+    assert sch.net('Q5', 'G') == s3_pin(sch, 42)
+    assert sch.value('R22') == '100k' and set(sch.between('R22')) == {'+3V3', s3_pin(sch, 42)}

@@ -85,7 +85,7 @@ derives_from: [FUNC-POWER-PATH-001](functional.md#func-power-path-001)
 
 derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
-**Description:** SW1, a mini slide switch in the floor of the left leg, sits after the power-path merge (VPATH) and before VSYS. Its contacts are rated ≥ 1 A. Its temperature rise is ≤ 10 °C after 10 min at 1 A. SW1 is rated 3 A 125 V (marking, see [measurements.md](../hardware/measurements.md)); pending: the temperature-rise bench check.
+**Description:** SW1, a mini slide switch in the floor of the left leg, sits after the power-path merge (VPATH) and before VSYS. Its contacts are rated ≥ 2 A (the 4 Ω speaker's peaks reach ~1 A on VSYS on top of the ~0.3 A of the rest). Its temperature rise is ≤ 10 °C after 10 min at 2 A. SW1 is rated 3 A 125 V (marking, see [measurements.md](../hardware/measurements.md)); pending: the temperature-rise bench check.
 
 ### PLAT-POWER-REG-001
 
@@ -97,7 +97,7 @@ derives_from: [FUNC-POWER-SWITCH-001](functional.md#func-power-switch-001)
 
 derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
-**Description:** A TPS63020 buck-boost module (U9, left leg) is fed from VSYS on its own pair, with EN tied to VIN (always on after SW1). Its output goes to P1 and then the S3 Mini's 3V3 pin. With nothing on its output, VOUT is 3.3 V ± 3 % (never 5 V) and its input idle current is < 0.1 mA (see [power_budget.md](../hardware/power_budget.md)); a few mA means it is stuck in PWM.
+**Description:** A TPS63020 buck-boost module (U9, left leg) is fed from VSYS on its own pair, with EN tied to VIN (always on after SW1). Its output goes to P1 and then the controller board's 3V3 pin. With nothing on its output, VOUT is 3.3 V ± 3 % (never 5 V) and its input idle current is < 0.1 mA (see [power_budget.md](../hardware/power_budget.md)); a few mA means it is stuck in PWM.
 
 ### PLAT-POWER-REG-002
 
@@ -109,11 +109,11 @@ derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
 derives_from: [TECH-POWER-REG-002](technical.md#tech-power-reg-002)
 
-**Description:** The TPS63020's PS/SYNC pin is tied to GND (power-save mode) and is never pulled high: forced PWM could sink current from the 3.3 V rail when the S3's ME6211 LDO drives it too.
+**Description:** The TPS63020's PS/SYNC pin is tied to GND (power-save mode) and is never pulled high: forced PWM could sink current from the 3.3 V rail when the controller board's own regulator drives it too.
 
 ### PLAT-POWER-REG-003
 
-**Title:** C1 220 µF low-ESR polymer capacitor at the S3 3V pin
+**Title:** C1 220 µF low-ESR polymer capacitor at the controller's 3V3 pin
 
 **Status:** validated
 
@@ -121,7 +121,7 @@ derives_from: [TECH-POWER-REG-002](technical.md#tech-power-reg-002)
 
 derives_from: [TECH-POWER-REG-001](technical.md#tech-power-reg-001)
 
-**Description:** C1, a 220 µF 10 V low-ESR polymer capacitor (ESR ≤ 25 mΩ), sits at the S3 Mini's 3V pin on the carrier, with + on 3V3. The fitted part and why it is needed: [design_notes.md](../hardware/design_notes.md) (*Parts*).
+**Description:** C1, a 220 µF 10 V low-ESR polymer capacitor (ESR ≤ 25 mΩ), sits at the controller board's 3V3 pin on its support board, with + on 3V3. The fitted part and why it is needed: [design_notes.md](../hardware/design_notes.md) (*Parts*).
 
 ### PLAT-POWER-DIST-001
 
@@ -161,7 +161,7 @@ derives_from: [FUNC-POWER-DETECT-001](functional.md#func-power-detect-001)
 
 ### PLAT-POWER-VSENSE-001
 
-**Title:** VSYS sense: NPN level detector into GPIO37
+**Title:** VSYS sense: NPN level detector into GPIO47
 
 **Status:** validated
 
@@ -169,11 +169,11 @@ derives_from: [FUNC-POWER-DETECT-001](functional.md#func-power-detect-001)
 
 derives_from: [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001)
 
-**Description:** BC547: base from VSYS through 1 MΩ, 330 kΩ base to GND, emitter to GND, collector to GPIO37 with the internal pull-up enabled only while reading. Rail present = GPIO37 low, from a VSYS threshold inside the 2.3–3.0 V window of [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001) (below the minimum of the rail on battery); no voltage above 3V3 reaches the pin. The wire through the tube carries VSYS only behind 1 MΩ. Fitted: BC547B (Q4). Placement, threshold spread and standing current: [design_notes.md](../hardware/design_notes.md) (*Parts*) and [power_budget.md](../hardware/power_budget.md).
+**Description:** BC547: base from VSYS through 1 MΩ, 330 kΩ base to GND, emitter to GND, collector to GPIO47 with the internal pull-up enabled only while reading. GPIO47 works at 1.8 V: only that internal pull-up feeds the line, nothing outside the controller does. Rail present = GPIO47 low, from a VSYS threshold inside the 2.3–3.0 V window of [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001) (below the minimum of the rail on battery); no voltage above 3V3 reaches the pin. The wire through the tube carries VSYS only behind 1 MΩ. Fitted: BC547B (Q4). Placement, threshold spread and standing current: [design_notes.md](../hardware/design_notes.md) (*Parts*) and [power_budget.md](../hardware/power_budget.md).
 
 ### PLAT-POWER-VBUS-001
 
-**Title:** S3 Mini VBUS contact removed from the carrier header
+**Title:** Controller board's 5 V contact removed from its support's header
 
 **Status:** draft
 
@@ -181,11 +181,11 @@ derives_from: [FUNC-POWER-VSENSE-001](functional.md#func-power-vsense-001)
 
 derives_from: [TECH-POWER-VBUS-001](technical.md#tech-power-vbus-001)
 
-**Description:** The S3 Mini's VBUS pin reaches only its own USB-C connector: the matching contact is pulled out of the carrier's female header, so VBUS touches no carrier net.
+**Description:** The controller board's 5 V pin is connected only on that board (its USB-C receptacle and its own regulator): the matching contact is pulled out of the support board's female header, so the 5 V pin touches no net of the support board.
 
 ### PLAT-POWER-GATE-001
 
-**Title:** Q5 switches the microSD 3V3 from SD_EN on GPIO36
+**Title:** Q5 switches the microSD 3V3 from SD_EN on GPIO42
 
 **Status:** validated
 
@@ -193,7 +193,7 @@ derives_from: [TECH-POWER-VBUS-001](technical.md#tech-power-vbus-001)
 
 derives_from: [FUNC-POWER-GATE-001](functional.md#func-power-gate-001)
 
-**Description:** Q5 (AO3401A, on the power-path board) switches +3V3 to SD_3V3 on the high side. Its gate is on SD_EN (GPIO36, low = card powered), and R22 100 kΩ pulls the gate up to 3V3 so the card stays off while the pin floats.
+**Description:** Q5 (AO3401A, on the power-path board) switches +3V3 to SD_3V3 on the high side. Its gate is on SD_EN (GPIO42, low = card powered), and R22 100 kΩ pulls the gate up to 3V3 so the card stays off while the pin floats.
 
 ### PLAT-POWER-SLEEP-001
 
@@ -205,7 +205,7 @@ derives_from: [FUNC-POWER-GATE-001](functional.md#func-power-gate-001)
 
 derives_from: [TECH-POWER-SLEEP-001](technical.md#tech-power-sleep-001)
 
-**Description:** The power or status LEDs are removed from the ZS-042, the TPS63020 module, the GY-291, and the microSD breakout (the BME280 board has none), and the S3 Mini's RGB LED (GPIO47) is removed too. The TP4056 charge LEDs stay (they run on USB power only).
+**Description:** The power or status LEDs are removed from the ZS-042, the TPS63020 module, the GY-291, and the microSD breakout (the BME280 board has none), and the controller board's power LED and RGB LED (on GPIO38, which MIC_WS uses) are removed too. The TP4056 charge LEDs stay (they run on USB power only).
 
 ### PLAT-POWER-SLEEP-002
 
@@ -267,6 +267,18 @@ derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
 
 **Description:** Each column joint turns on a brass tube (7.93 measured outer Ø), glued into one column and turning in the next. The pivot bores are horizontal when the columns print front face down, so they are teardrop-shaped (point toward the print top, self-supporting 45° ceiling, no support inside the bore). Drawn Ø: glued side 8.00 (tight: sanded to fit, no play), turning side 8.02 (turning force and side play within [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)); see [measurements.md](../hardware/measurements.md). Each pivot bore sits in a solid block from the front wall to 2.5 mm behind its Ø14 boss, from 3 mm below the boss up into the column top wall: ≥ 3.5 mm of wall around the bore, including at the teardrop point, so the tube pushing across the layers does not split them. Tight beats loose: a bore that binds is sanded or reamed with an 8 mm drill. The bore clearance alone would let the column tilt ~1° on the tube (~4 mm at the foot); the tilt is taken out by the retaining collar, glued on the tube against the inner face of the turning boss with a 0.1 mm paper shim, removed once cured: the boss is then held between the collar and the bearing ring with ≤ 0.1 mm axial play.
 
+### PLAT-MECH-COLLAR-001
+
+**Title:** Each joint is held together by a collar glued on its tube, its bore sized for the print process
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [FUNC-MECH-JOINT-001](functional.md#func-mech-joint-001)
+
+**Description:** Each joint is held together axially by a printed collar glued on the tube inside the turning column, against its boss: the turning column cannot slide off the tube, and still turns. The collar bore is its own dimension, sized for the print process used (printer, filament, print orientation), not derived from the pivot bores: the collar goes on the tube by hand up to the boss, without play that would let it tilt. The calibrated value and its measurements are recorded in [measurements.md](../hardware/measurements.md).
+
 ### PLAT-MECH-SDSLOT-001
 
 **Title:** microSD breakout held sideways by its grooves, 0.5 mm per side
@@ -289,7 +301,7 @@ derives_from: [TECH-MECH-MOUNT-001](technical.md#tech-mech-mount-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** Stops on the column side walls carry the lid at each entry `[column, z, side, length]` of `lid_stops` (side: both walls unless one is named; length 5 mm unless given): both legs at the thirds of the battery bay (lid screw rows 0–1); the right leg (DS3231 zone, nothing else near its lid) halfway between screw row 1 and the stop just under its splint, then on both sides of the splint; the left leg on the right wall only (a parked connector on the left) between the TP4056 and the splint, 4 mm long (1.5 mm above the TP4056 parts, which can lift by 1 mm); the left middle column on both sides of its splint; the right middle column just under the band of its (unloaded) controller lid tabs and on both sides of its splint. The splint zone (Ender halves, `seam_z ± splint_h / 2`, + 0.5 mm) stays free of stops. Each stop: 2.5 mm out from the side wall, its top face in the lid's inner plane (`lid_y`), its underside at 45° (no support when the column prints front face down); the lid edge rests on ~2.3 mm of it. The cells stay ≥ 4 mm from the stops, and the stops stay clear of the cell cradles.
+**Description:** Stops on the column side walls carry the lid at each entry `[column, z, side, length, reach]` of `lid_stops` (side: both walls unless one is named; length 5 mm and reach 2.5 mm unless given): both legs at the thirds of the battery bay (lid screw rows 0–1); the right leg (DS3231 zone, nothing else near its lid) halfway between screw row 1 and the stop just under its splint, then on both sides of the splint; the left leg on the right wall only (a parked connector on the left) between the TP4056 and the splint, 4 mm long (1.5 mm above the TP4056 parts, which can lift by 1 mm); the left middle column above its splint on both walls, and behind the controller on one wall only, short enough (1.2 mm) for the controller and its support board to be taken out past it; the right middle column on both sides of its splint and halfway between it and the bottom lid screws. The splint zone (Ender halves, `seam_z ± splint_h / 2`, + 0.5 mm) stays free of stops. Each stop: its top face in the lid's inner plane (`lid_y`), its underside at 45° (no support when the column prints front face down); the lid edge rests on at least 1 mm of it. The cells stay ≥ 4 mm from the stops, and the stops stay clear of the cell cradles.
 
 ### PLAT-MECH-FEET-001
 
@@ -329,7 +341,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 ### PLAT-MECH-S3MOUNT-001
 
-**Title:** Controller seated low in the left middle column, short bottom posts bearing on its carrier, buttons and USB-C reachable behind plugs
+**Title:** Controller board on female headers in the left middle column, buttons and USB-C reachable through one plugged opening
 
 **Status:** validated
 
@@ -337,7 +349,7 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
-**Description:** The controller and its carrier stand on the bottom wall of the left middle column, with the USB-C plug facing its opening in that wall. In front, the board bears on two ribs at its top band and, near the bottom wall, on one support against the front face of its USB-C receptacle; nothing stands in front of it between its buttons and its pin rows. The two bottom lid screw posts of that column keep their diameter but run only from the lid down to 0.15 mm above the carrier's back (5.85 mm, for M2.5 × 6 screws), and bear on the carrier's bottom corners in place of the lower lid tabs. Nothing touches the controller board's edges or its solder joints: the side guides stand only behind the controller board, along the carrier, start with a 45° slope and leave 0.4 mm of total side play (drawn). Each side wall has one hole facing each of the two buttons (0, RST), large enough for a paper clip. Each button hole and the USB-C opening sit in a square recess half the wall thick on the outer face, closed by a printed plug.
+**Description:** The controller board plugs into female headers on a support board held in the left middle column, with its USB-C receptacle down, facing its opening in the bottom wall. It can be unplugged with the lid off, without soldering. Nothing bears on the solder joints of either board. The BOOT and RESET buttons are reached with a thin tool through that same opening, wide enough to reach both, one on each side of the receptacle; the side walls have no button hole. The opening sits in a square recess half the wall thick on the outer face, closed by a single printed plug.
 
 ### PLAT-MECH-SCREEN-001
 
@@ -375,6 +387,18 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** The microphone's sound hole through the front wall is 2 mm across (the front face prints on the bed: a 1 mm hole closes up), centred on the microphone's port.
 
+### PLAT-MECH-BMEHOLE-001
+
+**Title:** Weather sensor vent open after printing
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
+
+**Description:** The weather sensor's vent through the front wall of the right leg is 2 mm across (the front face prints on the bed: a smaller hole closes up), centred on the sensor.
+
 ### PLAT-MECH-LINES-001
 
 **Title:** Column tops smooth
@@ -386,3 +410,27 @@ derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 derives_from: [TECH-MECH-LID-001](technical.md#tech-mech-lid-001)
 
 **Description:** The decorative lines on a column's front and sides stop 2 mm below its top face: no line runs out through the top edge, the top stays a smooth, unbroken surface.
+
+### PLAT-AUDIO-AMP-001
+
+**Title:** MAX98357A clone breakout, screw terminal left off, speaker wires soldered
+
+**Status:** validated
+
+**Dependencies:** [PLAT-POWER-DIST-001](platform.md#plat-power-dist-001)
+
+derives_from: [TECH-AUDIO-SHUTDOWN-001](technical.md#tech-audio-shutdown-001)
+
+**Description:** The amplifier is a MAX98357A breakout with the Adafruit pinout (LRC, BCLK, DIN, GAIN, SD, GND, Vin), 17.7 along its header × 18.8 measured, in the `amp` slot of the right middle column, header row at the top. GAIN stays unconnected (default gain); the speaker screw terminal is not fitted and the speaker's grey 26 AWG pair is soldered to the OUT+ / OUT− pads. The schematic, the boards and the AMP_SD circuit are unchanged. At boot the shutdown pin stays below 0.1 V.
+
+### PLAT-MECH-SPEAKER-001
+
+**Title:** 4 Ω 25.3 × 13.8 × 7.2 speaker glued behind the lower black panel of column 2
+
+**Status:** validated
+
+**Dependencies:** [PLAT-AUDIO-AMP-001](platform.md#plat-audio-amp-001)
+
+derives_from: [FUNC-AUDIO-SPEAK-001](functional.md#func-audio-speak-001)
+
+**Description:** The rectangular speaker (4 Ω, 2 W, 25.27 × 13.80 × 7.15 measured) stands in the right middle column, membrane forward behind the lower black panel, long axis vertical, centred across the column and just under the splint, which hides the panel's top 10 mm (its membrane faces the open part of the panel). Its membrane is flush with its front face and its long edges have no rim, so nothing bears on them or on the membrane, and the window in front of it clears the whole membrane, leaving it room to move. It slides in from the lid side into a cradle that holds it on its four sides across its whole thickness: a rail along each long side, a stop under it and a stop over it. The bottom stop is slotted for the nub of the lower short edge, the top stop for the solder block and its wires; both slots are open towards the lid. In front, only its two short-end mounting tabs bear: the lower one on a pad of the front wall, the upper one on a crossbar of the column across the panel hole. The black plug rests on this crossbar too: it is supported on its four sides and carries no part of the speaker mount. The four Ø2 corner holes are not used (printed pins that thin are not reliable), and the speaker is held by glue only: hot glue on both short-end tabs and a continuous bead along the long sides, which also seals the front from the back (never cyanoacrylate near the membrane). Nothing on the lid touches it. Replacing it means peeling the hot glue (a drop of isopropyl alcohol releases it), nothing is unsoldered; the closed column is its back volume (no hole behind the speaker). The grille slots of the black plug cover the membrane. The speaker is clear of the column walls, the controller lug, the lid screw rows and the amplifier slot, and does not rattle when the robot is shaken by hand. The amplifier's side supports stop short of its pin row, clear of the solder joints.
