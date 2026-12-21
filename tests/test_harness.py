@@ -53,3 +53,37 @@ def test_tech_harness_numbers_001_guide_writes_w12():
     html = open(GUIDE, encoding='utf-8').read()
     # Then wires are written w12, never W12
     assert re.search(r'>w\d+<', html) and not re.search(r'>W\d+<', html)
+
+
+@pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
+@pytest.mark.xfail(strict=True, reason='TECH-HARNESS-DIAGRAM-001 not implemented')
+def test_tech_harness_diagram_001_one_folio_per_column_and_a_length_folio():
+    # Given the harness wire list
+    wires = harness.collect()
+    # When the multi-wire diagram is drawn
+    folios = harness.multiwire(wires)
+    # Then there is one folio per column plus the length folio, all A4 landscape
+    assert len(folios) == len(harness.COLNAME) + 1
+    assert all('viewBox="0 0 297 210"' in f for f in folios)
+    for w in wires:
+        cols = {w['A']['col'], w['B']['col']}
+        for c in cols:
+            # And each wire's bare number is on the folio of each of its ends
+            assert re.search(rf'>{w["n"]}<', folios[c]), (w['n'], c)
+        if len(cols) == 2:
+            # And a wire between two folios carries a cross-reference on each, keeping its number
+            a, b = sorted(cols)
+            assert f'{w["n"]} → {b + 1}.' in folios[a] and f'{w["n"]} → {a + 1}.' in folios[b], w['n']
+
+
+@pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
+@pytest.mark.xfail(strict=True, reason='TECH-HARNESS-DIAGRAM-001 not implemented')
+def test_tech_harness_diagram_001_layout_rules_are_enforced():
+    # Given two wires on one vertical, two wires end to end on one track, and a clean layout (x, wire) / (y, x0, x1, wire)
+    clash_v = harness.layout_clashes([(10.0, 1), (10.0, 2)], [], pitch=2.5)
+    clash_h = harness.layout_clashes([], [(50.0, 0.0, 20.0, 1), (50.0, 21.0, 40.0, 2)], pitch=2.5)
+    clean = harness.layout_clashes([(10.0, 1), (12.6, 2)], [(50.0, 0.0, 20.0, 1), (50.0, 30.0, 40.0, 2)], pitch=2.5)
+    # Then the clashes are reported and the clean layout passes
+    assert clash_v and clash_h and clean == []
+    # And the guide holds the diagram
+    assert 'multi-wire diagram' in open(GUIDE, encoding='utf-8').read()

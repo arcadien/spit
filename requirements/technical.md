@@ -183,6 +183,18 @@
 
 **Description:** Each hand-wired board described in `tools/boards.py` (P1, P2, the S3 carrier P3, the power-path board P4) is laid out to minimise its assembly effort, counted by `tools/boards.py` as a score: 1 per solder bridge between two neighbouring holes, 1 per strip cut, 2 per insulated jumper, 2 per bare bus or bare link. The board may be enlarged up to the room the model leaves for it (`hub_b`, `pp_b` within their columns; the carrier stays the size of the S3); the parts, nets, harness wires and their colours do not change, and every existing check of `tools/boards.py` keeps passing (net connectivity, no shared hole, power-net isolation on the pad boards, schematic cross-check, keep-out holes). Each layout is a local minimum: no single move of one part or one wire end to a free hole, on a board of the same size, lowers its score; and the score of each board is no higher than its score when this requirement was validated (commit 757b539): P1 2, P2 4, P3 28, P4 20.
 
+### TECH-HARNESS-DIAGRAM-001
+
+**Title:** The harness has a multi-wire diagram
+
+**Status:** validated
+
+**Dependencies:** [TECH-HARNESS-NUMBERS-001](technical.md#tech-harness-numbers-001)
+
+derives_from: [TECH-BUILD-DOCS-001](technical.md#tech-build-docs-001)
+
+**Description:** The harness documentation includes a multi-wire diagram generated from the same wire list as the wiring guide: one A4 landscape folio per physical column (each leg, each middle column), plus a folio giving every wire's length. Each wire, from one connection point to the next, is drawn black with a ring of its colour at each end, its number at each end (the bare number), and an end symbol: filled disc for a JST male end, circle for a JST female end, filled square for a Dupont male end, hollow square for a Dupont female end, filled triangle for a soldered end. Ground and every supply are drawn wire by wire, with no common bar. A wire that continues on another folio ends at the frame edge with the reference "n → f.c" (folio f, frame column c) and keeps its number. A connector pair is drawn on the folio where it physically sits. Two wires never share a vertical, never follow each other on one horizontal track, and are at least one grid pitch apart; no wire passes under a label. The generator refuses to write a folio that breaks one of these rules.
+
 ### TECH-HARNESS-NUMBERS-001
 
 **Title:** Wire numbers are stable
