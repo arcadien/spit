@@ -2,7 +2,7 @@
  "P4.E5 | TP4056.IN+ (VUSB)": 1,
  "P4.B4 | TP4056.OUT+": 2,
  "P4.B1 | TP4056.OUT−": 3,
- "P4.I3 | TP4056.B+ pad (R2 1 MΩ in line at the pad end)": 4,
+ "P4.I3 | TP4056.B+ (R2 1 MΩ in line at the pad end)": 4,
  "P4.C3 | TPS63020.VIN": 5,
  "P4.B1 | TPS63020.GND": 6,
  "P4.H8 | TPS63020.VOUT": 7,

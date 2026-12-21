@@ -296,7 +296,7 @@ POWER_BOARD = dict(
         ('C3', 'VSYS', 'red', 26, 'orange', 'X13 → amplifier VIN (twisted pair)', ['X13.VSYS']),
         ('B1', 'GND', 'black', 26, 'white', 'TP4056 OUT−'), ('B1', 'GND', 'black', 26, 'orange', 'TPS63020 GND'),
         ('E1', 'GND', 'black', 26, 'orange', 'X13 → amplifier GND (twisted pair)', ['X13.GND amp']),
-        ('I3', 'VBAT/2', 'grey', 30, 0, 'TP4056 B+ pad (R2 1 MΩ in line at the pad end)', [], {'inline': ('R2', '1 MΩ', 'B+', 'far')}), ('I3', 'VBAT/2', 'grey', 30, 0, 'X14 → left tube → S3 IO1', ['X14.VBAT/2']),
+        ('I3', 'VBAT/2', 'grey', 30, 0, 'TP4056 B+ (R2 1 MΩ in line at the pad end)', [], {'inline': ('R2', '1 MΩ', 'B+', 'far')}), ('I3', 'VBAT/2', 'grey', 30, 0, 'X14 → left tube → S3 IO1', ['X14.VBAT/2']),
         ('E2', 'USB_DET', 'orange', 30, 0, 'X14 → left tube → S3 IO21', ['X14.USB_DET']),
         ('H8', '3V3', 'white', 30, 0, 'TPS63020 VOUT'), ('I6', 'SD_3V3', 'white', 30, 3, 'X15 → microSD reader VCC', ['X15.3V3']),
         ('H5', 'SD_EN', 'brown', 30, 3, 'X14 → left tube → S3 IO36', ['X14.SD_EN']),
@@ -929,7 +929,7 @@ def render(b):
             other = next(x for x in BOARDS if x['key'] == o)
             j = next(i for i, x in enumerate(other['wires'], 1) if x[0] == hb)
             lines.append(('p', f'wire {no[ha]} · {ha}', f'{w[1]} → {BNAME[o]} {hb} (wire {j} there)', ''))
-    lines.append(('h', 'Wires (drawing no. · hole · signal · wire · other end: ● soldered, D Dupont, XH JST-XH, F / M · to)'))
+    lines.append(('h', 'Wires (drawing no. · hole · signal · wire · other end: ▲ soldered, D Dupont, XH JST-XH, F / M · to)'))
     for i, (hole, net, colr, g, rings, to, *tg) in enumerate(b['wires'], 1):
         rg = rings_text(rings)
         pins = ' + '.join(f'{t.split(".", 1)[0]} br. {pin_no(*t.split(".", 1))}' for t in (tg[0] if tg else []))
@@ -977,7 +977,7 @@ def render(b):
 def end_symbol(x, y, kind, g=''):
     """wire end code shared with the harness guide: grey dot = soldered, blue D = Dupont, orange XH = JST-XH (F / M)"""
     if kind == 'S':
-        return f'<circle cx="{x}" cy="{y}" r="5" fill="#8e979c" stroke="{INK}" stroke-width="1"/>'
+        return f'<path d="M{x - 5.5},{y + 4.5} H{x + 5.5} L{x},{y - 5.5} Z" fill="#8e979c" stroke="{INK}" stroke-width="1"/>'
     fill, lab = ('#2a62d6', 'D') if kind == 'D' else ('#f07800', 'XH')
     w = 15 if kind == 'D' else 22
     return (f'<rect x="{x - w / 2}" y="{y - 6.5}" width="{w}" height="13" rx="2" fill="{fill}"/>'

@@ -561,16 +561,16 @@
 <text x="60" y="1130" font-size="12" fill="#1d2226"><tspan font-weight="600">bridge</tspan><tspan x="210" font-family="IBM Plex Mono, monospace" font-size="11">E2–F2</tspan></text>
 <text x="60" y="1145" font-size="12" fill="#1d2226"><tspan font-weight="600">bridge</tspan><tspan x="210" font-family="IBM Plex Mono, monospace" font-size="11">I3–I4</tspan></text>
 <text x="60" y="1160" font-size="12" fill="#1d2226"><tspan font-weight="600">bridge</tspan><tspan x="210" font-family="IBM Plex Mono, monospace" font-size="11">C3–D3</tspan></text>
-<text x="60" y="1185" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">WIRES (DRAWING NO. · HOLE · SIGNAL · WIRE · OTHER END: ● SOLDERED, D DUPONT, XH JST-XH, F / M · TO)</text>
+<text x="60" y="1185" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">WIRES (DRAWING NO. · HOLE · SIGNAL · WIRE · OTHER END: ▲ SOLDERED, D DUPONT, XH JST-XH, F / M · TO)</text>
 <circle cx="68" cy="1199" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1203" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 1  E5  VUSB</text>
 <text x="250" y="1203" font-size="11.5" fill="#5e676d">red 26 AWG, purple band</text>
-<circle cx="452" cy="1199" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M446.5,1203.5 H457.5 L452,1193.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="470" y="1203" font-size="11.5" fill="#1d2226">TP4056 IN+ (VUSB)</text>
 <circle cx="68" cy="1216" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1220" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 2  B4  OUT+</text>
 <text x="250" y="1220" font-size="11.5" fill="#5e676d">red 26 AWG, white band</text>
-<circle cx="452" cy="1216" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M446.5,1220.5 H457.5 L452,1210.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="470" y="1220" font-size="11.5" fill="#1d2226">TP4056 OUT+</text>
 <circle cx="68" cy="1233" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1237" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 3  A5  VPATH</text>
@@ -585,7 +585,7 @@
 <circle cx="68" cy="1267" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1271" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 5  C3  VSYS</text>
 <text x="250" y="1271" font-size="11.5" fill="#5e676d">red 26 AWG, orange band</text>
-<circle cx="452" cy="1267" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M446.5,1271.5 H457.5 L452,1261.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="470" y="1271" font-size="11.5" fill="#1d2226">TPS63020 VIN</text>
 <circle cx="68" cy="1284" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1288" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 6  C3  VSYS</text>
@@ -595,12 +595,12 @@
 <circle cx="68" cy="1301" r="6.5" fill="#1b1b1d" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1305" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 7  B1  GND</text>
 <text x="250" y="1305" font-size="11.5" fill="#5e676d">black 26 AWG, white band</text>
-<circle cx="452" cy="1301" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M446.5,1305.5 H457.5 L452,1295.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="470" y="1305" font-size="11.5" fill="#1d2226">TP4056 OUT−</text>
 <circle cx="68" cy="1318" r="6.5" fill="#1b1b1d" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1322" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 8  B1  GND</text>
 <text x="250" y="1322" font-size="11.5" fill="#5e676d">black 26 AWG, orange band</text>
-<circle cx="452" cy="1318" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M446.5,1322.5 H457.5 L452,1312.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="470" y="1322" font-size="11.5" fill="#1d2226">TPS63020 GND</text>
 <circle cx="68" cy="1335" r="6.5" fill="#1b1b1d" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1339" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 9  E1  GND</text>
@@ -610,8 +610,8 @@
 <circle cx="68" cy="1352" r="6.5" fill="#9aa3a8" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1356" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">10  I3  VBAT/2</text>
 <text x="250" y="1356" font-size="11.5" fill="#5e676d">grey 30 AWG</text>
-<circle cx="452" cy="1352" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
-<text x="470" y="1356" font-size="11.5" fill="#1d2226">TP4056 B+ pad (R2 1 MΩ in line at the pad end)</text>
+<path d="M446.5,1356.5 H457.5 L452,1346.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<text x="470" y="1356" font-size="11.5" fill="#1d2226">TP4056 B+ (R2 1 MΩ in line at the pad end)</text>
 <circle cx="68" cy="1369" r="6.5" fill="#9aa3a8" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1373" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">11  I3  VBAT/2</text>
 <text x="250" y="1373" font-size="11.5" fill="#5e676d">grey 30 AWG</text>
@@ -625,7 +625,7 @@
 <circle cx="68" cy="1403" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1407" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">13  H8  3V3</text>
 <text x="250" y="1407" font-size="11.5" fill="#5e676d">white 30 AWG</text>
-<circle cx="452" cy="1403" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M446.5,1407.5 H457.5 L452,1397.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="470" y="1407" font-size="11.5" fill="#1d2226">TPS63020 VOUT</text>
 <circle cx="68" cy="1420" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="82" y="1424" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">14  I6  SD_3V3</text>

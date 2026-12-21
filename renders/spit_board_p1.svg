@@ -605,7 +605,7 @@
 <text x="100" y="1147.0" font-size="12" fill="#1d2226"><tspan font-weight="600">wire 15 · A7</tspan><tspan x="250" font-family="IBM Plex Mono, monospace" font-size="11">DC → P3 A7 (wire 5 there)</tspan></text>
 <text x="100" y="1162.0" font-size="12" fill="#1d2226"><tspan font-weight="600">wire 18 · A6</tspan><tspan x="250" font-family="IBM Plex Mono, monospace" font-size="11">RST → P3 B6 (wire 13 there)</tspan></text>
 <text x="100" y="1177.0" font-size="12" fill="#1d2226"><tspan font-weight="600">wire 21 · A5</tspan><tspan x="250" font-family="IBM Plex Mono, monospace" font-size="11">MOSI → P3 C10 (wire 6 there)</tspan></text>
-<text x="100" y="1202.0" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">WIRES (DRAWING NO. · HOLE · SIGNAL · WIRE · OTHER END: ● SOLDERED, D DUPONT, XH JST-XH, F / M · TO)</text>
+<text x="100" y="1202.0" font-size="12" font-weight="600" fill="#5e676d" letter-spacing=".06em">WIRES (DRAWING NO. · HOLE · SIGNAL · WIRE · OTHER END: ▲ SOLDERED, D DUPONT, XH JST-XH, F / M · TO)</text>
 <circle cx="108" cy="1216.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1220.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 1  A10  GND</text>
 <text x="290" y="1220.0" font-size="11.5" fill="#5e676d">blue 30 AWG</text>
@@ -614,7 +614,7 @@
 <circle cx="108" cy="1233.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1237.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 2  B10  GND</text>
 <text x="290" y="1237.0" font-size="11.5" fill="#5e676d">blue 26 AWG</text>
-<circle cx="492" cy="1233.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1237.5 H497.5 L492,1227.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1237.0" font-size="11.5" fill="#1d2226">S3 G (J5)</text>
 <circle cx="108" cy="1250.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1254.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 3  C10  GND</text>
@@ -629,7 +629,7 @@
 <circle cx="108" cy="1284.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1288.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 5  C11  GND</text>
 <text x="290" y="1288.0" font-size="11.5" fill="#5e676d">blue 30 AWG</text>
-<circle cx="492" cy="1284.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1288.5 H497.5 L492,1278.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1288.0" font-size="11.5" fill="#1d2226">middle tube → P2 GND</text>
 <circle cx="108" cy="1301.0" r="6.5" fill="#2a62d6" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1305.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 6  D11  GND</text>
@@ -644,7 +644,7 @@
 <circle cx="108" cy="1335.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1339.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 8  B9  3V3</text>
 <text x="290" y="1339.0" font-size="11.5" fill="#5e676d">white 26 AWG</text>
-<circle cx="492" cy="1335.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1339.5 H497.5 L492,1329.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1339.0" font-size="11.5" fill="#1d2226">S3 3V (A4)</text>
 <circle cx="108" cy="1352.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1356.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace"> 9  C9  3V3</text>
@@ -659,12 +659,12 @@
 <circle cx="108" cy="1386.0" r="6.5" fill="#fbfbf7" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1390.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">11  F9  3V3</text>
 <text x="290" y="1390.0" font-size="11.5" fill="#5e676d">white 30 AWG</text>
-<circle cx="492" cy="1386.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1390.5 H497.5 L492,1380.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1390.0" font-size="11.5" fill="#1d2226">middle tube → P2 3V3</text>
 <circle cx="108" cy="1403.0" r="6.5" fill="#8a5326" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1407.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">12  A8  BL_EN</text>
 <text x="290" y="1407.0" font-size="11.5" fill="#5e676d">brown 30 AWG</text>
-<circle cx="492" cy="1403.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1407.5 H497.5 L492,1397.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1407.0" font-size="11.5" fill="#1d2226">S3 IO7 (B7)</text>
 <circle cx="108" cy="1420.0" r="6.5" fill="#8a5326" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1424.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">13  B8  BL_EN</text>
@@ -679,7 +679,7 @@
 <circle cx="108" cy="1454.0" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1458.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">15  A7  DC</text>
 <text x="290" y="1458.0" font-size="11.5" fill="#5e676d">red 30 AWG</text>
-<circle cx="492" cy="1454.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1458.5 H497.5 L492,1448.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1458.0" font-size="11.5" fill="#1d2226">S3 IO13 (A7)</text>
 <circle cx="108" cy="1471.0" r="6.5" fill="#d7262b" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1475.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">16  B7  DC</text>
@@ -694,7 +694,7 @@
 <circle cx="108" cy="1505.0" r="6.5" fill="#f07800" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1509.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">18  A6  RST</text>
 <text x="290" y="1509.0" font-size="11.5" fill="#5e676d">orange 30 AWG</text>
-<circle cx="492" cy="1505.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1509.5 H497.5 L492,1499.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1509.0" font-size="11.5" fill="#1d2226">S3 IO8 (B6)</text>
 <circle cx="108" cy="1522.0" r="6.5" fill="#f07800" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1526.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">19  B6  RST</text>
@@ -709,7 +709,7 @@
 <circle cx="108" cy="1556.0" r="6.5" fill="#23964a" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1560.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">21  A5  MOSI</text>
 <text x="290" y="1560.0" font-size="11.5" fill="#5e676d">green 30 AWG</text>
-<circle cx="492" cy="1556.0" r="5" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
+<path d="M486.5,1560.5 H497.5 L492,1550.5 Z" fill="#8e979c" stroke="#1d2226" stroke-width="1"/>
 <text x="510" y="1560.0" font-size="11.5" fill="#1d2226">S3 IO11 (C10, after R20)</text>
 <circle cx="108" cy="1573.0" r="6.5" fill="#23964a" stroke="#3a4248" stroke-width="1.3"/>
 <text x="122" y="1577.0" font-size="11.5" fill="#1d2226" font-family="IBM Plex Mono, monospace">22  B5  MOSI</text>

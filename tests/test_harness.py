@@ -79,7 +79,9 @@ def test_tech_harness_diagram_001_layout_rules_are_enforced():
     clash_v = harness.layout_clashes([(10.0, 1), (10.0, 2)], [], pitch=2.5)
     clash_h = harness.layout_clashes([], [(50.0, 0.0, 20.0, 1), (50.0, 21.0, 40.0, 2)], pitch=2.5)
     clean = harness.layout_clashes([(10.0, 1), (12.6, 2)], [(50.0, 0.0, 20.0, 1), (50.0, 30.0, 40.0, 2)], pitch=2.5)
+    # And a wire passing under the label of another wire
+    clash_l = harness.layout_clashes([], [(50.0, 0.0, 20.0, 1)], pitch=2.5, labels=[(9.0, 48.0, 11.0, 52.0, 2)])
     # Then the clashes are reported and the clean layout passes
-    assert clash_v and clash_h and clean == []
+    assert clash_v and clash_h and clash_l and clean == []
     # And the guide holds the diagram
     assert 'multi-wire diagram' in open(GUIDE, encoding='utf-8').read()
