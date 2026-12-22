@@ -117,7 +117,6 @@ def test_tech_harness_diagram_001_every_connector_pair_is_two_adjacent_blocks():
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
-@pytest.mark.xfail(strict=True, reason='folio 2 has a 2.21 mm pitch and no floor is enforced')
 def test_tech_harness_diagram_001_grid_pitch_is_2_5_mm_at_least(monkeypatch):
     # Given the harness wire list
     wires = harness.collect()

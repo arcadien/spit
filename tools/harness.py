@@ -502,15 +502,16 @@ MW_W, MW_H, MW_M = 297, 210, 10          # folio and frame margin, mm
 MW_FB = MW_H - 14                        # frame bottom: legend and title above a home printer's unprintable edge
 MW_NCOL = 10                             # numbered frame columns, for the cross-references
 MW_TOP, MW_BOT = 46, 166                 # terminal edges of the top / bottom block rows
+MW_PITCH_MIN = 2.5                       # narrowest grid pitch on a folio, mm (readable once printed)
 MW_TRACK = 2.5                           # spacing of the horizontal tracks (one pitch at least)
 MW_REF = 22                              # frame-edge band kept free for the cross-reference labels
 MW_GAP_T, MW_GAP_B = 1.4, 3.0            # same-row spacing, in pitches: between two terminals, between two blocks
 MW_ROWS = {   # block order per column (top row, bottom row); a block not listed goes to the end of the lighter row
     0: (['left cell', 'X12 F', 'X12 M', 'J1 micro-USB', 'SW1 switch', 'X10 M', 'X10 F', 'TP4056', 'X16 M', 'X16 F'],
         ['TPS63020', 'P4', 'X13 F', 'X13 M', 'X14 F', 'X14 M', 'X15 F', 'X15 M', 'microSD reader']),
-    1: (['P1', 'X1 F', 'X1 M', 'X2 F', 'X2 M'], ['P3', 'X3 F', 'X3 M', 'INMP441']),
-    2: (['P2', 'X4 F', 'X4 M', 'X5 F', 'X5 M', 'X6 F', 'X6 M', 'speaker'], ['AM312', 'X7 M', 'X7 F']),
-    3: (['X9 F', 'X9 M', 'X8 F', 'X8 M'], ['right cell']),
+    1: (['P1', 'X1 F', 'X2 F'], ['P3', 'X3 F', 'X3 M', 'INMP441']),
+    2: (['P2', 'X4 F', 'X5 F', 'X6 F', 'speaker'], ['AM312', 'X7 M', 'X7 F']),
+    3: (['X9 F', 'X8 F'], ['right cell']),
 }
 
 
@@ -563,8 +564,8 @@ def mw_place(wires):
         for b, ports in here.items():   # connector cavities in pin order
             if b[0] == 'X':
                 here[b] = dict(sorted(ports.items(), key=lambda kv: int(kv[0].split()[0])))
-        for b in [b for b in here if b[0] == 'X' and b.endswith(' F') and b[:-1] + 'M' not in here]:
-            here[b[:-1] + 'M'] = {port: [(b[:-1] + 'M', port)] for port in here[b]}   # the module's own header: pins, no wire
+        # a housing whose male half is the module's own header (no wire): the header is stacked on it, taking no width
+        heads = {b for b in here if b[0] == 'X' and b.endswith(' F') and b[:-1] + 'M' not in here}
         top, bot = ([b for b in r if b in here] for r in MW_ROWS.get(c, ([], [])))
         load = lambda r, here=here: sum(len(e) for b in r for e in here[b].values())
         for b in here:
@@ -589,6 +590,9 @@ def mw_place(wires):
         x0 = MW_M + 4 + (MW_REF if c else 0)
         x1 = MW_W - MW_M - 4 - (MW_REF if c < len(COLNAME) - 1 else 0)
         p = pitch[c] = min(4.0, (x1 - x0) / (xs[-1] + 1)) if xs else 4.0
+        if p < MW_PITCH_MIN:
+            raise ValueError(f'multi-wire folio {c + 1}: grid pitch {p:.2f} mm, under {MW_PITCH_MIN} mm: move a block to '
+                             f'the other row or stack a pair (MW_ROWS)')
         for (f, row, e, gap), x in zip(seq, xs):
             slot[e] = (x0 + p / 2 + x * p, MW_TOP if row == 'T' else MW_BOT, row)
         for row, names, y in (('T', top, MW_TOP), ('B', bot, MW_BOT)):
@@ -601,7 +605,9 @@ def mw_place(wires):
                 prev = [k for k in blocks.get(c, []) if k[1] == row]
                 if prev and prev[-1][3] > bx0 - 0.5:
                     raise ValueError(f'multi-wire folio {c + 1}: {b} overlaps {prev[-1][0]}')
-                blocks.setdefault(c, []).append((b, row, bx0, bx1, y, tl))
+                blocks.setdefault(c, []).append((b, row, bx0, bx1, y, tl, None))
+                if b in heads:
+                    blocks[c].append((b[:-1] + 'M', row, bx0, bx1, y, tl, b))
     return slot, blocks, pitch
 
 
@@ -692,12 +698,18 @@ def mw_folio(c, wires, slot, blocks, pitch):
         for s in 'AB':
             if w[s]['col'] == c and w[s]['block'] == 'TP4056':   # shortcut: the only splices of the guide; widen if step 1 grows one elsewhere
                 kinds.setdefault((w[s]['block'], mw_port(w[s]['port'])), []).append(w[s]['kind'])
-    for b, row, x0, x1, y, tl in blocks.get(c, []):
-        hgt = 24
-        yb = y - hgt if row == 'T' else y
+    stacked = {on for *_, on in blocks.get(c, []) if on}
+    for b, row, x0, x1, y, tl, on in blocks.get(c, []):
+        hgt, off = (11, 13) if on else (13, 0) if b in stacked else (24, 0)   # a stacked header: the outer 11 mm of the pair
+        yb = y - off - hgt if row == 'T' else y + off
         o.append(f'<rect x="{x0:.2f}" y="{yb}" width="{x1 - x0:.2f}" height="{hgt}" fill="#f4f4f4" stroke="#000" stroke-width="0.35"/>'
                  f'<text x="{(x0 + x1) / 2:.2f}" y="{yb + 3.4 if row == "T" else yb + hgt - 1.4}" font-size="2.4" '
                  f'font-weight="bold" text-anchor="middle">{esc(b)}</text>')
+        if on:   # the header pins, plugged into the housing cavities below
+            yp = yb + hgt if row == 'T' else yb
+            o += [f'<line x1="{(p0 + p1) / 2:.2f}" y1="{yp - 2 if row == "T" else yp}" x2="{(p0 + p1) / 2:.2f}" '
+                  f'y2="{yp if row == "T" else yp + 2}" stroke="#000" stroke-width="0.5"/>' for _, p0, p1 in tl]
+            continue
         for port, p0, p1 in tl:
             px, py = (p0 + p1) / 2, y - 1.3 if row == 'T' else y + 1.3
             k = kinds.get((b, port), [])
