@@ -130,7 +130,6 @@ def test_tech_harness_diagram_001_grid_pitch_is_2_5_mm_at_least(monkeypatch):
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
-@pytest.mark.xfail(strict=True, reason='rings are 2.6 mm wide on a 2.5 mm pitch')
 def test_tech_harness_diagram_001_colour_rings_of_neighbour_wires_do_not_touch():
     # Given the folios of the multi-wire diagram
     folios = harness.multiwire(harness.collect())[:-1]

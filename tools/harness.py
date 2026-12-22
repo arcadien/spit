@@ -653,6 +653,7 @@ def mw_folio(c, wires, slot, blocks, pitch):
         raise ValueError(f'multi-wire folio {c + 1}: {nt} tracks do not fit')
     ty = lambda i: (MW_TOP + MW_BOT) / 2 - (nt - 1) * MW_TRACK / 2 + i * MW_TRACK
     vs, hs, labels = [], [], []
+    rw = pitch[c] - 0.62   # ring width: 0.6 mm of white between neighbour rings (+0.02 for the 0.01 mm rounding of the SVG)
     for lo, hi, w, loc, far in segs:
         t = ty(trk[w['n']])
         pts = [(slot[(w['n'], s)][0], slot[(w['n'], s)][1] + (10.8 if slot[(w['n'], s)][2] == 'T' else -10.8)) for s in loc]
@@ -669,7 +670,7 @@ def mw_folio(c, wires, slot, blocks, pitch):
             ny = y + 8.2 * sg
             labels.append((x - 0.95, ny - 2.4, x + 0.95, ny + 2.4, w['n']))
             o.append(mw_sym(w[s]['kind'], w[s].get('g', ''), x, y, sg > 0) +
-                     f'<rect x="{x - 1.3:.2f}" y="{y + 4 * sg - 0.4:.2f}" width="2.6" height="0.8" fill="{KIT[w["colr"]]}" stroke="#000" stroke-width="0.15"/>'
+                     f'<rect x="{x - rw / 2:.2f}" y="{y + 4 * sg - 0.4:.2f}" width="{rw:.2f}" height="0.8" fill="{KIT[w["colr"]]}" stroke="#000" stroke-width="0.15"/>'
                      f'<rect x="{x - 0.95:.2f}" y="{ny - 2.4:.2f}" width="1.9" height="4.8" fill="#fff"/>'
                      f'<text x="{x:.2f}" y="{ny:.2f}" font-size="2.1" text-anchor="middle" dominant-baseline="central" '
                      f'transform="rotate(-90 {x:.2f} {ny:.2f})">{w["n"]}</text>')
