@@ -11,7 +11,7 @@ the tools are installed.
 | Python 3 | `tools/*.py`, `scripts/*.py` | standard library only, except the two `uv` scripts below |
 | `uv` | `scripts/check_renders.py` (Pillow), `scripts/overhang.py` (trimesh), the requirement tests `tests/` (`uvx pytest`, in the ERC stage) | downloads packages on the first run: run `make check` once **while online** to fill the cache, then work offline with `UV_OFFLINE=1` |
 | Node.js (`node`) | `tools/wiring_svg.js` | static SVG of the wiring sketch |
-| Firefox + Ghostscript (`gs`, or `gswin64c` on Windows) | printable wiring guide `hardware/spit_harness.pdf` | without Firefox the HTML guide is still written, not the PDF |
+| Firefox + Ghostscript (`gs`, or `gswin64c` on Windows) | printable wiring guide `hardware/spit_harness.pdf` | without Firefox or Ghostscript the HTML guide is still written, not the PDF (left as it was) |
 | KiCad 10: AppImage in `~/bin`, or `kicad-cli` on the PATH | schematic generation, ERC and the requirement tests (`erc` stage, every commit) | needed for every commit (pre-commit runs the `erc` stage); `KICAD=/path/to/kicad.AppImage` overrides; on Windows found in `C:\Program Files\KiCad\*in` |
 | OrcaSlicer | slicing `mechanical/3mf/spit.3mf` | by hand, at the end |
 

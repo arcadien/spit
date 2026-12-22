@@ -1030,6 +1030,9 @@ def make_pdf():
     """printable copy through headless Firefox: the document in A4 landscape, then every portrait diagram printed on
     its own A4 portrait page and put in place of its landscape page (Ghostscript splits, finds the captions, joins)"""
     gs = shutil.which('gs') or shutil.which('gswin64c')   # gswin64c: Windows
+    if not gs:   # without it the portrait pages and the multi-wire folios cannot be put in place
+        print('WARNING: Ghostscript (gs / gswin64c) not found, spit_harness.pdf left as it was')
+        return
     tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'html2pdf.py')
     pdf = lambda src, dst, *opt: subprocess.run([sys.executable, '-I', tool, src, dst, *opt], check=True, timeout=180,
                                                 stdout=subprocess.DEVNULL)
@@ -1050,13 +1053,6 @@ def make_pdf():
                      'svg { display: block; width: 297mm; height: 209.5mm; break-after: page }</style></head><body>'
                      + ''.join(re.findall(r'<svg .*?</svg>', mw, re.DOTALL)) + '</body></html>')
         pdf(os.path.join(d, 'mw.html'), os.path.join(d, 'mw.pdf'))
-        if not gs:
-            print('WARNING: Ghostscript (gs / gswin64c) not found: the portrait diagrams stay on landscape pages, '
-                  'the multi-wire folios are left out')
-            shutil.copy(os.path.join(d, 'main.pdf'), PDF)
-            pin_dates(PDF)
-            print('wrote spit_harness.pdf (landscape only)')
-            return
         subprocess.run([gs, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', f'-sOutputFile={d}/p%03d.pdf',
                         os.path.join(d, 'main.pdf')], check=True)
         pages = sorted(glob.glob(os.path.join(d, 'p[0-9][0-9][0-9].pdf')))
