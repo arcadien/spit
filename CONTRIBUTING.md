@@ -11,7 +11,7 @@ the tools are installed.
 | Python 3 | `tools/*.py`, `scripts/*.py` | standard library only, except the two `uv` scripts below |
 | `uv` | `scripts/check_renders.py` (Pillow), `scripts/overhang.py` (trimesh), the requirement tests `tests/` (`uvx pytest`, in the ERC stage) | downloads packages on the first run: run `make check` once **while online** to fill the cache, then work offline with `UV_OFFLINE=1` |
 | Node.js (`node`) | `tools/wiring_svg.js` | static SVG of the wiring sketch |
-| Firefox + Ghostscript (`gs`, or `gswin64c` on Windows) | printable wiring guide `hardware/spit_harness.pdf` | without Firefox the HTML guide is still written, not the PDF |
+| Firefox + Ghostscript (`gs`, or `gswin64c` on Windows) | printable wiring guide `hardware/spit_harness.pdf` | without Firefox or Ghostscript the HTML guide is still written, not the PDF (left as it was) |
 | KiCad 10: AppImage in `~/bin`, or `kicad-cli` on the PATH | schematic generation, ERC and the requirement tests (`erc` stage, every commit) | needed for every commit (pre-commit runs the `erc` stage); `KICAD=/path/to/kicad.AppImage` overrides; on Windows found in `C:\Program Files\KiCad\*in` |
 | OrcaSlicer | slicing `mechanical/3mf/spit.3mf` | by hand, at the end |
 
@@ -58,7 +58,7 @@ stage. Logs in `build/check/`.
 | orca | **only on request** (`make check-orca`, not part of `make check`: needs OrcaSlicer, the AppImage on Linux, `C:\Program Files\OrcaSlicer\orca-slicer.exe` on Windows, `ORCA=...` overrides) | `scripts/orca_check.py` refreshes the meshes of `mechanical/3mf/spit.3mf` (Ender 3) and `mechanical/3mf/spit_cr10.3mf` (CR-10) in place (layout kept, backup in `backups/`; same as `update_orca_project.py`), then the OrcaSlicer CLI (no GUI) slices every plate: a part that grew off its plate or into its neighbour fails. The user presets are read from `~/.config/OrcaSlicer` (Linux) or `%APPDATA%\OrcaSlicer` (Windows) and flattened with the system presets they inherit; OrcaSlicer 2.5 packs those in its install's `.opc` archives, so each project is then sliced with its own embedded settings (same printer and bed). A missing user preset fails |
 | erc | the KiCad files, `kicad_sch_gen.py`, the requirements, tests, test sheets or firmware sources change | `tools/kicad_sch_gen.py` regenerates the schematic and its PDF (fails when its netlist differs from the generator's nets); KiCad ERC through `kicad-cli`: any error (warnings are listed); the requirement acceptance tests (`uvx pytest tests`) |
 | renders | `mechanical/scad/spit.scad`, `build4.sh`, the libraries change | `tools/build4.sh renders`: a PNG missing, not rewritten or blank |
-| docs | `boards.py`, `harness.py`, `hardware/spit_wiring.html`, `wiring_svg.js` or `mechanical/scad/spit.scad` (wire lengths) change | `boards.py` (net checks), `wiring_svg.js`, `harness.py`: an output missing or not rewritten, a blank page in `hardware/spit_harness.pdf` |
+| docs | `boards.py`, `harness.py`, `harness_wire_numbers.json`, `hardware/spit_wiring.html`, `wiring_svg.js` or `mechanical/scad/spit.scad` (wire lengths) change | `boards.py` (net checks), `wiring_svg.js`, `harness.py`: an output missing or not rewritten, a blank page in `hardware/spit_harness.pdf` |
 
 The hooks also refuse a commit / push when the check rewrote tracked files (schematic, 3MF meshes, renders, guides):
 add them and commit again (`git commit --no-verify` skips it).
@@ -103,7 +103,7 @@ one step by hand instead:
 | `tools/build4.sh tests` | trial prints `tube_test3`, `pivot_test1` / `pivot_test2` (top of a middle column, ~25 mm, to try a joint against a printed leg: [PLAT-MECH-PIVOT-001 sheet](tests/bench/PLAT-MECH-PIVOT-001.md)) (finished trials `pir_test`, `tube_test`, `tube_test2` stay in the model, export them one-off) |
 | `openscad -D 'part="print_<part>"' -o <part>.stl mechanical/scad/spit.scad` | any other part, one-off (e.g. `test_level`, `test_screen`: kept in the model, no longer exported) |
 | `tools/build4.sh renders` | `renders/*.png` (README pictures, connector details) |
-| `python3 -I tools/harness.py` | `hardware/spit_harness.html` + `.pdf` (wire lengths are read from the model) |
+| `python3 -I tools/harness.py` | `hardware/spit_harness.html` + `.pdf` (wire lengths are read from the model). The guide loads its own fonts, DejaVu Sans / Sans Mono in `hardware/fonts/` (no web font, no system font), so the PDF is the same on every machine; the script stops if the PDF text does not extract. Wire numbers are frozen in `tools/harness_wire_numbers.json` (key = the wire's two ends): a new wire is refused until it gets the next free number there (the error gives it); a removed wire keeps its line, so its number is never reused; when one end of a wire moves, edit its key in the table so it keeps its number. The guide ends with the multi-wire folios (one per column, then the lengths); a folio that breaks a layout rule stops the script: change the block order in `MW_ROWS` of `harness.py` |
 | `tools/build4.sh 3mf` | raw plates in `mechanical/3mf/spit_plate*.3mf` (**not** the Orca projects) |
 
 ### 3. Update the Orca projects

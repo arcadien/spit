@@ -173,6 +173,18 @@
 
 **Description:** The pre-commit hook runs only checks lasting seconds: model evaluation without export (every model WARNING), board / wiring / harness documents, ERC when the schematic changed. The pre-push hook runs the slow checks: STL export with bed fit (Ender 3 halves, CR-10 one-piece) and renders; it also refreshes the meshes of the Orca projects (`mechanical/3mf/spit.3mf`, `spit_cr10.3mf`) from the STLs when they changed, keeping plates, positions and settings; it refuses the push when a check fails or rewrites a tracked file. A CI job on every push and pull request to main runs the model, STL, ERC and docs checks with the pinned OpenSCAD, and main's branch protection requires it. `make hook` installs the pre-commit, commit-msg and pre-push hooks; when the RBD plugin is installed, the commit-msg hook also runs its plan file gate, which refuses a commit touching a plan file (`.rbd/plan-files.yml`) without an accepted prefix. The pre-commit takes ≤ 30 s when `spit.scad` changed. A model WARNING blocks the commit; a part off its bed blocks the push and fails CI; a push whose STLs differ from the meshes of an Orca project is refused, with the project rewritten to match, while up-to-date meshes leave the projects byte-identical; a pull request with a failing CI job cannot be merged.
 
+### TECH-BUILD-FONTS-001
+
+**Title:** The wiring guide does not depend on the machine's fonts
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-BUILD-CHECKS-001](technical.md#tech-build-checks-001)
+
+**Description:** The wiring guide ([spit_harness.html](../hardware/spit_harness.html) and its PDF) uses only DejaVu Sans and DejaVu Sans Mono, versioned in the repository and loaded by the guide itself: it renders the same on every machine, CI included, whatever fonts are installed. The PDF text extracts (`pdftotext`); the `docs` check stage fails when a text page of the PDF gives none.
+
 ### TECH-HARNESS-BOARDS-001
 
 **Title:** Hand-wired boards laid out for the fewest assembly operations
@@ -182,6 +194,40 @@
 **Dependencies:** none
 
 **Description:** Each hand-wired board described in `tools/boards.py` (P1, P2, the S3 carrier P3, the power-path board P4) is laid out to minimise its assembly effort, counted by `tools/boards.py` as a score: 1 per solder bridge between two neighbouring holes, 1 per strip cut, 2 per insulated jumper, 2 per bare bus or bare link. The board may be enlarged up to the room the model leaves for it (`hub_b`, `pp_b` within their columns; the carrier stays the size of the S3); the parts, nets, harness wires and their colours do not change, and every existing check of `tools/boards.py` keeps passing (net connectivity, no shared hole, power-net isolation on the pad boards, schematic cross-check, keep-out holes). Each layout is a local minimum: no single move of one part or one wire end to a free hole, on a board of the same size, lowers its score; and the score of each board is no higher than its score when this requirement was validated (commit 757b539): P1 2, P2 4, P3 28, P4 20.
+
+### TECH-HARNESS-DIAGRAM-001
+
+**Title:** The harness has a multi-wire diagram
+
+**Status:** validated
+
+**Dependencies:** [TECH-HARNESS-NUMBERS-001](technical.md#tech-harness-numbers-001)
+
+derives_from: [TECH-BUILD-DOCS-001](technical.md#tech-build-docs-001)
+
+**Description:** The harness documentation includes a multi-wire diagram generated from the same wire list as the wiring guide: one A4 landscape folio per physical column (each leg, each middle column), plus a folio giving every wire's length. Each wire, from one connection point to the next, is drawn black with a ring of its colour at each end, its number at each end (the bare number), and an end symbol: filled disc for a JST male end, circle for a JST female end, filled square for a Dupont male end, hollow square for a Dupont female end, filled triangle for a soldered end. Ground and every supply are drawn wire by wire, with no common bar. A wire that continues on another folio ends at the frame edge with the reference "n → f.c" (folio f, frame column c) and keeps its number. A connector pair is drawn on the folio where it physically sits; when its male half is a module's own header (no wire), the header is drawn stacked on its female housing, pins in line with the cavities. Two wires never share a vertical, never follow each other on one horizontal track, and are at least one grid pitch apart, the pitch being 2.5 mm at least; no wire passes under a label. The generator refuses to write a folio that breaks one of these rules. On the board plans too, a soldered end is marked with a (grey) triangle, as on the multi-wire diagram; Dupont and JST-XH ends keep their D and XH badges there.
+
+### TECH-HARNESS-JUNCTION-001
+
+**Title:** Several wires on one point are joined according to that point
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-BUILD-DOCS-001](technical.md#tech-build-docs-001)
+
+**Description:** When several harness wires end on the same point, the joint depends on that point: on a module pad, the wires are spliced into a single conductor 1 cm before the pad; in a hole of a hand-wired board, they are soldered together in the hole; in a crimp contact, they are crimped together. The harness generator derives from the wire list the instruction of the guide, the notes of its wire tables and the "splice" mark of the multi-wire folios; no list of junctions is kept by hand.
+
+### TECH-HARNESS-NUMBERS-001
+
+**Title:** Wire numbers are stable
+
+**Status:** validated
+
+**Dependencies:** none
+
+**Description:** Every harness wire has a number, shared by the wiring guide, the board plans, the multi-wire diagram and the length table: written "w12" in the guide, its tables and the board plan tables, the bare number on the multi-wire diagram and in the hole discs of the board plans. A board plan has no numbering of its own. A number, once given, stays with its wire: a removed wire's number is never reused, and a new wire takes the next free number. The harness generator fails if two wires share a number or if a wire has none.
 
 ### TECH-MECH-MOUNT-001
 

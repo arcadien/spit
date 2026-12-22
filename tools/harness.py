@@ -4,11 +4,13 @@ usage: python3 -I tools/harness.py [--no-pdf]   (writes hardware/spit_harness.ht
 
 The board wires come from tools/boards.py (hole, net, colour, connector contacts); the wires that touch no board
 (power block leads, module pigtails, cells, charge port, switch, speaker, contact-to-contact jumpers) are listed
-below. Every wire gets a number W1… in build order and its two ends are typed with the code of the board drawings:
-soldered (grey dot), Dupont (blue D) or JST-XH (orange XH), female F / male M. Each build step gets a diagram (SPIT
+below. Every wire has a frozen number w1… (tools/harness_wire_numbers.json: a number stays with its wire, a removed
+wire's number is never reused, a new wire takes the next free one) and its two ends are typed with the code of the board drawings:
+soldered (grey triangle), Dupont (blue D) or JST-XH (orange XH), female F / male M. Each build step gets a diagram (SPIT
 columns from left to right, tubes between them), its wire table and its bench test.
 """
 import glob
+import html as htmllib
 import os
 import re
 import shutil
@@ -22,6 +24,15 @@ import tempfile  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEO_CACHE = os.path.join(ROOT, 'tools', 'harness_geometry.json')
+FONTS = os.path.join(ROOT, 'hardware', 'fonts')   # DejaVu, versioned: the guide renders the same everywhere (TECH-BUILD-FONTS-001)
+FONT_CSS = ''.join(f'@font-face {{ font-family: "{fam}"; src: url("fonts/{f}.ttf"); font-weight: {w}; }} '
+                   for fam, f, w in (('DejaVu Sans', 'DejaVuSans', 400), ('DejaVu Sans', 'DejaVuSans-Bold', 700),
+                                     ('DejaVu Sans Mono', 'DejaVuSansMono', 400), ('DejaVu Sans Mono', 'DejaVuSansMono-Bold', 700)))
+WIRE_NOS = os.path.join(ROOT, 'tools', 'harness_wire_numbers.json')   # frozen wire numbers (TECH-HARNESS-NUMBERS-001)
+WIRE_NO = {}
+if os.path.exists(WIRE_NOS):
+    with open(WIRE_NOS, encoding='utf-8') as fh:
+        WIRE_NO = json.load(fh)
 HTML = os.path.join(ROOT, 'hardware', 'spit_harness.html')
 PDF = os.path.join(ROOT, 'hardware', 'spit_harness.pdf')
 PIGTAIL = 6      # module pigtails (INMP441, AM312, microSD reader), cm
@@ -56,8 +67,8 @@ EXTRA = [
     ('black', 26, 'purple', 'GND', S('TP4056', 'IN−', 0, 1), C('X10.GND', 'F'), 1, ''),
     ('white', 26, 0, '3V3', S('TPS63020', 'VOUT', 0, 1), C('X13.3V3', 'F'), 1, 'along the logic GND wire'),
     ('blue', 26, 0, 'GND', S('TPS63020', 'GND', 0, 1), C('X13.GND log', 'F'), 1, 'logic GND, along the 3V3'),
-    ('red', 26, 0, 'B+', S('TP4056', 'B+', 0, 1), C('X12.B+', 'M'), 1, 'cell junction: two wires soldered on the B+ pad'),
-    ('black', 26, 0, 'B−', S('TP4056', 'B−', 0, 1), C('X12.B−', 'M'), 1, 'cell junction: two wires soldered on the B− pad'),
+    ('red', 26, 0, 'B+', S('TP4056', 'B+', 0, 1), C('X12.B+', 'M'), 1, ''),
+    ('black', 26, 0, 'B−', S('TP4056', 'B−', 0, 1), C('X12.B−', 'M'), 1, ''),
     ('red', 26, 0, 'B+', S('TP4056', 'B+', 0, 1), C('X16.B+', 'M'), 1, 'to X16, parked above the power-path board'),
     ('black', 26, 0, 'B−', S('TP4056', 'B−', 0, 1), C('X16.B−', 'M'), 1, ''),
     ('red', 26, 'purple', 'VUSB', S('J1 micro-USB', 'VBUS', 0, 2), C('X10.VUSB', 'M'), 2, 'twisted with the GND'),
@@ -96,7 +107,7 @@ STEPS = [
     (1, 'Power block, on the bench', 'left leg: TP4056, power-path board, TPS63020 soldered together',
      ['Power-path board: parts, bridges and GND bus per renders/spit_board_power.svg (Q1 / Q5 with wire-wrap wire).',
       'TP4056: factory R_PROG 1.2 k checked, then tested alone: 3.7 V bench supply on B+ / B−, current < 10 µA. Polarities: C9 + on IN+, D3 band (cathode) on IN+ (reversed, it shorts the 5 V). TPS63020: EN tied to VIN, PS/SYNC to GND.',
-      'Crowded pads (joints ≥ 0.65 mm from the board end): splice 1 cm before the pad the two VUSB wires of IN+ (to X10 and to the power-path board), the two B+ (to X12 and X16, with the B+ sense wire to the power-path board) and the two B−: a single conductor per pad, next to C9 / D3.',
+      '{splices}',
       'Solder the wires below (4–5 cm loops between the three boards), then crimp the XH contacts and slide them into X10, X12, X13 and X14.',
       'X12 and X16 on the block side (M): while unplugged, capped with an empty female XH housing. Their pins carry B+ / B− as soon as a cell is plugged in, until step 7.'],
      ['3.7 V bench supply on X12 (block side, M): OUT+ ≈ B+; current without USB noted (D1 leakage adds to the TP4056 one: a few tens of µA possible; power_budget.md).',
@@ -258,7 +269,8 @@ def collect():
             il = w[7].get('inline') if len(w) > 7 else None   # resistor soldered in line, near the board or the far end
             end = 'the other end' if il and len(il) > 3 and il[3] == 'far' else 'the board end'
             wires.append(dict(colr=colr, awg=g, rings=rings, net=f'{net} → {il[2]}' if il else net, A=A, B=B,
-                              note=f'{il[0]} {il[1]} soldered in line ~2 cm from {end}, in heat-shrink' if il else ''))
+                              note=f'{il[0]} {il[1]} soldered in line ~2 cm from {end}, in heat-shrink' if il else '',
+                              inline=(f'{il[0]} {il[1]}', 'B' if end == 'the other end' else 'A') if il else None))
             if len(tg) > 1:   # chained on to a second connector: a jumper from the first contact
                 wires.append(dict(colr=colr, awg=g, rings=rings, net=net, A=C(tg[0], 'F'), B=C(tg[1], 'F'),
                                   note=f'double contact in {tg[0].split(".")[0]} (with the wire from P2)'))
@@ -270,10 +282,62 @@ def collect():
         lo, hi = sorted((w['A']['col'], w['B']['col']))
         w['tubes'] = [TUBE[c] for c in range(lo, hi)]
     wires.sort(key=lambda w: (w['step'], w['start'], w['A']['col'], w['A']['block'], w['B']['block']))
+    number(wires)
+    for (block, port), ns in junctions(wires).items():   # TECH-HARNESS-JUNCTION-001: one conductor on a module pad
+        for w in wires:
+            if w['n'] in ns:
+                other = ', '.join(f'w{n}' for n in ns if n != w['n'])
+                w['note'] = '; '.join(x for x in (w['note'], f'spliced with {other} 1 cm before the {block} {port} pad') if x)
     geo = geometry()
-    for n, w in enumerate(wires, 1):
-        w['n'] = n
+    for w in wires:
         w['len'], w['cut'] = length(w, geo)
+    return wires
+
+
+def junctions(wires):
+    """module pads taking several soldered wires: (block, pad) → wire numbers, spliced into one conductor before the pad
+    (a board hole takes its wires together, a crimp contact crimps them together: TECH-HARNESS-JUNCTION-001)"""
+    pads = {}
+    for w in wires:
+        for s in 'AB':
+            e = w[s]
+            if e['kind'] == 'S' and 'board' not in e:
+                pads.setdefault((e['block'], mw_port(e['port'])), []).append(w['n'])
+    return {k: sorted(v) for k, v in pads.items() if len(v) > 1}
+
+
+def splices(wires, step):
+    """the guide instruction for the module pads of a step that take several wires"""
+    pads = [(k, ns) for k, ns in junctions(wires).items()
+            if any(w['n'] in ns and w[s]['step'] == step and (w[s]['block'], mw_port(w[s]['port'])) == k for w in wires for s in 'AB')]
+    return ('Pads taking several wires (joints ≥ 0.65 mm from the module edge): splice them 1 cm before the pad into a single '
+            'conductor, in heat-shrink: ' + ', '.join(f'{b} {p} ({", ".join(f"w{n}" for n in ns)})' for (b, p), ns in pads) + '.') if pads else ''
+
+
+def plan_numbers(wires):
+    """(board key, plan wire index) → harness wire number, both ends of a board-to-board wire included"""
+    return {(w[s]['board'], w[s]['plan']): w['n'] for w in wires for s in 'AB' if 'board' in w[s]}
+
+
+def wire_key(w):
+    """a wire's identity in the number table: its two ends, without their notes (a reworded note keeps the number)"""
+    return f"{w['A']['block']}.{mw_port(w['A']['port'])} | {w['B']['block']}.{mw_port(w['B']['port'])}"
+
+
+def number(wires):
+    """give each wire its frozen number; refuse a wire without one, and a number given twice"""
+    if len(set(WIRE_NO.values())) != len(WIRE_NO):
+        raise ValueError(f'{os.path.basename(WIRE_NOS)}: a number is given to two wires')
+    keys = [wire_key(w) for w in wires]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f'two wires with the same ends: {sorted(k for k in keys if keys.count(k) > 1)}')
+    missing = [k for k in keys if k not in WIRE_NO]
+    if missing:
+        nxt = max(WIRE_NO.values(), default=0) + 1
+        raise ValueError(f'no number for {missing} in {os.path.basename(WIRE_NOS)}: add it as {nxt} (the next free '
+                         f'number; a removed wire keeps its entry, so its number is never reused)')
+    for w, k in zip(wires, keys):
+        w['n'] = WIRE_NO[k]
     return wires
 
 
@@ -283,7 +347,7 @@ def esc(s):
 
 def sym(kind, g='', x=0, y=0):
     if kind == 'S':
-        return f'<circle cx="{x}" cy="{y}" r="5.5" fill="#8e979c" stroke="var(--ink)" stroke-width="1"/>'
+        return f'<path d="M{x - 6},{y + 5} H{x + 6} L{x},{y - 6} Z" fill="#8e979c" stroke="var(--ink)" stroke-width="1"/>'
     fill, lab, w = ('#2a62d6', 'D', 17) if kind == 'D' else ('#f07800', 'XH', 25)
     return (f'<rect x="{x - w / 2}" y="{y - 7}" width="{w}" height="14" rx="2" fill="{fill}"/>'
             f'<text x="{x}" y="{y + 3.6}" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700" font-family="var(--f-mono)">{lab}{g}</text>')
@@ -291,14 +355,14 @@ def sym(kind, g='', x=0, y=0):
 
 def sym_html(e):
     if e['kind'] == 'S':
-        return '<span class="e s">●</span>'
+        return '<span class="e s">▲</span>'
     return f'<span class="e {"d" if e["kind"] == "D" else "x"}">{"D" if e["kind"] == "D" else "XH"}{e["g"]}</span>'
 
 
 def end_text(e):
     if e['kind'] == 'S':
         if 'board' in e:
-            return f'<b>{e["block"]}</b> {e["sub"]} · hole {e["port"]} <small>(wire {e["plan"]} of the plan)</small>'
+            return f'<b>{e["block"]}</b> {e["sub"]} · hole {e["port"]}'
         return f'{e["block"]} · {e["port"]}'
     title = CONNS[e['ref']][0].split(' · ')[0]
     return f'<b>{e["ref"]}</b> {title} · case {e["port"]}'
@@ -399,7 +463,7 @@ def diagram(step, done, started):
             out.append(f'<text x="{x0 + 70}" y="{py + 4}" class="pt m">{esc(w["net"])}</text>')
             if stub:
                 out.append(f'<text x="{x0 + 128}" y="{py + 4}" class="ps">→ st. {w["step"]}</text>')
-            out.append(f'<text x="{x + BW - 30 if right else x + 30}" y="{py + 4}" class="pw" text-anchor="{"end" if right else "start"}">W{w["n"]}</text>')
+            out.append(f'<text x="{x + BW - 30 if right else x + 30}" y="{py + 4}" class="pw" text-anchor="{"end" if right else "start"}">w{w["n"]}</text>')
         lane_y[lane] = y + h + 22
     H = max(lane_y.values()) + 10
     W = LX[lanes[-1]] + BW
@@ -450,7 +514,7 @@ def table(ws, show_step=False):
         tubes = ' + '.join(w['tubes']) or '—'
         extra = f'<br><small>{esc(w["note"])}</small>' if w['note'] else ''
         st = f'<td class="n">{w["start"]}{"→" + str(w["step"]) if w["start"] != w["step"] else ""}</td>' if show_step else ''
-        rows.append(f'<tr><td class="n">W{w["n"]}</td>{st}<td>{wire_swatch(w)} {NAME[w["colr"]]} {w["awg"]} AWG{rg}</td>'
+        rows.append(f'<tr><td class="n">w{w["n"]}</td>{st}<td>{wire_swatch(w)} {NAME[w["colr"]]} {w["awg"]} AWG{rg}</td>'
                     f'<td class="m">{esc(w["net"])}</td><td>{sym_html(w["A"])} {end_text(w["A"])}</td>'
                     f'<td>{sym_html(w["B"])} {end_text(w["B"])}{extra}</td><td>{tubes}</td><td class="n">{w["len"]}<small> → {w["cut"]}</small></td></tr>')
     st = '<th>step</th>' if show_step else ''
@@ -458,9 +522,278 @@ def table(ws, show_step=False):
             f'<th>tubes</th><th>length cm<br><small>estimated → to cut</small></th></tr>{"".join(rows)}</table></div>')
 
 
+# ---- multi-wire diagram (TECH-HARNESS-DIAGRAM-001): one A4 landscape folio per column, then the lengths ----
+MW_W, MW_H, MW_M = 297, 210, 10          # folio and frame margin, mm
+MW_FB = MW_H - 14                        # frame bottom: legend and title above a home printer's unprintable edge
+MW_NCOL = 10                             # numbered frame columns, for the cross-references
+MW_TOP, MW_BOT = 46, 166                 # terminal edges of the top / bottom block rows
+MW_PITCH_MIN = 2.5                       # narrowest grid pitch on a folio, mm (readable once printed)
+MW_TRACK = 2.5                           # spacing of the horizontal tracks (one pitch at least)
+MW_REF = 22                              # frame-edge band kept free for the cross-reference labels
+MW_GAP_T, MW_GAP_B = 1.4, 3.0            # same-row spacing, in pitches: between two terminals, between two blocks
+MW_ROWS = {   # block order per column (top row, bottom row); a block not listed goes to the end of the lighter row
+    0: (['left cell', 'X12 F', 'X12 M', 'J1 micro-USB', 'SW1 switch', 'X10 M', 'X10 F', 'TP4056', 'X16 M', 'X16 F'],
+        ['TPS63020', 'P4', 'X13 F', 'X13 M', 'X14 F', 'X14 M', 'X15 F', 'X15 M', 'microSD reader']),
+    1: (['P1', 'X1 F', 'X2 F'], ['P3', 'X3 F', 'X3 M', 'INMP441']),
+    2: (['P2', 'X4 F', 'X5 F', 'X6 F', 'speaker'], ['AM312', 'X7 M', 'X7 F']),
+    3: (['X9 F', 'X8 F'], ['right cell']),
+}
+
+
+def layout_clashes(vs, hs, pitch, labels=()):
+    """vs: drawn verticals (x, wire[, y0, y1]), hs: horizontals (y, x0, x1, wire), labels: (x0, y0, x1, y1, wire).
+    Two wires never closer than a pitch on verticals, never end to end on one track (5 mm free between them), no wire
+    under the label of another"""
+    bad = []
+    for i, (xa, na, *_) in enumerate(vs):
+        bad += [f'wires {na} and {nb}: verticals {abs(xa - xb):.1f} mm apart' for xb, nb, *_ in vs[i + 1:]
+                if na != nb and abs(xa - xb) < pitch - 0.01]
+    for i, (ya, a0, a1, na) in enumerate(hs):
+        bad += [f'wires {na} and {nb}: on one track' for yb, b0, b1, nb in hs[i + 1:]
+                if na != nb and abs(ya - yb) < 1 and not (b0 > a1 + 5 or a0 > b1 + 5)]
+    for x0, y0, x1, y1, nl in labels:
+        bad += [f'wire {n} under the label of wire {nl}' for y, a, b, n in hs if n != nl and y0 < y < y1 and a < x1 and b > x0]
+        bad += [f'wire {v[1]} under the label of wire {nl}' for v in vs
+                if v[1] != nl and len(v) > 2 and x0 < v[0] < x1 and min(v[2:]) < y1 and max(v[2:]) > y0]
+    return bad
+
+
+def mw_sym(kind, g, x, y, up):
+    """end symbol at a terminal: filled triangle soldered, disc / circle JST male / female, square Dupont"""
+    d = 0.9
+    if kind == 'S':
+        yy = y + (1.5 if up else -1.5)
+        return f'<path d="M{x - d:.2f},{yy:.2f} L{x + d:.2f},{yy:.2f} L{x:.2f},{y:.2f} Z" fill="#000"/>'
+    yy = y + (d + 0.15 if up else -d - 0.15)
+    fill = '#000' if g == 'M' else '#fff'
+    if kind == 'XH':
+        return f'<circle cx="{x:.2f}" cy="{yy:.2f}" r="{d}" fill="{fill}" stroke="#000" stroke-width="0.3"/>'
+    return f'<rect x="{x - d:.2f}" y="{yy - d:.2f}" width="{2 * d}" height="{2 * d}" fill="{fill}" stroke="#000" stroke-width="0.3"/>'
+
+
+def mw_port(port):
+    """a terminal's name without its note in brackets (the guide gives the note)"""
+    return port.split(' (')[0]
+
+
+def mw_place(wires):
+    """terminal slots of every folio: the two block rows share one grid, slots interleaved, so two verticals are always
+    a full pitch apart; the pitch is the widest that fits the folio"""
+    term = {}
+    for w in wires:
+        for s in 'AB':
+            term.setdefault(w[s]['col'], {}).setdefault(w[s]['block'], {}).setdefault(mw_port(w[s]['port']), []).append((w['n'], s))
+    slot, blocks, pitch = {}, {}, {}
+    for c in range(len(COLNAME)):
+        here = term.get(c, {})
+        for b, ports in here.items():   # connector cavities in pin order
+            if b[0] == 'X':
+                here[b] = dict(sorted(ports.items(), key=lambda kv: int(kv[0].split()[0])))
+        # a housing whose male half is the module's own header (no wire): the header is stacked on it, taking no width
+        heads = {b for b in here if b[0] == 'X' and b.endswith(' F') and b[:-1] + 'M' not in here}
+        top, bot = ([b for b in r if b in here] for r in MW_ROWS.get(c, ([], [])))
+        load = lambda r, here=here: sum(len(e) for b in r for e in here[b].values())
+        for b in here:
+            if b not in top + bot:
+                (top if load(top) <= load(bot) else bot).append(b)
+        seq = []
+        for row, names in (('T', top), ('B', bot)):
+            u, items = 0.0, []
+            for bi, b in enumerate(names):
+                for ti, ends in enumerate(here[b].values()):
+                    for k, e in enumerate(ends):
+                        gap = MW_GAP_B if bi and not ti and not k else MW_GAP_T if ti and not k else 1
+                        u += gap
+                        items.append((u, row, e, gap))
+            seq += [(u / items[-1][0], row, e, gap) for u, row, e, gap in items]
+        seq.sort(key=lambda s: (s[0], s[1] == 'B'))
+        xs, last = [], {}
+        for f, row, e, gap in seq:
+            x = max(xs[-1] + 1, last.get(row, -9) + gap) if xs else 0.0
+            last[row] = x
+            xs.append(x)
+        x0 = MW_M + 4 + (MW_REF if c else 0)
+        x1 = MW_W - MW_M - 4 - (MW_REF if c < len(COLNAME) - 1 else 0)
+        p = pitch[c] = min(4.0, (x1 - x0) / (xs[-1] + 1)) if xs else 4.0
+        if p < MW_PITCH_MIN:
+            raise ValueError(f'multi-wire folio {c + 1}: grid pitch {p:.2f} mm, under {MW_PITCH_MIN} mm: move a block to '
+                             f'the other row or stack a pair (MW_ROWS)')
+        for (f, row, e, gap), x in zip(seq, xs):
+            slot[e] = (x0 + p / 2 + x * p, MW_TOP if row == 'T' else MW_BOT, row)
+        for row, names, y in (('T', top, MW_TOP), ('B', bot, MW_BOT)):
+            for b in names:
+                tl = [(port, min(slot[e][0] for e in ends), max(slot[e][0] for e in ends)) for port, ends in here[b].items()]
+                bx0, bx1 = tl[0][1] - p * 0.7, tl[-1][2] + p * 0.7
+                need = 0.62 * 2.4 * len(b) + 1.5 - (bx1 - bx0)   # a narrow block widened to its name
+                if need > 0:
+                    bx0, bx1 = bx0 - need / 2, bx1 + need / 2
+                prev = [k for k in blocks.get(c, []) if k[1] == row]
+                if prev and prev[-1][3] > bx0 - 0.5:
+                    raise ValueError(f'multi-wire folio {c + 1}: {b} overlaps {prev[-1][0]}')
+                blocks.setdefault(c, []).append((b, row, bx0, bx1, y, tl, None))
+                if b in heads:
+                    blocks[c].append((b[:-1] + 'M', row, bx0, bx1, y, tl, b))
+    return slot, blocks, pitch
+
+
+def mw_folio(c, wires, slot, blocks, pitch):
+    nf = len(COLNAME) + 1
+    colw = (MW_W - 2 * MW_M) / MW_NCOL
+    ref = lambda x: min(MW_NCOL, max(1, int((x - MW_M) // colw) + 1))
+    o = [(f'<svg xmlns="http://www.w3.org/2000/svg" width="{MW_W}mm" height="{MW_H}mm" viewBox="0 0 {MW_W} {MW_H}" '
+          f'font-family="DejaVu Sans, sans-serif">'), f'<rect width="{MW_W}" height="{MW_H}" fill="#fff"/>',
+         f'<rect x="{MW_M}" y="{MW_M}" width="{MW_W - 2 * MW_M}" height="{MW_FB - MW_M}" fill="none" stroke="#000" stroke-width="0.4"/>']
+    for i in range(MW_NCOL):
+        o.append(f'<text x="{MW_M + (i + 0.5) * colw:.1f}" y="{MW_M - 1.5}" font-size="2.8" text-anchor="middle">{i + 1}</text>')
+        if i:
+            o.append(f'<line x1="{MW_M + i * colw:.1f}" y1="{MW_M - 4}" x2="{MW_M + i * colw:.1f}" y2="{MW_M}" stroke="#000" stroke-width="0.3"/>')
+    o.append(f'<text x="{MW_W - MW_M}" y="{MW_H - 7}" font-size="3" text-anchor="end" font-weight="bold">SPIT · '
+             f'multi-wire diagram · folio {c + 1} / {nf} · {COLNAME[c]}</text>')
+    codes = {**{BNAME[k]: BSUB[k] for k in BSUB}, **{r: CONNS[r][0].split(' · ')[0] for r in CONNS}}
+    here = [b for b, *_ in blocks.get(c, [])]
+    key = dict.fromkeys(b.split()[0] for b in here if b.split()[0] in codes)
+    o.append(f'<text x="{MW_M + 2}" y="{MW_M + 4.5}" font-size="2.3">' + esc(' · '.join(f'{k} = {codes[k]}' for k in key)) + '</text>')
+    segs = []   # (x min, x max, wire, local ends, far end): a wire to another folio ends at the frame edge facing it
+    for w in wires:
+        loc = [s for s in 'AB' if w[s]['col'] == c]
+        if not loc:
+            continue
+        xs = [slot[(w['n'], s)][0] for s in loc]
+        far = None
+        if len(loc) == 1:
+            other = w['B' if loc[0] == 'A' else 'A']
+            edge = MW_W - MW_M if other['col'] > c else MW_M
+            far = (edge, other['col'], slot[(w['n'], 'B' if loc[0] == 'A' else 'A')][0])
+            xs.append(edge)
+        segs.append((min(xs), max(xs), w, loc, far))
+    segs.sort(key=lambda s: (s[4] is not None, s[0]))
+    tracks, trk = [], {}
+    for lo, hi, w, loc, far in segs:   # left-edge packing, 6 mm free between two wires on one track
+        i = next((i for i, last in enumerate(tracks) if lo > last + 6), len(tracks))
+        tracks[i:i + 1] = [hi]
+        trk[w['n']] = i
+    nt = len(tracks)
+    room = 27 if any(w.get('inline') and w[w['inline'][1]]['col'] == c for w in wires) else 13   # ring, number (+ resistor)
+    if (nt - 1) * MW_TRACK > MW_BOT - MW_TOP - 2 * room:
+        raise ValueError(f'multi-wire folio {c + 1}: {nt} tracks do not fit')
+    ty = lambda i: (MW_TOP + MW_BOT) / 2 - (nt - 1) * MW_TRACK / 2 + i * MW_TRACK
+    vs, hs, labels = [], [], []
+    rw = pitch[c] - 0.62   # ring width: 0.6 mm of white between neighbour rings (+0.02 for the 0.01 mm rounding of the SVG)
+    for lo, hi, w, loc, far in segs:
+        t = ty(trk[w['n']])
+        pts = [(slot[(w['n'], s)][0], slot[(w['n'], s)][1] + (10.8 if slot[(w['n'], s)][2] == 'T' else -10.8)) for s in loc]
+        if far:
+            pts.append((far[0], None))
+        (xa, ya), (xb, yb) = pts
+        o.append(f'<path d="M{xa:.2f},{ya:.2f} V{t:.2f} H{xb:.2f}' + (f' V{yb:.2f}' if yb is not None else '') +
+                 '" fill="none" stroke="#000" stroke-width="0.35"/>')
+        vs += [(x, w['n'], y, t) for x, y in pts if y is not None]
+        hs.append((t, min(xa, xb), max(xa, xb), w['n']))
+        for s in loc:   # end symbol, ring of the wire colour (a band across the wire), bare number
+            x, y, r = slot[(w['n'], s)]
+            sg = 1 if r == 'T' else -1
+            ny = y + 8.2 * sg
+            labels.append((x - 0.95, ny - 2.4, x + 0.95, ny + 2.4, w['n']))
+            o.append(mw_sym(w[s]['kind'], w[s].get('g', ''), x, y, sg > 0) +
+                     f'<rect x="{x - rw / 2:.2f}" y="{y + 4 * sg - 0.4:.2f}" width="{rw:.2f}" height="0.8" fill="{KIT[w["colr"]]}" stroke="#000" stroke-width="0.15"/>'
+                     f'<rect x="{x - 0.95:.2f}" y="{ny - 2.4:.2f}" width="1.9" height="4.8" fill="#fff"/>'
+                     f'<text x="{x:.2f}" y="{ny:.2f}" font-size="2.1" text-anchor="middle" dominant-baseline="central" '
+                     f'transform="rotate(-90 {x:.2f} {ny:.2f})">{w["n"]}</text>')
+            if w.get('inline') and w['inline'][1] == s:   # resistor soldered in line near this end
+                ry, ly, lab = y + 13.6 * sg, y + 20.5 * sg, esc(w['inline'][0])
+                labels.append((x - 0.95, ly - 5, x + 0.95, ly + 5, w['n']))
+                o.append(f'<rect x="{x - 0.7:.2f}" y="{ry - 1.6:.2f}" width="1.4" height="3.2" fill="#fff" stroke="#000" stroke-width="0.3"/>'
+                         f'<rect x="{x - 0.95:.2f}" y="{ly - 5:.2f}" width="1.9" height="10" fill="#fff"/>'
+                         f'<text x="{x:.2f}" y="{ly:.2f}" font-size="2.1" text-anchor="middle" dominant-baseline="central" '
+                         f'transform="rotate(-90 {x:.2f} {ly:.2f})">{lab}</text>')
+        if far:
+            edge, fc, fx = far
+            right = edge > MW_W / 2
+            lab = f'{w["n"]} → {fc + 1}.{ref(fx)}'
+            tx, tw = (edge - 2.2, len(lab) * 1.25 + 1) if right else (edge + 2.2, len(lab) * 1.25 + 1)
+            labels.append((tx - tw if right else tx, t - 1.1, tx if right else tx + tw, t + 1.1, w['n']))
+            o.append(f'<path d="M{edge},{t:.2f} l{-1.6 if right else 1.6},-0.9 v1.8 z" fill="#000"/>'
+                     f'<rect x="{tx - tw if right else tx:.2f}" y="{t - 1.1:.2f}" width="{tw:.2f}" height="2.2" fill="#fff"/>'
+                     f'<text x="{tx - 0.5 if right else tx + 0.5:.2f}" y="{t:.2f}" font-size="2.1" dominant-baseline="central" '
+                     f'text-anchor="{"end" if right else "start"}">{lab}</text>')
+    bad = layout_clashes(vs, hs, pitch[c], labels)
+    if bad:
+        raise ValueError(f'multi-wire folio {c + 1}: ' + '; '.join(bad[:5]))
+    spliced = junctions(wires)   # module pads whose wires are spliced into one conductor before the pad
+    stacked = {on for *_, on in blocks.get(c, []) if on}
+    for b, row, x0, x1, y, tl, on in blocks.get(c, []):
+        hgt, off = (11, 13) if on else (13, 0) if b in stacked else (24, 0)   # a stacked header: the outer 11 mm of the pair
+        yb = y - off - hgt if row == 'T' else y + off
+        o.append(f'<rect x="{x0:.2f}" y="{yb}" width="{x1 - x0:.2f}" height="{hgt}" fill="#f4f4f4" stroke="#000" stroke-width="0.35"/>'
+                 f'<text x="{(x0 + x1) / 2:.2f}" y="{yb + 3.4 if row == "T" else yb + hgt - 1.4}" font-size="2.4" '
+                 f'font-weight="bold" text-anchor="middle">{esc(b)}</text>')
+        if on:   # the header pins, plugged into the housing cavities below
+            yp = yb + hgt if row == 'T' else yb
+            o += [f'<line x1="{(p0 + p1) / 2:.2f}" y1="{yp - 2 if row == "T" else yp}" x2="{(p0 + p1) / 2:.2f}" '
+                  f'y2="{yp if row == "T" else yp + 2}" stroke="#000" stroke-width="0.5"/>' for _, p0, p1 in tl]
+            continue
+        for port, p0, p1 in tl:
+            px, py = (p0 + p1) / 2, y - 1.3 if row == 'T' else y + 1.3
+            name = f'{port} · splice' if (b, port) in spliced else port
+            o.append(f'<line x1="{p0 - 0.5:.2f}" y1="{y}" x2="{p1 + 0.5:.2f}" y2="{y}" stroke="#000" stroke-width="0.7"/>'
+                     f'<text x="{px:.2f}" y="{py}" font-size="2.1" dominant-baseline="central" '
+                     f'transform="rotate({-90 if row == "T" else 90} {px:.2f} {py})">{esc(name)}</text>')
+    ly = MW_FB + 4.4
+    for i, (k, g, lab) in enumerate([('S', '', 'soldered'), ('XH', 'M', 'JST-XH male'), ('XH', 'F', 'JST-XH female'),
+                                     ('D', 'M', 'Dupont male'), ('D', 'F', 'Dupont female')]):
+        x = MW_M + 4 + i * 22
+        o.append(mw_sym(k, g, x, ly - 1.6, True) + f'<text x="{x + 2}" y="{ly}" font-size="2.3">{lab}</text>')
+    x = MW_M + 4 + 5 * 22
+    o.append(f'<rect x="{x - 1.3}" y="{ly - 1.2}" width="2.6" height="0.8" fill="#888" stroke="#000" stroke-width="0.15"/>'
+             f'<text x="{x + 2}" y="{ly}" font-size="2.3">ring = wire colour</text>'
+             f'<rect x="{x + 27.3}" y="{ly - 2.4}" width="1.4" height="3.2" fill="#fff" stroke="#000" stroke-width="0.3"/>'
+             f'<text x="{x + 30}" y="{ly}" font-size="2.3">resistor in line</text>'
+             f'<line x1="{MW_M + 154}" y1="{MW_H - 7.8}" x2="{MW_M + 159}" y2="{MW_H - 7.8}" stroke="#000" stroke-width="0.7"/>'
+             f'<text x="{MW_M + 161}" y="{MW_H - 7}" font-size="2.3">bar = one hole / pad</text>')
+    o.append(f'<text x="{MW_M + 2}" y="{MW_H - 7}" font-size="2.3">n → f.c: continues on folio f, column c, same number · splice: spliced 1 cm before the pad · '
+             f'rail bands, bus rings, lengths: folio {nf}</text></svg>')
+    return ''.join(o)
+
+
+def mw_lengths(wires):
+    nf = len(COLNAME) + 1
+    rows = sorted(wires, key=lambda w: w['n'])
+    half = (len(rows) + 1) // 2
+    cols = [(0, 'n'), (7, 'colour'), (19, 'AWG'), (27, 'marks'), (46, 'from'), (85, 'to'), (122, 'cut cm')]
+    rh = 2.95
+    o = [(f'<svg xmlns="http://www.w3.org/2000/svg" width="{MW_W}mm" height="{MW_H}mm" viewBox="0 0 {MW_W} {MW_H}" '
+          f'font-family="DejaVu Sans, sans-serif">'), f'<rect width="{MW_W}" height="{MW_H}" fill="#fff"/>']
+    for k, part in enumerate((rows[:half], rows[half:])):
+        x0 = MW_M + k * (MW_W - 2 * MW_M) / 2
+        o += [f'<text x="{x0 + dx}" y="{MW_M + 4}" font-size="2.5" font-weight="bold">{lab}</text>' for dx, lab in cols]
+        for i, w in enumerate(part):
+            y = MW_M + 4 + (i + 1) * rh
+            if i % 2 == 0:
+                o.append(f'<rect x="{x0 - 1}" y="{y - 2.1:.2f}" width="{(MW_W - 2 * MW_M) / 2 - 3}" height="{rh}" fill="#eee"/>')
+            r = w['rings']
+            mk = f'{r} band' if isinstance(r, str) else f'{r} ring{"s" if r > 1 else ""}' if r else ''
+            mk = ' + '.join(x for x in (mk, w['inline'][0] if w.get('inline') else '') if x)
+            vals = [w['n'], w['colr'], w['awg'], mk, f'{w["A"]["block"]} {mw_port(w["A"]["port"])}', f'{w["B"]["block"]} {mw_port(w["B"]["port"])}', w['cut']]
+            o += [f'<text x="{x0 + dx}" y="{y:.2f}" font-size="2.5">{esc(v)}</text>' for (dx, _), v in zip(cols, vals)]
+    o.append(f'<text x="{MW_M}" y="{MW_H - 12}" font-size="2.3">marks, at both ends: band = 10 mm of coloured heat-shrink '
+             f'(power rails), rings = 1–3 black heat-shrink rings (buses), R = resistor soldered in line (see the guide)</text>')
+    o.append(f'<text x="{MW_W - MW_M}" y="{MW_H - 7}" font-size="3" text-anchor="end" font-weight="bold">SPIT · '
+             f'multi-wire diagram · folio {nf} / {nf} · wire lengths (to cut, slack included)</text></svg>')
+    return ''.join(o)
+
+
+def multiwire(wires):
+    """the multi-wire diagram: one SVG folio per column, then the length folio; refuses a folio that breaks a layout rule"""
+    slot, blocks, pitch = mw_place(wires)
+    return [mw_folio(c, wires, slot, blocks, pitch) for c in range(len(COLNAME))] + [mw_lengths(wires)]
+
+
 def page(wires):
+    folios = ''.join(f'<div class="folio">{f}</div>' for f in multiwire(wires))
     steps = []
     for n, title, sub, prep, tests in STEPS:
+        sp = splices(wires, n)   # derived from the wire list, in place of the '{splices}' item (or last)
+        prep = [x for x in [sp if p == '{splices}' else p for p in prep] + ([sp] if '{splices}' not in prep else []) if x]
         done = [w for w in wires if w['step'] == n]
         started = [w for w in wires if w['start'] == n and w['step'] > n]
         crimp = sorted({(e['ref'], e['g']) for w in done for e in (w['A'], w['B']) if e['kind'] != 'S'},
@@ -506,16 +839,15 @@ def page(wires):
               f'<tr><td><b>total 26 AWG</b></td><td></td><td></td><td class="n">{t26:.2f} m</td></tr></table></div>')
     return f'''<title>SPIT wiring guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
 <style>
 /* Generated by tools/harness.py: edit the script, not this file. */
+{FONT_CSS}
 :root {{
   --paper: #f3f4f1; --sheet: #fbfbf9; --ink: #1d2226; --muted: #5e676d; --rule: #c9cec9; --block: #eef1ec;
   --edge: #7b858a; --tube: #e6dcc6; --casing: #4c555b;
-  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
-  --f-body: "IBM Plex Sans", system-ui, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --f-display: "DejaVu Sans", sans-serif;
+  --f-body: "DejaVu Sans", sans-serif;
+  --f-mono: "DejaVu Sans Mono", monospace;
 }}
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
   --paper: #15191c; --sheet: #1b2024; --ink: #e5e8e6; --muted: #98a2a7; --rule: #3a4248; --block: #232a2f;
@@ -523,7 +855,7 @@ def page(wires):
 :root[data-theme="dark"] {{
   --paper: #15191c; --sheet: #1b2024; --ink: #e5e8e6; --muted: #98a2a7; --rule: #3a4248; --block: #232a2f;
   --edge: #8a959b; --tube: #3d3729; --casing: #aab4ba; color-scheme: dark }}
-body {{ background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-body); margin: 0;
+body {{ background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-body); font-variant-ligatures: none; margin: 0;
   padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }}
 .wrap {{ max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }}
 h1 {{ font: 600 30px/1.1 var(--f-display); margin: 0; }}
@@ -541,6 +873,8 @@ ol, ul {{ margin: 0; padding-left: 20px; font-size: 14px; }}
 .sheet {{ overflow-x: auto; margin-top: 14px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }}
 .sheet svg {{ display: block; height: auto; max-width: none; }}
 .tbl {{ overflow-x: auto; }}
+.folio {{ margin-top: 14px; border: 1px solid var(--rule); background: #fff; }}
+.folio svg {{ display: block; width: 100%; height: auto; }}
 table {{ width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }}
 th, td {{ text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--rule); vertical-align: top; }}
 th {{ font: 600 12px var(--f-mono); color: var(--muted); }}
@@ -576,6 +910,8 @@ td small {{ color: var(--muted); }}
   .wrap > * {{ margin-bottom: 5mm; }}
   .cols {{ grid-template-columns: 1fr 1fr; gap: 2mm 8mm; }}
   .cols ol, .cols ul {{ font-size: 9pt; }}
+  .legend {{ grid-template-columns: repeat(4, 1fr); gap: 2mm 5mm; }}
+  .legend div {{ grid-template-columns: 36px 1fr; gap: 6px; font-size: 8.5pt; }}
   nav {{ display: none; }}
   .step {{ break-before: page; border: 0; padding: 0; border-radius: 0; }}
   .sheet {{ overflow: visible; margin-top: 3mm; background: #fff; }}
@@ -609,15 +945,18 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
     <h1>SPIT — wiring guide</h1>
     <p class="lead">The {len(wires)} SPIT wires ({n26} in 26 AWG, the rest in 30 AWG), in build order. Each step is tested
     on the bench before the next; everything is done outside SPIT, fitting comes at the end. The board plans
-    (renders/spit_board_*.svg) give hole by hole, this guide gives both ends of every wire.</p>
+    (renders/spit_board_*.svg) give hole by hole, this guide gives both ends of every wire. Each wire keeps one number,
+    written w12 here and on the board plans, 12 on the multi-wire diagram; a removed wire's number is never reused, so
+    the list can have gaps.</p>
+  <p class="small">In the diagrams, SPIT is seen from the front (left leg on the left), one column per SPIT column, the tubes between them. A block = a board, a module or one side of a connector; each line = one wire end. A wire started at one step and finished later leaves the block with an arrow "→ st. n".</p>
   </header>
   <section>
     <h3>Wire end code (the same on the board plans)</h3>
     <div class="legend">
-      <div><span class="e s">●</span><span><b>Soldered</b>: on a board hole (plan shown) or on a module pad / lead. Tin the wire, solder, heat-shrink over the joint if it is exposed.</span></div>
+      <div><span class="e s">▲</span><span><b>Soldered</b>: on a board hole (plan shown) or on a module pad / lead. Tin the wire, solder, heat-shrink over the joint if it is exposed.</span></div>
       <div><span class="e d">DF</span><span><b>Dupont, female contact</b> crimped (SN-28B, 30 AWG folded in two; two wires in one contact: together, without folding), slid into housing Xn at the cavity shown (cavity 1 = pin 1, paint dot).</span></div>
       <div><span class="e d">DM</span><span><b>Dupont, male contact</b>: the module side of an inline pair (pigtails of X3, X7, X15).</span></div>
-      <div><span class="e x">XHF</span><span><b>JST-XH female</b> crimped, on the power block side (X10, X13, X14) or the cell side (X12).</span></div>
+      <div><span class="e x">XHF</span><span><b>JST-XH female</b> crimped, on the power block side (X10, X13, X14) or the cell side (X12, X16).</span></div>
       <div><span class="e x">XHM</span><span><b>JST-XH male</b> crimped, the other side of the pair.</span></div>
       <div><span class="sw" style="background:#f07800"><i></i><i></i></span><span><b>Wire colour</b>, thick = 26 AWG, strokes = black heat-shrink rings at both ends (1 = I2S / PIR, 2 = I2C, 3 = microSD).</span></div>
       <div><span class="sw big" style="background:#d7262b"><i class="band" style="background:#f07800"></i></span><span><b>Power pairs</b>: red / black = battery and 5 V, white / blue = regulated 3V3. Rails sharing red / black carry a <b>coloured band</b> (10 mm of coloured heat-shrink, shrunk 2–3 cm from each end, the same on the + and on its GND): none = cell B+ / B−, <b>white</b> = TP4056 OUT+ / OUT−, <b>yellow</b> = VPATH, <b>orange</b> = VSYS, <b>purple</b> = VUSB. Slip the band on before soldering or crimping.</span></div>
@@ -632,8 +971,7 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
       <div><span class="fr" style="border-color:#f07800">X</span><span><b>JST-XH connector</b>, one side (female or male).</span></div>
     </div>
   </section>
-  <nav><h3>Steps</h3><ol>{"".join(f'<li><a href="#e{n}">{n}. {esc(t)}</a></li>' for n, t, *_ in STEPS)}<li><a href="#long">Lengths</a></li><li><a href="#tous">Full list</a></li><li><a href="#conn">Connectors</a></li></ol></nav>
-  <p class="small">In the diagrams, SPIT is seen from the front (left leg on the left), one column per SPIT column, the tubes between them. A block = a board, a module or one side of a connector; each line = one wire end. A wire started at one step and finished later leaves the block with an arrow "→ st. n".</p>
+  <nav><h3>Steps</h3><ol>{"".join(f'<li><a href="#e{n}">{n}. {esc(t)}</a></li>' for n, t, *_ in STEPS)}<li><a href="#long">Lengths</a></li><li><a href="#tous">Full list</a></li><li><a href="#conn">Connectors</a></li><li><a href="#mw">Multi-wire diagram</a></li></ol></nav>
   {"".join(steps)}
   <section class="step" id="long"><h2>Wire lengths</h2>
     <p class="sub">Taken from the 3D model (spit.scad): route from one end to the other along the column, through the pivot (z {geo_pz:.0f}) when the wire changes column, +10 % for bends, + service loop at each end (7 cm at the P3 carrier, 4 cm at connectors, 2–3 cm at boards and modules), + 3 cm per tube (leg rotation). Length to cut = estimated + {TOL} cm; module pigtails are {PIGTAIL} cm. Cut at assembly time, after offering the wire up in SPIT if possible.</p>
@@ -641,6 +979,10 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
   </section>
   <section class="step" id="tous"><h2>Full wire list</h2><p class="sub">step where it is started → finished</p>{table(wires, True)}</section>
   <section id="conn"><h3>Connectors (harness side, cavity 1 on the left)</h3><div class="cards">{"".join(conn_cards)}</div></section>
+  <!--mw--><section class="step" id="mw"><h2>Multi-wire diagram</h2>
+    <p class="sub">One A4 landscape folio per column, every wire from one connection to the next drawn black with its number (w12 = 12) and a ring of its colour at each end; cross off each wire once it is in place. A wire leaving the folio ends at the frame edge with "n → f.c": it continues on folio f, frame column c, under the same number. Printed at the end of the PDF, one folio per page.</p>
+    {folios}
+  </section><!--/mw-->
 </div>
 '''
 
@@ -676,10 +1018,21 @@ def pin_dates(path):
     open(path, 'wb').write(b)
 
 
+def pdf_unreadable(html, text):
+    """the step summaries of the guide (<p class="sub">) whose first words are not in the PDF text (TECH-BUILD-FONTS-001)"""
+    norm = lambda t: ' '.join(t.split())
+    html = re.sub(r'<!--mw-->.*?<!--/mw-->', '', html, flags=re.DOTALL)   # the folios' intro stays in the HTML only
+    subs = [norm(htmllib.unescape(re.sub(r'<[^>]+>', '', x))) for x in re.findall(r'<p class="sub">(.*?)</p>', html, re.S)]
+    return [x for x in subs if ' '.join(x.split()[:6]) not in norm(text)]
+
+
 def make_pdf():
     """printable copy through headless Firefox: the document in A4 landscape, then every portrait diagram printed on
     its own A4 portrait page and put in place of its landscape page (Ghostscript splits, finds the captions, joins)"""
     gs = shutil.which('gs') or shutil.which('gswin64c')   # gswin64c: Windows
+    if not gs:   # without it the portrait pages and the multi-wire folios cannot be put in place
+        print('WARNING: Ghostscript (gs / gswin64c) not found, spit_harness.pdf left as it was')
+        return
     tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'html2pdf.py')
     pdf = lambda src, dst, *opt: subprocess.run([sys.executable, '-I', tool, src, dst, *opt], check=True, timeout=180,
                                                 stdout=subprocess.DEVNULL)
@@ -687,19 +1040,19 @@ def make_pdf():
     head = src[:src.index('<div class="wrap">')]
     sheets = [s.split('</svg></div>')[0] + '</svg></div>' for s in src.split('<div class="sheet portrait">')[1:]]
     with tempfile.TemporaryDirectory() as d:
+        shutil.copytree(FONTS, os.path.join(d, 'fonts'))   # the temporary pages load the fonts as the guide does: fonts/…
         main_html = os.path.join(d, 'main.html')   # portrait diagrams left out: only their caption, a page to replace
         with open(main_html, 'w', encoding='utf-8') as fh:
-            parts = src.split('<div class="sheet portrait">')
+            parts = re.sub(r'<!--mw-->.*?<!--/mw-->', '', src, flags=re.DOTALL).split('<div class="sheet portrait">')
             fh.write(parts[0] + ''.join('<div class="sheet portrait">' + q.split('<svg ')[0] + '</div>' + q.split('</svg></div>', 1)[1]
                                         for q in parts[1:]))
         pdf(main_html, os.path.join(d, 'main.pdf'))
-        if not sheets or not gs:
-            if sheets:
-                print('WARNING: Ghostscript (gs / gswin64c) not found: the portrait diagrams stay on landscape pages')
-            shutil.copy(os.path.join(d, 'main.pdf'), PDF)
-            pin_dates(PDF)
-            print('wrote spit_harness.pdf (landscape only)')
-            return
+        mw = src.split('<!--mw-->')[1].split('<!--/mw-->')[0]   # the multi-wire folios, one per page, unscaled
+        with open(os.path.join(d, 'mw.html'), 'w', encoding='utf-8') as fh:
+            fh.write('<html><head><meta charset="utf-8"><style>' + FONT_CSS + '@page { size: A4 landscape; margin: 0 } body { margin: 0 } '
+                     'svg { display: block; width: 297mm; height: 209.5mm; break-after: page }</style></head><body>'
+                     + ''.join(re.findall(r'<svg .*?</svg>', mw, re.DOTALL)) + '</body></html>')
+        pdf(os.path.join(d, 'mw.html'), os.path.join(d, 'mw.pdf'))
         subprocess.run([gs, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', f'-sOutputFile={d}/p%03d.pdf',
                         os.path.join(d, 'main.pdf')], check=True)
         pages = sorted(glob.glob(os.path.join(d, 'p[0-9][0-9][0-9].pdf')))
@@ -716,8 +1069,12 @@ def make_pdf():
                     pages[i] = os.path.join(d, f'portrait{k}.pdf')
                     break
         subprocess.run([gs, '-q', '-dNOPAUSE', '-dBATCH', '-sDEVICE=pdfwrite', '-dOmitXMP', '-dOmitID', '-dOmitInfoDate',   # same bytes every run
-                        f'-sOutputFile={PDF}', *pages], check=True)
+                        f'-sOutputFile={PDF}', *pages, os.path.join(d, 'mw.pdf')], check=True)
     pin_dates(PDF)
+    bad = pdf_unreadable(src, subprocess.run([gs, '-q', '-sDEVICE=txtwrite', '-o', '-', PDF], capture_output=True,
+                                             encoding='utf-8', errors='replace').stdout)
+    if bad:
+        sys.exit(f'spit_harness.pdf: text that does not extract (font embedded without its characters): {bad[0][:80]}…')
     print(f'wrote spit_harness.pdf ({len(sheets)} diagram(s) in portrait)')
 
 

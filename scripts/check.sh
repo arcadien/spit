@@ -100,11 +100,11 @@ inputs() {
                    tools/update_orca_project.py tools/stl2_3mf.py "$ORCA_PRESETS"/machine/*.json "$ORCA_PRESETS"/process/*.json ;;
         erc) echo tools/kicad_sch_gen.py hardware/kicad/lib_src/* hardware/kicad/*.kicad_sch hardware/kicad/*.kicad_sym hardware/kicad/*.kicad_pro hardware/kicad/sym-lib-table \
                   tests/*.py tests/bench/*.md requirements/*.md audits/exclusions.yml \
-                  mechanical/scad/*.scad tools/boards.py tools/harness.py .gitignore \
+                  mechanical/scad/*.scad tools/boards.py tools/harness.py tools/harness_wire_numbers.json .gitignore \
                   mechanical/3mf/spit.3mf mechanical/3mf/spit_cr10.3mf tools/solid_zones.py tools/update_orca_project.py \
                   $(git ls-files -co --exclude-standard 'software/*.c' 'software/*.cpp' 'software/*.h') ;;   # Unity req tags
         renders) echo mechanical/scad/*.scad tools/build4.sh scripts/check_renders.py ;;
-        docs) echo mechanical/scad/*.scad tools/boards.py tools/kicad_sch_gen.py tools/harness.py tools/html2pdf.py tools/wiring_svg.js hardware/spit_wiring.html ;;
+        docs) echo mechanical/scad/*.scad tools/boards.py tools/kicad_sch_gen.py tools/harness.py tools/harness_wire_numbers.json tools/html2pdf.py tools/wiring_svg.js hardware/spit_wiring.html ;;
     esac
 }
 
