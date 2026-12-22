@@ -207,6 +207,18 @@ derives_from: [TECH-BUILD-DOCS-001](technical.md#tech-build-docs-001)
 
 **Description:** The harness documentation includes a multi-wire diagram generated from the same wire list as the wiring guide: one A4 landscape folio per physical column (each leg, each middle column), plus a folio giving every wire's length. Each wire, from one connection point to the next, is drawn black with a ring of its colour at each end, its number at each end (the bare number), and an end symbol: filled disc for a JST male end, circle for a JST female end, filled square for a Dupont male end, hollow square for a Dupont female end, filled triangle for a soldered end. Ground and every supply are drawn wire by wire, with no common bar. A wire that continues on another folio ends at the frame edge with the reference "n → f.c" (folio f, frame column c) and keeps its number. A connector pair is drawn on the folio where it physically sits; when its male half is a module's own header (no wire), the header is drawn stacked on its female housing, pins in line with the cavities. Two wires never share a vertical, never follow each other on one horizontal track, and are at least one grid pitch apart, the pitch being 2.5 mm at least; no wire passes under a label. The generator refuses to write a folio that breaks one of these rules.
 
+### TECH-HARNESS-JUNCTION-001
+
+**Title:** Several wires on one point are joined according to that point
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-BUILD-DOCS-001](technical.md#tech-build-docs-001)
+
+**Description:** When several harness wires end on the same point, the joint depends on that point: on a module pad, the wires are spliced into a single conductor 1 cm before the pad; in a hole of a hand-wired board, they are soldered together in the hole; in a crimp contact, they are crimped together. The harness generator derives from the wire list the instruction of the guide, the notes of its wire tables and the "splice" mark of the multi-wire folios; no list of junctions is kept by hand.
+
 ### TECH-HARNESS-NUMBERS-001
 
 **Title:** Wire numbers are stable

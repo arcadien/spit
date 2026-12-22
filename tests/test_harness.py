@@ -81,6 +81,27 @@ def test_tech_build_fonts_001_guide_loads_its_own_dejavu_and_its_pdf_text_extrac
     assert harness.pdf_unreadable(html, text) == []
 
 
+@pytest.mark.req('TECH-HARNESS-JUNCTION-001')
+@pytest.mark.xfail(strict=True, reason='only the TP4056 pads are spliced, by a hand-kept list')
+def test_tech_harness_junction_001_module_pads_with_several_wires_are_spliced():
+    # Given the module pads that take several wires (derived from the wire list)
+    wires = harness.collect()
+    pads = harness.junctions(wires)
+    assert {('TP4056', 'B+'), ('TPS63020', 'GND')} <= set(pads)
+    html = open(GUIDE, encoding='utf-8').read()
+    folios = harness.multiwire(wires)
+    for (block, port), ns in pads.items():
+        # Then the guide tells to splice them before the pad
+        assert re.search(r'[Ss]plice[^<]*' + re.escape(f'{block} {port}'), html), (block, port)
+        for n in ns:
+            # And each of their table rows says so
+            row = re.search(rf'<td class="n">w{n}</td>.*?</tr>', html, re.S).group(0)
+            assert 'spliced' in row, n
+        # And the folio marks the pad as a splice
+        col = next(w[s]['col'] for w in wires for s in 'AB' if (w[s]['block'], harness.mw_port(w[s]['port'])) == (block, port))
+        assert f'{port} · splice' in folios[col], (block, port)
+
+
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
 def test_tech_harness_diagram_001_one_folio_per_column_and_a_length_folio():
     # Given the harness wire list
