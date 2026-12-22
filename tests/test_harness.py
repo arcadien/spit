@@ -1,6 +1,7 @@
 """Hand-wired boards (tools/boards.py) and the harness documents (tools/harness.py)."""
 import os
 import re
+import subprocess
 
 import pytest
 
@@ -64,6 +65,21 @@ def test_tech_harness_numbers_001_board_plans_use_the_harness_numbers(board):
         n = nos[(board['key'], i)]
         # Then each wire of the plan carries its harness number: w12 in the wire table, the bare number in its disc
         assert re.search(rf'>w{n} ', svg) and re.search(rf'>{n}</text>', svg), (board['key'], i, n)
+
+
+@pytest.mark.req('TECH-BUILD-FONTS-001')
+@pytest.mark.xfail(strict=True, reason='the guide still asks for the machine fonts (IBM Plex, system fallbacks)')
+def test_tech_build_fonts_001_guide_loads_its_own_dejavu_and_its_pdf_text_extracts():
+    # Given the generated guide and its PDF
+    html = open(GUIDE, encoding='utf-8').read()
+    # Then the guide names no font but DejaVu, and loads each one from a file of the repository
+    assert not re.search(r'IBM Plex|Consolas|Arial|Segoe|system-ui|ui-monospace', html)
+    srcs = re.findall(r'src: url\("?([^)"]+)"?\)', html)
+    assert srcs and all(os.path.isfile(os.path.join(ROOT, 'hardware', s)) for s in srcs)
+    # And every step summary of the guide is found as text in the PDF
+    text = subprocess.run(['gs', '-q', '-sDEVICE=txtwrite', '-o', '-', GUIDE.replace('.html', '.pdf')],
+                          capture_output=True, encoding='utf-8', errors='replace').stdout
+    assert harness.pdf_unreadable(html, text) == []
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')

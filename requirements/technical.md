@@ -173,6 +173,18 @@
 
 **Description:** The pre-commit hook runs only checks lasting seconds: model evaluation without export (every model WARNING), board / wiring / harness documents, ERC when the schematic changed. The pre-push hook runs the slow checks: STL export with bed fit (Ender 3 halves, CR-10 one-piece) and renders; it also refreshes the meshes of the Orca projects (`mechanical/3mf/spit.3mf`, `spit_cr10.3mf`) from the STLs when they changed, keeping plates, positions and settings; it refuses the push when a check fails or rewrites a tracked file. A CI job on every push and pull request to main runs the model, STL, ERC and docs checks with the pinned OpenSCAD, and main's branch protection requires it. `make hook` installs the pre-commit, commit-msg and pre-push hooks; when the RBD plugin is installed, the commit-msg hook also runs its plan file gate, which refuses a commit touching a plan file (`.rbd/plan-files.yml`) without an accepted prefix. The pre-commit takes ≤ 30 s when `spit.scad` changed. A model WARNING blocks the commit; a part off its bed blocks the push and fails CI; a push whose STLs differ from the meshes of an Orca project is refused, with the project rewritten to match, while up-to-date meshes leave the projects byte-identical; a pull request with a failing CI job cannot be merged.
 
+### TECH-BUILD-FONTS-001
+
+**Title:** The wiring guide does not depend on the machine's fonts
+
+**Status:** validated
+
+**Dependencies:** none
+
+derives_from: [TECH-BUILD-CHECKS-001](technical.md#tech-build-checks-001)
+
+**Description:** The wiring guide ([spit_harness.html](../hardware/spit_harness.html) and its PDF) uses only DejaVu Sans and DejaVu Sans Mono, versioned in the repository and loaded by the guide itself: it renders the same on every machine, CI included, whatever fonts are installed. The PDF text extracts (`pdftotext`); the `docs` check stage fails when a text page of the PDF gives none.
+
 ### TECH-HARNESS-BOARDS-001
 
 **Title:** Hand-wired boards laid out for the fewest assembly operations
