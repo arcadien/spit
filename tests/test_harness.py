@@ -68,7 +68,6 @@ def test_tech_harness_numbers_001_board_plans_use_the_harness_numbers(board):
 
 
 @pytest.mark.req('TECH-BUILD-FONTS-001')
-@pytest.mark.xfail(strict=True, reason='the guide still asks for the machine fonts (IBM Plex, system fallbacks)')
 def test_tech_build_fonts_001_guide_loads_its_own_dejavu_and_its_pdf_text_extracts():
     # Given the generated guide and its PDF
     html = open(GUIDE, encoding='utf-8').read()
