@@ -82,7 +82,6 @@ def test_tech_build_fonts_001_guide_loads_its_own_dejavu_and_its_pdf_text_extrac
 
 
 @pytest.mark.req('TECH-HARNESS-JUNCTION-001')
-@pytest.mark.xfail(strict=True, reason='only the TP4056 pads are spliced, by a hand-kept list')
 def test_tech_harness_junction_001_module_pads_with_several_wires_are_spliced():
     # Given the module pads that take several wires (derived from the wire list)
     wires = harness.collect()

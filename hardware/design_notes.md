@@ -532,7 +532,7 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
 | X9 | BME280 | Dupont 1 × 4 (VCC GND SCL SDA) · no key: reversed, the I2C bus just hangs (no supply short) · all 4 contacts carry **two wires** (from P2 + on to X8) | right leg, top edge, ~204 |
 | X10 | J1 charge port + SW1 ↔ power block | **JST-XH 4** inline (VUSB, GND, VPATH, VSYS), polarised: the two floor cables (charge port, switch) end in one housing (X11 no longer exists) | left leg, parked above the TP4056, front row, 144–166 |
 | X12 | left cell ↔ power block | JST-XH 2 inline (B+, B−), female on the cell side | left leg, parked, 144–166 |
-| X16 | right cell ↔ power block | JST-XH 2 inline (B+, B−), female on the cell side: the pair comes down from the tubes; the two cells join on the TP4056's B+ / B− pads (two wires soldered on each) | left leg, above the power-path board between the lid screw posts, 180–202 |
+| X16 | right cell ↔ power block | JST-XH 2 inline (B+, B−), female on the cell side: the pair comes down from the tubes; the two cells join on the TP4056's B+ / B− pads (spliced into one conductor before each pad) | left leg, above the power-path board between the lid screw posts, 180–202 |
 | X13 | power block ↔ tubes | JST-XH 4 inline (amp VSYS / GND, 3V3, logic GND) | left leg, parked, 144–166 |
 | X14 | power block ↔ tubes | **JST-XH 4** inline (VBAT/2, USB_DET, SD_EN, VSENSE_B), polarised | left leg, parked, its own row in front of X10, 144–166 |
 | X15 | microSD reader | pigtail + inline Dupont 1 × 6 (CLK CMD D0 3V3 GND + 1 empty) · empty position plugged | left leg, front channel, 107–141 |
@@ -549,6 +549,10 @@ drawn is ~17 mm long (`xh_male_back`, `xh_female`) inside the 22 mm checked box 
   25.6 × 34.4 (1.2 mm below the first row), pad-free bands at 4.5–7 and 27.9–30.4 for the ribs / lid tabs, bottom corners free for the lid posts. Wires on its back in the 6 mm gap with a
   **6–8 cm service loop**; C1, R11–R14, R19, R20, C6 and C8 stand on its component side under the S3
   (`../renders/spit_board_s3.svg`).
+- **Several wires on one point** ([TECH-HARNESS-JUNCTION-001](../requirements/technical.md#tech-harness-junction-001)):
+  on a module pad they are spliced into one conductor 1 cm before the pad (small pads lift when reheated); in a hole of
+  a hand-wired board they are soldered together in the hole; in a crimp contact they are crimped together. The harness
+  guide lists them from the wire list (step instruction, table notes, "splice" on the folios).
 - **Two wires in one contact** (X2 SDA / SCL, X3 VDD / GND, X9 VCC / GND / SCL / SDA: 8 contacts): crimp both 30 AWG
   together without folding.
 - **Crimping 30 AWG in Dupont contacts** (made for 22–28 AWG): strip 3 mm, fold the strands back once to double them,

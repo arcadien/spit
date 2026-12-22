@@ -67,8 +67,8 @@ EXTRA = [
     ('black', 26, 'purple', 'GND', S('TP4056', 'IN−', 0, 1), C('X10.GND', 'F'), 1, ''),
     ('white', 26, 0, '3V3', S('TPS63020', 'VOUT', 0, 1), C('X13.3V3', 'F'), 1, 'along the logic GND wire'),
     ('blue', 26, 0, 'GND', S('TPS63020', 'GND', 0, 1), C('X13.GND log', 'F'), 1, 'logic GND, along the 3V3'),
-    ('red', 26, 0, 'B+', S('TP4056', 'B+', 0, 1), C('X12.B+', 'M'), 1, 'cell junction: two wires soldered on the B+ pad'),
-    ('black', 26, 0, 'B−', S('TP4056', 'B−', 0, 1), C('X12.B−', 'M'), 1, 'cell junction: two wires soldered on the B− pad'),
+    ('red', 26, 0, 'B+', S('TP4056', 'B+', 0, 1), C('X12.B+', 'M'), 1, ''),
+    ('black', 26, 0, 'B−', S('TP4056', 'B−', 0, 1), C('X12.B−', 'M'), 1, ''),
     ('red', 26, 0, 'B+', S('TP4056', 'B+', 0, 1), C('X16.B+', 'M'), 1, 'to X16, parked above the power-path board'),
     ('black', 26, 0, 'B−', S('TP4056', 'B−', 0, 1), C('X16.B−', 'M'), 1, ''),
     ('red', 26, 'purple', 'VUSB', S('J1 micro-USB', 'VBUS', 0, 2), C('X10.VUSB', 'M'), 2, 'twisted with the GND'),
@@ -107,7 +107,7 @@ STEPS = [
     (1, 'Power block, on the bench', 'left leg: TP4056, power-path board, TPS63020 soldered together',
      ['Power-path board: parts, bridges and GND bus per renders/spit_board_power.svg (Q1 / Q5 with wire-wrap wire).',
       'TP4056: factory R_PROG 1.2 k checked, then tested alone: 3.7 V bench supply on B+ / B−, current < 10 µA. Polarities: C9 + on IN+, D3 band (cathode) on IN+ (reversed, it shorts the 5 V). TPS63020: EN tied to VIN, PS/SYNC to GND.',
-      'Crowded pads (joints ≥ 0.65 mm from the board end): splice 1 cm before the pad the two VUSB wires of IN+ (to X10 and to the power-path board), the two B+ (to X12 and X16, with the B+ sense wire to the power-path board) and the two B−: a single conductor per pad, next to C9 / D3.',
+      '{splices}',
       'Solder the wires below (4–5 cm loops between the three boards), then crimp the XH contacts and slide them into X10, X12, X13 and X14.',
       'X12 and X16 on the block side (M): while unplugged, capped with an empty female XH housing. Their pins carry B+ / B− as soon as a cell is plugged in, until step 7.'],
      ['3.7 V bench supply on X12 (block side, M): OUT+ ≈ B+; current without USB noted (D1 leakage adds to the TP4056 one: a few tens of µA possible; power_budget.md).',
@@ -283,10 +283,35 @@ def collect():
         w['tubes'] = [TUBE[c] for c in range(lo, hi)]
     wires.sort(key=lambda w: (w['step'], w['start'], w['A']['col'], w['A']['block'], w['B']['block']))
     number(wires)
+    for (block, port), ns in junctions(wires).items():   # TECH-HARNESS-JUNCTION-001: one conductor on a module pad
+        for w in wires:
+            if w['n'] in ns:
+                other = ', '.join(f'w{n}' for n in ns if n != w['n'])
+                w['note'] = '; '.join(x for x in (w['note'], f'spliced with {other} 1 cm before the {block} {port} pad') if x)
     geo = geometry()
     for w in wires:
         w['len'], w['cut'] = length(w, geo)
     return wires
+
+
+def junctions(wires):
+    """module pads taking several soldered wires: (block, pad) → wire numbers, spliced into one conductor before the pad
+    (a board hole takes its wires together, a crimp contact crimps them together: TECH-HARNESS-JUNCTION-001)"""
+    pads = {}
+    for w in wires:
+        for s in 'AB':
+            e = w[s]
+            if e['kind'] == 'S' and 'board' not in e:
+                pads.setdefault((e['block'], mw_port(e['port'])), []).append(w['n'])
+    return {k: sorted(v) for k, v in pads.items() if len(v) > 1}
+
+
+def splices(wires, step):
+    """the guide instruction for the module pads of a step that take several wires"""
+    pads = [(k, ns) for k, ns in junctions(wires).items()
+            if any(w['n'] in ns and w[s]['step'] == step and (w[s]['block'], mw_port(w[s]['port'])) == k for w in wires for s in 'AB')]
+    return ('Pads taking several wires (joints ≥ 0.65 mm from the module edge): splice them 1 cm before the pad into a single '
+            'conductor, in heat-shrink: ' + ', '.join(f'{b} {p} ({", ".join(f"w{n}" for n in ns)})' for (b, p), ns in pads) + '.') if pads else ''
 
 
 def plan_numbers(wires):
@@ -694,11 +719,7 @@ def mw_folio(c, wires, slot, blocks, pitch):
     bad = layout_clashes(vs, hs, pitch[c], labels)
     if bad:
         raise ValueError(f'multi-wire folio {c + 1}: ' + '; '.join(bad[:5]))
-    kinds = {}   # soldered ends sharing a module pad are spliced into one conductor before the pad (guide step 1)
-    for w in wires:
-        for s in 'AB':
-            if w[s]['col'] == c and w[s]['block'] == 'TP4056':   # shortcut: the only splices of the guide; widen if step 1 grows one elsewhere
-                kinds.setdefault((w[s]['block'], mw_port(w[s]['port'])), []).append(w[s]['kind'])
+    spliced = junctions(wires)   # module pads whose wires are spliced into one conductor before the pad
     stacked = {on for *_, on in blocks.get(c, []) if on}
     for b, row, x0, x1, y, tl, on in blocks.get(c, []):
         hgt, off = (11, 13) if on else (13, 0) if b in stacked else (24, 0)   # a stacked header: the outer 11 mm of the pair
@@ -713,8 +734,7 @@ def mw_folio(c, wires, slot, blocks, pitch):
             continue
         for port, p0, p1 in tl:
             px, py = (p0 + p1) / 2, y - 1.3 if row == 'T' else y + 1.3
-            k = kinds.get((b, port), [])
-            name = f'{port} · splice' if len(k) > 1 and set(k) == {'S'} else port
+            name = f'{port} · splice' if (b, port) in spliced else port
             o.append(f'<line x1="{p0 - 0.5:.2f}" y1="{y}" x2="{p1 + 0.5:.2f}" y2="{y}" stroke="#000" stroke-width="0.7"/>'
                      f'<text x="{px:.2f}" y="{py}" font-size="2.1" dominant-baseline="central" '
                      f'transform="rotate({-90 if row == "T" else 90} {px:.2f} {py})">{esc(name)}</text>')
@@ -770,6 +790,8 @@ def page(wires):
     folios = ''.join(f'<div class="folio">{f}</div>' for f in multiwire(wires))
     steps = []
     for n, title, sub, prep, tests in STEPS:
+        sp = splices(wires, n)   # derived from the wire list, in place of the '{splices}' item (or last)
+        prep = [x for x in [sp if p == '{splices}' else p for p in prep] + ([sp] if '{splices}' not in prep else []) if x]
         done = [w for w in wires if w['step'] == n]
         started = [w for w in wires if w['start'] == n and w['step'] > n]
         crimp = sorted({(e['ref'], e['g']) for w in done for e in (w['A'], w['B']) if e['kind'] != 'S'},
