@@ -203,7 +203,7 @@ derives_from: [TECH-BUILD-DOCS-001](technical.md#tech-build-docs-001)
 
 **Dependencies:** none
 
-**Description:** Every harness wire has a number, shared by the wiring guide, the multi-wire diagram and the length table: written "w12" in the guide and its tables, the bare number on the multi-wire diagram. A number, once given, stays with its wire: a removed wire's number is never reused, and a new wire takes the next free number. The harness generator fails if two wires share a number or if a wire has none.
+**Description:** Every harness wire has a number, shared by the wiring guide, the board plans, the multi-wire diagram and the length table: written "w12" in the guide, its tables and the board plan tables, the bare number on the multi-wire diagram and in the hole discs of the board plans. A board plan has no numbering of its own. A number, once given, stays with its wire: a removed wire's number is never reused, and a new wire takes the next free number. The harness generator fails if two wires share a number or if a wire has none.
 
 ### TECH-MECH-MOUNT-001
 
