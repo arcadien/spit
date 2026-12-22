@@ -47,7 +47,6 @@ def test_tech_harness_numbers_001_numbers_are_unique_and_do_not_move():
 
 
 @pytest.mark.req('TECH-HARNESS-NUMBERS-001')
-@pytest.mark.xfail(strict=True, reason='red: the key still holds the note')
 def test_tech_harness_numbers_001_a_new_note_on_an_end_keeps_the_number():
     # Given a wire of the harness
     w = harness.collect()[0]
@@ -189,7 +188,6 @@ def test_tech_harness_diagram_001_length_folio_gives_each_wire_its_gauge():
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
-@pytest.mark.xfail(strict=True, reason='red: the resistor hides the rings')
 def test_tech_harness_diagram_001_length_folio_keeps_rings_and_resistor_of_one_wire():
     # Given a bus wire with rings that also gets a resistor in line
     wires = harness.collect()

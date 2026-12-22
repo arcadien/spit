@@ -320,8 +320,8 @@ def plan_numbers(wires):
 
 
 def wire_key(w):
-    """a wire's identity in the number table: its two ends"""
-    return f"{w['A']['block']}.{w['A']['port']} | {w['B']['block']}.{w['B']['port']}"
+    """a wire's identity in the number table: its two ends, without their notes (a reworded note keeps the number)"""
+    return f"{w['A']['block']}.{mw_port(w['A']['port'])} | {w['B']['block']}.{mw_port(w['B']['port'])}"
 
 
 def number(wires):
@@ -772,7 +772,7 @@ def mw_lengths(wires):
                 o.append(f'<rect x="{x0 - 1}" y="{y - 2.1:.2f}" width="{(MW_W - 2 * MW_M) / 2 - 3}" height="{rh}" fill="#eee"/>')
             r = w['rings']
             mk = f'{r} band' if isinstance(r, str) else f'{r} ring{"s" if r > 1 else ""}' if r else ''
-            mk = w['inline'][0] if w.get('inline') else mk   # no wire has both
+            mk = ' + '.join(x for x in (mk, w['inline'][0] if w.get('inline') else '') if x)
             vals = [w['n'], w['colr'], w['awg'], mk, f'{w["A"]["block"]} {mw_port(w["A"]["port"])}', f'{w["B"]["block"]} {mw_port(w["B"]["port"])}', w['cut']]
             o += [f'<text x="{x0 + dx}" y="{y:.2f}" font-size="2.5">{esc(v)}</text>' for (dx, _), v in zip(cols, vals)]
     o.append(f'<text x="{MW_M}" y="{MW_H - 12}" font-size="2.3">marks, at both ends: band = 10 mm of coloured heat-shrink '
