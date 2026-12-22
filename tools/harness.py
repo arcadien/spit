@@ -747,8 +747,10 @@ def mw_folio(c, wires, slot, blocks, pitch):
     o.append(f'<rect x="{x - 1.3}" y="{ly - 1.2}" width="2.6" height="0.8" fill="#888" stroke="#000" stroke-width="0.15"/>'
              f'<text x="{x + 2}" y="{ly}" font-size="2.3">ring = wire colour</text>'
              f'<rect x="{x + 27.3}" y="{ly - 2.4}" width="1.4" height="3.2" fill="#fff" stroke="#000" stroke-width="0.3"/>'
-             f'<text x="{x + 30}" y="{ly}" font-size="2.3">resistor in line</text>')
-    o.append(f'<text x="{MW_M + 2}" y="{MW_H - 7}" font-size="2.3">n → f.c: continues on folio f, column c, same number · '
+             f'<text x="{x + 30}" y="{ly}" font-size="2.3">resistor in line</text>'
+             f'<line x1="{MW_M + 154}" y1="{MW_H - 7.8}" x2="{MW_M + 159}" y2="{MW_H - 7.8}" stroke="#000" stroke-width="0.7"/>'
+             f'<text x="{MW_M + 161}" y="{MW_H - 7}" font-size="2.3">bar = one hole / pad</text>')
+    o.append(f'<text x="{MW_M + 2}" y="{MW_H - 7}" font-size="2.3">n → f.c: continues on folio f, column c, same number · splice: spliced 1 cm before the pad · '
              f'rail bands, bus rings, lengths: folio {nf}</text></svg>')
     return ''.join(o)
 
@@ -908,6 +910,8 @@ td small {{ color: var(--muted); }}
   .wrap > * {{ margin-bottom: 5mm; }}
   .cols {{ grid-template-columns: 1fr 1fr; gap: 2mm 8mm; }}
   .cols ol, .cols ul {{ font-size: 9pt; }}
+  .legend {{ grid-template-columns: repeat(4, 1fr); gap: 2mm 5mm; }}
+  .legend div {{ grid-template-columns: 36px 1fr; gap: 6px; font-size: 8.5pt; }}
   nav {{ display: none; }}
   .step {{ break-before: page; border: 0; padding: 0; border-radius: 0; }}
   .sheet {{ overflow: visible; margin-top: 3mm; background: #fff; }}
@@ -941,7 +945,10 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
     <h1>SPIT — wiring guide</h1>
     <p class="lead">The {len(wires)} SPIT wires ({n26} in 26 AWG, the rest in 30 AWG), in build order. Each step is tested
     on the bench before the next; everything is done outside SPIT, fitting comes at the end. The board plans
-    (renders/spit_board_*.svg) give hole by hole, this guide gives both ends of every wire.</p>
+    (renders/spit_board_*.svg) give hole by hole, this guide gives both ends of every wire. Each wire keeps one number,
+    written w12 here and on the board plans, 12 on the multi-wire diagram; a removed wire's number is never reused, so
+    the list can have gaps.</p>
+  <p class="small">In the diagrams, SPIT is seen from the front (left leg on the left), one column per SPIT column, the tubes between them. A block = a board, a module or one side of a connector; each line = one wire end. A wire started at one step and finished later leaves the block with an arrow "→ st. n".</p>
   </header>
   <section>
     <h3>Wire end code (the same on the board plans)</h3>
@@ -965,7 +972,6 @@ svg .ps {{ font: 600 11px var(--f-mono); fill: #c0392b; }}
     </div>
   </section>
   <nav><h3>Steps</h3><ol>{"".join(f'<li><a href="#e{n}">{n}. {esc(t)}</a></li>' for n, t, *_ in STEPS)}<li><a href="#long">Lengths</a></li><li><a href="#tous">Full list</a></li><li><a href="#conn">Connectors</a></li><li><a href="#mw">Multi-wire diagram</a></li></ol></nav>
-  <p class="small">In the diagrams, SPIT is seen from the front (left leg on the left), one column per SPIT column, the tubes between them. A block = a board, a module or one side of a connector; each line = one wire end. A wire started at one step and finished later leaves the block with an arrow "→ st. n".</p>
   {"".join(steps)}
   <section class="step" id="long"><h2>Wire lengths</h2>
     <p class="sub">Taken from the 3D model (spit.scad): route from one end to the other along the column, through the pivot (z {geo_pz:.0f}) when the wire changes column, +10 % for bends, + service loop at each end (7 cm at the P3 carrier, 4 cm at connectors, 2–3 cm at boards and modules), + 3 cm per tube (leg rotation). Length to cut = estimated + {TOL} cm; module pigtails are {PIGTAIL} cm. Cut at assembly time, after offering the wire up in SPIT if possible.</p>
