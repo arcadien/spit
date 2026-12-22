@@ -9,7 +9,7 @@ ponytail and RBD review fixes.
 
 | # | Finding | Status |
 |---|---------|--------|
-| 1 | Board plans: soldered-end symbol changed from grey disc to triangle with no requirement asking for it | open |
+| 1 | Board plans: soldered-end symbol changed from grey disc to triangle with no requirement asking for it | fixed |
 
 Checks with no finding:
 
@@ -37,4 +37,7 @@ Checks with no finding:
 commit also changes the board plans (grey disc → grey triangle, legend ● → ▲) so the documents share one symbol. No
 requirement covers it (the `end_symbol` docstring is fixed since).
 
-**Status:** open
+**Resolution:** TECH-HARNESS-DIAGRAM-001 amended (bbec06b, validated by the user 2026-12-22: the board plans mark a
+soldered end with a grey triangle too), its pytest in 4d2dcc4.
+
+**Status:** fixed
