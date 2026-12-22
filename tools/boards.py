@@ -18,6 +18,7 @@ It stops with the list of problems if any check fails.
 """
 import ast
 import math
+import os
 import re
 import sys
 
@@ -724,7 +725,9 @@ def esc(s):
     return str(s).replace('&', '&amp;').replace('<', '&lt;')
 
 
-def render(b):
+def render(b, nos):
+    """the plan of board b; nos: (board key, plan wire index) → harness wire number (TECH-HARNESS-NUMBERS-001)"""
+    no = lambda i: nos[(b['key'], i)]
     cols, rows = b['grid']
     W, H = b['size']
     mx, my = (W - (cols - 1) * P) / 2, b.get('my0', (H - (rows - 1) * P) / 2)
@@ -860,17 +863,17 @@ def render(b):
                 for k in range(rings):
                     e(f'<line x1="{x - rad - 2}" y1="{y - rad + 3 + k * 3.2}" x2="{x - rad + 2}" y2="{y - rad + 3 + k * 3.2}" stroke="{INK}" stroke-width="1.6"/>')
             tc = '#ffffff' if colr in ('black', 'blue', 'green', 'brown', 'purple', 'red') else INK
-            e(f'<text x="{x}" y="{y + 3.4}" font-size="9" text-anchor="middle" fill="{tc}" font-weight="600" font-family="IBM Plex Mono, monospace">{i}</text>')
+            e(f'<text x="{x}" y="{y + 3.4}" font-size="9" text-anchor="middle" fill="{tc}" font-weight="600" font-family="IBM Plex Mono, monospace">{no(i)}</text>')
     # connectors (harness side), the wires of this board in their contacts
     ty = oy + H * S + 40
     used = {}
     for i, w in enumerate(b['wires'], 1):
         for t in (w[6] if len(w) > 6 else []):
             ref, pin = t.split('.', 1)
-            used.setdefault(ref, {})[pin] = (i, w[2])
+            used.setdefault(ref, {})[pin] = (no(i), w[2])
     if used:
         cw, gap_c, x, y = 46, 34, ox1, ty + 6
-        e(f'<text x="{ox1}" y="{y}" font-size="12" font-weight="600" fill="{MUTED}" letter-spacing=".06em">CONNECTORS (HARNESS SIDE, PIN 1 ON THE LEFT; NO. = WIRE OF THIS BOARD)</text>')
+        e(f'<text x="{ox1}" y="{y}" font-size="12" font-weight="600" fill="{MUTED}" letter-spacing=".06em">CONNECTORS (HARNESS SIDE, PIN 1 ON THE LEFT; NO. = HARNESS WIRE)</text>')
         y += 30
         maxx = max(ox2 + W * S, ox1 + 780)
         for ref in sorted(used, key=lambda r: int(r[1:])):
@@ -923,19 +926,16 @@ def render(b):
     links = [(ha, o, hb) for a, ha, o, hb in PAIRS if a == b['key']] + [(hb, a, ha) for a, ha, o, hb in PAIRS if o == b['key']]
     if links:
         lines.append(('h', 'Board-to-board wires (soldered at both ends, no connector)'))
-        no = {w[0]: i for i, w in enumerate(b['wires'], 1)}
-        for ha, o, hb in sorted(links, key=lambda t: no[t[0]]):
-            w = b['wires'][no[ha] - 1]
-            other = next(x for x in BOARDS if x['key'] == o)
-            j = next(i for i, x in enumerate(other['wires'], 1) if x[0] == hb)
-            lines.append(('p', f'wire {no[ha]} · {ha}', f'{w[1]} → {BNAME[o]} {hb} (wire {j} there)', ''))
-    lines.append(('h', 'Wires (drawing no. · hole · signal · wire · other end: ▲ soldered, D Dupont, XH JST-XH, F / M · to)'))
+        idx = {w[0]: i for i, w in enumerate(b['wires'], 1)}
+        for ha, o, hb in sorted(links, key=lambda t: no(idx[t[0]])):
+            lines.append(('p', f'w{no(idx[ha])} · {ha}', f'{b["wires"][idx[ha] - 1][1]} → {BNAME[o]} {hb}', ''))
+    lines.append(('h', 'Wires (harness wire · hole · signal · wire · other end: ▲ soldered, D Dupont, XH JST-XH, F / M · to)'))
     for i, (hole, net, colr, g, rings, to, *tg) in enumerate(b['wires'], 1):
         rg = rings_text(rings)
         pins = ' + '.join(f'{t.split(".", 1)[0]} br. {pin_no(*t.split(".", 1))}' for t in (tg[0] if tg else []))
         t0 = tg[0][0].split('.', 1)[0] if tg and tg[0] else None
         far = ('XH' if t0 in XH else 'D', gender(t0, b['key'])) if t0 else ('S', '')
-        lines.append(('w', f'{i}', f'{hole}  {net}', f'{NAME[colr]} {g} AWG{rg}', to + (f'  [{pins}]' if pins else ''), colr, far))
+        lines.append(('w', f'w{no(i)}', f'{hole}  {net}', f'{NAME[colr]} {g} AWG{rg}', to + (f'  [{pins}]' if pins else ''), colr, far))
     lines.append(('h', 'Notes'))
     if b.get('keep_note'):
         lines.append(('n', b['keep_note']))
@@ -956,7 +956,7 @@ def render(b):
                 y += 16
         elif ln[0] == 'w':
             body.append(f'<circle cx="{ox1 + 8}" cy="{y - 4}" r="6.5" fill="{KIT[ln[5]]}" stroke="#3a4248" stroke-width="1.3"/>')
-            body.append(f'<text x="{ox1 + 22}" y="{y}" font-size="11.5" fill="{INK}" font-family="IBM Plex Mono, monospace">{esc(ln[1]):>2}  {esc(ln[2])}</text>')
+            body.append(f'<text x="{ox1 + 22}" y="{y}" font-size="11.5" fill="{INK}" font-family="IBM Plex Mono, monospace">{esc(ln[1]):<4}  {esc(ln[2])}</text>')
             body.append(f'<text x="{ox1 + 190}" y="{y}" font-size="11.5" fill="{MUTED}">{esc(ln[3])}</text>')
             body.append(end_symbol(ox1 + 392, y - 4, *ln[6]))
             body.append(f'<text x="{ox1 + 410}" y="{y}" font-size="11.5" fill="{INK}">{esc(ln[4])}</text>')
@@ -975,7 +975,7 @@ def render(b):
 
 
 def end_symbol(x, y, kind, g=''):
-    """wire end code shared with the harness guide: grey dot = soldered, blue D = Dupont, orange XH = JST-XH (F / M)"""
+    """wire end code shared with the harness guide: grey triangle = soldered, blue D = Dupont, orange XH = JST-XH (F / M)"""
     if kind == 'S':
         return f'<path d="M{x - 5.5},{y + 4.5} H{x + 5.5} L{x},{y - 5.5} Z" fill="#8e979c" stroke="{INK}" stroke-width="1"/>'
     fill, lab = ('#2a62d6', 'D') if kind == 'D' else ('#f07800', 'XH')
@@ -1137,10 +1137,13 @@ def main():
             print(f'== {b["key"]}: OK, {len(nets)} nets, {len(b["wires"])} wires')
     if bad:
         sys.exit(1)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import harness   # here, not at the top: harness imports this module
+    nos = harness.plan_numbers(harness.collect())
     for b in BOARDS:
         path = f'renders/spit_board_{b["key"]}.svg'
         with open(path, 'w', encoding='utf-8') as fh:
-            fh.write(render(b))
+            fh.write(render(b, nos))
         print('wrote', path)
 
 

@@ -54,7 +54,6 @@ def test_tech_harness_numbers_001_guide_writes_w12():
 
 
 @pytest.mark.req('TECH-HARNESS-NUMBERS-001')
-@pytest.mark.xfail(strict=True, reason='board plans still number their wires per board')
 @pytest.mark.parametrize('board', boards.BOARDS, ids=lambda b: b['key'])
 def test_tech_harness_numbers_001_board_plans_use_the_harness_numbers(board):
     # Given the harness numbers of the plan wires
@@ -64,7 +63,7 @@ def test_tech_harness_numbers_001_board_plans_use_the_harness_numbers(board):
     for i in range(1, len(board['wires']) + 1):
         n = nos[(board['key'], i)]
         # Then each wire of the plan carries its harness number: w12 in the wire table, the bare number in its disc
-        assert re.search(rf'>w{n}  ', svg) and re.search(rf'>{n}</text>', svg), (board['key'], i, n)
+        assert re.search(rf'>w{n} ', svg) and re.search(rf'>{n}</text>', svg), (board['key'], i, n)
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')

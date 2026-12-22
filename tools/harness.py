@@ -6,7 +6,7 @@ The board wires come from tools/boards.py (hole, net, colour, connector contacts
 (power block leads, module pigtails, cells, charge port, switch, speaker, contact-to-contact jumpers) are listed
 below. Every wire has a frozen number w1… (tools/harness_wire_numbers.json: a number stays with its wire, a removed
 wire's number is never reused, a new wire takes the next free one) and its two ends are typed with the code of the board drawings:
-soldered (grey dot), Dupont (blue D) or JST-XH (orange XH), female F / male M. Each build step gets a diagram (SPIT
+soldered (grey triangle), Dupont (blue D) or JST-XH (orange XH), female F / male M. Each build step gets a diagram (SPIT
 columns from left to right, tubes between them), its wire table and its bench test.
 """
 import glob
@@ -284,6 +284,11 @@ def collect():
     return wires
 
 
+def plan_numbers(wires):
+    """(board key, plan wire index) → harness wire number, both ends of a board-to-board wire included"""
+    return {(w[s]['board'], w[s]['plan']): w['n'] for w in wires for s in 'AB' if 'board' in w[s]}
+
+
 def wire_key(w):
     """a wire's identity in the number table: its two ends"""
     return f"{w['A']['block']}.{w['A']['port']} | {w['B']['block']}.{w['B']['port']}"
@@ -327,7 +332,7 @@ def sym_html(e):
 def end_text(e):
     if e['kind'] == 'S':
         if 'board' in e:
-            return f'<b>{e["block"]}</b> {e["sub"]} · hole {e["port"]} <small>(wire {e["plan"]} of the plan)</small>'
+            return f'<b>{e["block"]}</b> {e["sub"]} · hole {e["port"]}'
         return f'{e["block"]} · {e["port"]}'
     title = CONNS[e['ref']][0].split(' · ')[0]
     return f'<b>{e["ref"]}</b> {title} · case {e["port"]}'
