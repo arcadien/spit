@@ -737,7 +737,7 @@ def mw_lengths(wires):
     nf = len(COLNAME) + 1
     rows = sorted(wires, key=lambda w: w['n'])
     half = (len(rows) + 1) // 2
-    cols = [(0, 'n'), (7, 'colour'), (20, 'marks'), (39, 'from'), (80, 'to'), (122, 'cut cm')]
+    cols = [(0, 'n'), (7, 'colour'), (19, 'AWG'), (27, 'marks'), (46, 'from'), (85, 'to'), (122, 'cut cm')]
     rh = 2.95
     o = [(f'<svg xmlns="http://www.w3.org/2000/svg" width="{MW_W}mm" height="{MW_H}mm" viewBox="0 0 {MW_W} {MW_H}" '
           f'font-family="DejaVu Sans, sans-serif">'), f'<rect width="{MW_W}" height="{MW_H}" fill="#fff"/>']
@@ -751,7 +751,7 @@ def mw_lengths(wires):
             r = w['rings']
             mk = f'{r} band' if isinstance(r, str) else f'{r} ring{"s" if r > 1 else ""}' if r else ''
             mk = w['inline'][0] if w.get('inline') else mk   # no wire has both
-            vals = [w['n'], w['colr'], mk, f'{w["A"]["block"]} {mw_port(w["A"]["port"])}', f'{w["B"]["block"]} {mw_port(w["B"]["port"])}', w['cut']]
+            vals = [w['n'], w['colr'], w['awg'], mk, f'{w["A"]["block"]} {mw_port(w["A"]["port"])}', f'{w["B"]["block"]} {mw_port(w["B"]["port"])}', w['cut']]
             o += [f'<text x="{x0 + dx}" y="{y:.2f}" font-size="2.5">{esc(v)}</text>' for (dx, _), v in zip(cols, vals)]
     o.append(f'<text x="{MW_M}" y="{MW_H - 12}" font-size="2.3">marks, at both ends: band = 10 mm of coloured heat-shrink '
              f'(power rails), rings = 1–3 black heat-shrink rings (buses), R = resistor soldered in line (see the guide)</text>')

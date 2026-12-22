@@ -144,14 +144,13 @@ def test_tech_harness_diagram_001_colour_rings_of_neighbour_wires_do_not_touch()
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
-@pytest.mark.xfail(strict=True, reason='the length folio gives no wire gauge')
 def test_tech_harness_diagram_001_length_folio_gives_each_wire_its_gauge():
     # Given the harness wire list and its length folio
     wires = harness.collect()
     svg = harness.multiwire(wires)[-1]
     rows = {}
     for x, y, v in re.findall(r'<text x="([\d.]+)" y="([\d.]+)" font-size="2.5">([^<]*)</text>', svg):
-        rows.setdefault((y, float(x) > harness.MW_W / 2), []).append(v)
+        rows.setdefault((y, float(x) >= harness.MW_W / 2), []).append(v)
     # Then the row of each wire gives its gauge, next to its colour
     assert '>AWG<' in svg
     for w in wires:
