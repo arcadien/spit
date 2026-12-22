@@ -47,6 +47,17 @@ def test_tech_harness_numbers_001_numbers_are_unique_and_do_not_move():
 
 
 @pytest.mark.req('TECH-HARNESS-NUMBERS-001')
+@pytest.mark.xfail(strict=True, reason='red: the key still holds the note')
+def test_tech_harness_numbers_001_a_new_note_on_an_end_keeps_the_number():
+    # Given a wire of the harness
+    w = harness.collect()[0]
+    # When the note in brackets of one of its ends changes
+    noted = dict(w, A=dict(w['A'], port=harness.mw_port(w['A']['port']) + ' (another note)'))
+    # Then the wire keeps its key in the number table, so its number
+    assert harness.wire_key(noted) == harness.wire_key(w)
+
+
+@pytest.mark.req('TECH-HARNESS-NUMBERS-001')
 def test_tech_harness_numbers_001_guide_writes_w12():
     # Given the generated wiring guide
     html = open(GUIDE, encoding='utf-8').read()
@@ -175,6 +186,17 @@ def test_tech_harness_diagram_001_length_folio_gives_each_wire_its_gauge():
     assert '>AWG<' in svg
     for w in wires:
         assert any(r[:3] == [str(w['n']), w['colr'], str(w['awg'])] for r in rows.values()), w['n']
+
+
+@pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
+@pytest.mark.xfail(strict=True, reason='red: the resistor hides the rings')
+def test_tech_harness_diagram_001_length_folio_keeps_rings_and_resistor_of_one_wire():
+    # Given a bus wire with rings that also gets a resistor in line
+    wires = harness.collect()
+    w = next(w for w in wires if isinstance(w['rings'], int) and w['rings'])
+    both = [dict(x, inline=('R9 1 kΩ', 'A')) if x is w else x for x in wires]
+    # Then its row of the length folio gives both marks
+    assert f"{w['rings']} ring{'s' if w['rings'] > 1 else ''} + R9 1 kΩ" in harness.mw_lengths(both)
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
