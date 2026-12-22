@@ -117,6 +117,20 @@ def test_tech_harness_diagram_001_every_connector_pair_is_two_adjacent_blocks():
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
+@pytest.mark.xfail(strict=True, reason='folio 2 has a 2.21 mm pitch and no floor is enforced')
+def test_tech_harness_diagram_001_grid_pitch_is_2_5_mm_at_least(monkeypatch):
+    # Given the harness wire list
+    wires = harness.collect()
+    # Then every folio has a grid pitch of 2.5 mm at least
+    _, _, pitch = harness.mw_place(wires)
+    assert min(pitch.values()) >= 2.5
+    # And a folio too narrow for it is refused
+    monkeypatch.setattr(harness, 'MW_W', 200)
+    with pytest.raises(ValueError, match='pitch'):
+        harness.mw_place(wires)
+
+
+@pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
 def test_tech_harness_diagram_001_layout_rules_are_enforced():
     # Given two wires on one vertical, two wires end to end on one track, and a clean layout (x, wire) / (y, x0, x1, wire)
     clash_v = harness.layout_clashes([(10.0, 1), (10.0, 2)], [], pitch=2.5)
