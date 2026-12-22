@@ -498,9 +498,9 @@ MW_GAP_T, MW_GAP_B = 1.4, 3.0            # same-row spacing, in pitches: between
 MW_ROWS = {   # block order per column (top row, bottom row); a block not listed goes to the end of the lighter row
     0: (['left cell', 'X12 F', 'X12 M', 'J1 micro-USB', 'SW1 switch', 'X10 M', 'X10 F', 'TP4056', 'X16 M', 'X16 F'],
         ['TPS63020', 'P4', 'X13 F', 'X13 M', 'X14 F', 'X14 M', 'X15 F', 'X15 M', 'microSD reader']),
-    1: (['P1', 'X1 F', 'X2 F'], ['P3', 'X3 F', 'X3 M', 'INMP441']),
-    2: (['P2', 'X4 F', 'X5 F', 'X6 F', 'speaker'], ['AM312', 'X7 M', 'X7 F']),
-    3: (['X9 F', 'X8 F'], ['right cell']),
+    1: (['P1', 'X1 F', 'X1 M', 'X2 F', 'X2 M'], ['P3', 'X3 F', 'X3 M', 'INMP441']),
+    2: (['P2', 'X4 F', 'X4 M', 'X5 F', 'X5 M', 'X6 F', 'X6 M', 'speaker'], ['AM312', 'X7 M', 'X7 F']),
+    3: (['X9 F', 'X9 M', 'X8 F', 'X8 M'], ['right cell']),
 }
 
 
@@ -553,6 +553,8 @@ def mw_place(wires):
         for b, ports in here.items():   # connector cavities in pin order
             if b[0] == 'X':
                 here[b] = dict(sorted(ports.items(), key=lambda kv: int(kv[0].split()[0])))
+        for b in [b for b in here if b[0] == 'X' and b.endswith(' F') and b[:-1] + 'M' not in here]:
+            here[b[:-1] + 'M'] = {port: [(b[:-1] + 'M', port)] for port in here[b]}   # the module's own header: pins, no wire
         top, bot = ([b for b in r if b in here] for r in MW_ROWS.get(c, ([], [])))
         load = lambda r, here=here: sum(len(e) for b in r for e in here[b].values())
         for b in here:

@@ -74,7 +74,6 @@ def test_tech_harness_diagram_001_one_folio_per_column_and_a_length_folio():
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
-@pytest.mark.xfail(strict=True, reason='a male half that is the module header carries no wire and is not drawn yet')
 def test_tech_harness_diagram_001_every_connector_pair_is_two_adjacent_blocks():
     # Given the blocks of every folio
     _, blocks, _ = harness.mw_place(harness.collect())
