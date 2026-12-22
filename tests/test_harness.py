@@ -130,6 +130,21 @@ def test_tech_harness_diagram_001_grid_pitch_is_2_5_mm_at_least(monkeypatch):
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
+@pytest.mark.xfail(strict=True, reason='rings are 2.6 mm wide on a 2.5 mm pitch')
+def test_tech_harness_diagram_001_colour_rings_of_neighbour_wires_do_not_touch():
+    # Given the folios of the multi-wire diagram
+    folios = harness.multiwire(harness.collect())[:-1]
+    for c, svg in enumerate(folios, 1):
+        rows = {}
+        for x, y, wd in re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="0.8"', svg):
+            rows.setdefault(y, []).append((float(x), float(x) + float(wd)))
+        for y, rings in rows.items():
+            rings.sort()
+            # Then two rings side by side on one row leave 0.6 mm of white between them
+            assert all(b0 - a1 >= 0.6 - 0.01 for (_, a1), (b0, _) in zip(rings, rings[1:])), (c, y)
+
+
+@pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
 def test_tech_harness_diagram_001_layout_rules_are_enforced():
     # Given two wires on one vertical, two wires end to end on one track, and a clean layout (x, wire) / (y, x0, x1, wire)
     clash_v = harness.layout_clashes([(10.0, 1), (10.0, 2)], [], pitch=2.5)
