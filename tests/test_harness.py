@@ -77,6 +77,17 @@ def test_tech_harness_numbers_001_board_plans_use_the_harness_numbers(board):
         assert re.search(rf'>w{n} ', svg) and re.search(rf'>{n}</text>', svg), (board['key'], i, n)
 
 
+@pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
+@pytest.mark.parametrize('board', boards.BOARDS, ids=lambda b: b['key'])
+def test_tech_harness_diagram_001_board_plans_mark_soldered_ends_with_a_triangle(board):
+    # Given a board plan
+    svg = boards.render(board, harness.plan_numbers(harness.collect()))
+    grey = boards.end_symbol(0, 0, 'S').split('fill="')[1].split('"')[0]
+    # Then its soldered ends are grey triangles, never discs, its legend says so, and Dupont / JST-XH keep their badges
+    assert f'fill="{grey}"' in svg and not re.search(rf'<circle[^>]*fill="{grey}"', svg)
+    assert '▲ SOLDERED, D DUPONT, XH JST-XH' in svg   # section titles are set in capitals
+
+
 @pytest.mark.req('TECH-BUILD-FONTS-001')
 def test_tech_build_fonts_001_guide_loads_its_own_dejavu_and_its_pdf_text_extracts():
     # Given the generated guide and its PDF
