@@ -74,6 +74,22 @@ def test_tech_harness_diagram_001_one_folio_per_column_and_a_length_folio():
 
 
 @pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
+@pytest.mark.xfail(strict=True, reason='a male half that is the module header carries no wire and is not drawn yet')
+def test_tech_harness_diagram_001_every_connector_pair_is_two_adjacent_blocks():
+    # Given the blocks of every folio
+    _, blocks, _ = harness.mw_place(harness.collect())
+    for c, here in blocks.items():
+        rows = {row: [b for b, r, *_ in here if r == row] for row in 'TB'}
+        for row, names in rows.items():
+            for b in names:
+                if b[0] == 'X':
+                    # Then each half of a connector sits next to its other half, even a module's own header
+                    mate = b[:-1] + ('M' if b.endswith('F') else 'F')
+                    i = names.index(b)
+                    assert mate in names[max(0, i - 1):i + 2], (c + 1, b)
+
+
+@pytest.mark.req('TECH-HARNESS-DIAGRAM-001')
 def test_tech_harness_diagram_001_layout_rules_are_enforced():
     # Given two wires on one vertical, two wires end to end on one track, and a clean layout (x, wire) / (y, x0, x1, wire)
     clash_v = harness.layout_clashes([(10.0, 1), (10.0, 2)], [], pitch=2.5)
